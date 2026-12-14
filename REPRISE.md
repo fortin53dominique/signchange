@@ -139,27 +139,42 @@ Julia ne finissait pas à n = 12). Robinson : n = 40 avec 20 trous en ~1 s.
 **Ablation** : le second seuil fait presque tout (nœuds divisés par 100 à
 7 000) ; le coin réduit de ×1,2 à ×16, les jumeaux jusqu'à ×1,7 ; le filtre
 PSTree réduit les nœuds (×1,1 à ×6,5) mais coûte plus qu'il ne rapporte en
-temps sur Robinson.
+temps sur Robinson. **Décision (Dominique)** : on garde le filtre PSTree
+malgré ce coût, car les S-nodes généralisent au-delà de 3 points.
 Construction : voir l'en-tête du fichier (lib `libPCTree.a` puis g++).
 
 ## Pistes de suite (non décidées)
 
 1. ~~Rédiger la preuve~~ fait (étape 3, `paper/resultB.tex`) ; reste à
-   l'insérer dans un article et à la faire relire.
+   l'insérer dans un article et à la faire relire. On pourrait y ajouter la
+   complétion minimale d̂ (étape 4), la remarque de NP-complétude et la
+   recherche lampe de poche (étape 5, borne 1 + b·|W|·#d̂ appels d'oracle).
 2. Relier au sous-différentiel de la fonction sign change counting
-   (`paper/sign_diff.tex`) : le conflit direct comme obstruction locale.
-3. Recherche d'un ordre : étape 4 faite (union de PQ-trees indexée par les
-   complétions minimales d̂_σ) ; reste à énumérer les d̂_σ sans énumérer σ,
-   par exemple à partir des secteurs des PS-trees.
+   (`paper/sign_diff.tex`) : le conflit direct comme obstruction locale ;
+   piste : dupliquer chaque entrée manquante par ligne (application relevée
+   ℝᵖ → ℝⁿ, p > n, évoquée en conclusion de l'article) pour contourner
+   l'échec de la condition suffisante à n = 4. Pas commencé.
+3. Recherche d'un ordre : faite jusqu'à l'étape 7. Restes possibles :
+   formaliser le second seuil (pourquoi il élague autant) et le relier aux
+   S-nodes ; exploiter les S-nodes dans l'oracle C++ au-delà du simple filtre
+   (contraintes de côté pendant le placement) ; ultramétriques n > 20.
 
 ## Environnement d'exécution (session Claude)
 
-- Julia s'installe dans l'espace temporaire depuis julialang-s3.julialang.org
-  (`julia-1.11.7-linux-x86_64.tar.gz`).
-- `storage.julialang.net` (serveur de paquets) est bloqué : JuMP/HiGHS
-  (checkA) ne s'installent pas. Pour B1/B2, environnement minimal :
-  `JULIA_PKG_SERVER="" julia --project=/tmp/env -e 'using Pkg; Pkg.develop(path="deps/robinson")'`
-  puis `julia --project=/tmp/env experiments/checkB2.jl`.
-- `git submodule update --init deps/robinson` fonctionne (robinson est lisible).
-- Sur le PC : `cd experiments && julia --project=. checkB2.jl 2>&1 | tee checkB2.out`
+- `julialang-s3.julialang.org` et `storage.julialang.net` sont bloqués
+  (constaté le 2026-12-14). Julia s'installe via micromamba (binaire des
+  releases GitHub `mamba-org/micromamba-releases`) depuis conda-forge :
+  `./micromamba create -y -p /tmp/jl -c conda-forge julia` (Julia 1.13).
+  JuMP/HiGHS (checkA) ne s'installent pas. Pour les scripts B, environnement
+  minimal : `JULIA_PKG_SERVER="" julia --project=/tmp/env -e 'using Pkg; Pkg.develop(path="deps/robinson")'`
+  puis `julia --project=/tmp/env experiments/checkB5.jl`.
+- Sous-modules : `git submodule update --init deps/robinson`, puis, pour le
+  C++, `git -C deps/robinson submodule update --init --recursive deps/pc-tree`.
+- C++ (cmake et g++ présents) : voir l'en-tête de
+  `experiments/cpp/flashlight_ps.cpp` ; les binaires vont dans `/build/`
+  (ignoré par git).
+- `*.out` est dans `.gitignore` : ajouter les sorties avec `git add -f`.
+- Workflow git : une branche et une PR par étape, fusionnée quand Dominique
+  le demande ; puis `git pull` sur le PC.
+- Sur le PC : `cd experiments && julia --project=. checkB5.jl 2>&1 | tee checkB5.out`
   (le `2>&1` garde les erreurs dans la sortie).
