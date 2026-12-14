@@ -137,3 +137,12 @@ Lifted linear system of a fixed order: every missing entry is duplicated, one co
 - an infeasible system always has an infeasible subsystem of one or two rows (a direct conflict).
 
 Run `cd experiments && julia --project=. checkB6.jl > checkB6.out` (about 10 s).
+
+### experiments/checkB7.jl
+
+The four-point condition R4 read on pairs of rows of the sign matrices. For rows x < y and the columns on one outer side, it imposes a window rule (W) and a shared-entry rule (S). The script checks three things:
+- the pair count is zero iff R4 holds (complete matrices, n ≤ 7);
+- with missing entries, the count relaxes R4-completability;
+- a look-ahead on the remaining elements prunes the depth-first search of orders.
+
+Run `cd experiments && julia --project=. checkB7.jl > checkB7.out` (about 2 min).

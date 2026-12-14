@@ -227,6 +227,19 @@ explose sur les ultramétriques (abandon > 5·10⁶ ordres sur 4/5 et 5/5 à n =
 alors que l'appel racine reste < 10⁻⁴ s. Dominique : le côté défavorable sur les
 ultramétriques n'est pas gênant, la cible est la sériation.
 
+### Piste B, étape 14 — comptage par paires de lignes pour R4 (`experiments/checkB7.jl`)
+Question de Dominique : le comptage reste-t-il une relaxation pour R4 ou K4 ?
+Pas ligne par ligne (R4 n'impose pas la monotonie des lignes ; K4 est
+incomparable avec le Robinson circulaire). Mais R4 se lit exactement sur des
+paires de lignes de S_t : pour les lignes x < y et un côté extérieur (colonnes
+après y ou avant x), (W) v_k=+ et u_l=+ ⇒ u_k=+ et v_l=+ (fenêtre : u et v
+coïncident entre le premier + de v et le dernier + de u) et (S) u_k=+ et v_l=+ ⇒
+S_t[x,y]=+. Vérifié : comptage nul ⇔ R4 sur toutes les paires instance/ordre
+(n ≤ 7, matrices complètes) ; avec trous (zéros transparents), relaxation de la
+complétion R4 (jamais en défaut, écart mesuré) ; élagage : l'anticipation (motifs
+à un seul élément restant, placé en dernier, analogue du second seuil) divise les
+nœuds par 8 à 20 (n = 7 à 9), mêmes ordres trouvés. K4 pas traité.
+
 ## Pistes de suite (non décidées)
 
 1. ~~Rédiger la preuve~~ fait (étape 3) ; ~~l'insérer dans un article~~ fait
