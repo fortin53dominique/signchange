@@ -172,7 +172,16 @@ complétable et v = d̂_σ ; feuilles en bijection avec les d̂ ; au plus
 rejet au plus tôt), tableaux d'expériences (checkB4, flashlight_ps : passage
 à l'échelle, ablation), perspectives Q-sous-différentiel (`sec:signchange`).
 Honnêteté : le gain est sensible à la sortie (N), pas un FPT au sens strict en
-b ; QapSign = Fortin & Tseveendorj (conf. en Colombie, données ternaires), année 2015 à vérifier.
+b ; QapSign = Fortin & Tseveendorj, ICAMI 2013, Springer PROMS 121 (2015), vérifié.
+
+### Piste B, étape 9 — estimation de N (`flashlight_ps count`, `flashlight_ps_count.out`)
+Question de Dominique : comparer 1 + b|W|N appels et |W|^b complétions. Dans le
+draft (`sec:countN`, `prop:slot`, `tab:countN`) : appels ≤ 1 + |W|Σ_k min(N, |W|^k)
+(jamais pire que l'arbre complet) ; N ≤ ∏ r_p et d̂_σ(x,y) est coincé entre
+deux paliers consécutifs des lignes de x et y. Mesures : Robinson à trous
+N = 1 presque toujours (n = 20, b = 40 : 10^3 appels contre 10^58 complétions) ;
+ultramétriques r_p ≈ 2, N ≈ 1,5^b, |W| ≈ 4, gain jusqu'à 10^4 (b = 12).
+Référence qap_sign complétée (ICAMI 2013, San Andrés ; Springer PROMS 121, 2015).
 
 ## Pistes de suite (non décidées)
 
