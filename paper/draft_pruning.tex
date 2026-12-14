@@ -119,6 +119,22 @@ enumeration strongly:
   (\autoref{prop:prefix}); it is the main source of pruning in the
   experiments (\autoref{sec:experiments}).
 \end{itemize}
+\paragraph{Static versus dynamic thresholds.}
+The sign change count was first used for visualization \cite{QapSign}:
+ternary data ($\{0,\pm1\}$, three modes) are ordered by minimizing the
+rowwise sign changes, a single $\QAP$ (\autoref{prop:exactquad}), and more
+than three modes are handled by adding as many $\QAP$ terms (an additive
+objective) as there are permutations of the modes. There the thresholding
+is \emph{static}: the modes, hence the sign pattern, are fixed once and for
+all before the order is searched. Here the thresholding is \emph{dynamic}:
+a dissimilarity has one sign matrix $S_t$ per threshold $t$, and the search
+reads them at thresholds that depend on the partial order already built,
+namely the transitions of the rows at the largest value for the corner and
+at the corner value $\mu_i$ of each placed block for the second threshold
+(\autoref{sec:secondthreshold}). The pair of thresholds moves with the
+prefix, which is what makes the pruning effective, and other pairs could be
+chosen for a stronger pruning.
+
 The problem being NP-complete, the gain is not polynomial: the search is
 output sensitive in the number of least completions, and the oracle is
 exponential in the worst case. The point is that the thresholds remove
