@@ -30,11 +30,13 @@
 //   g++ -O2 -std=c++17 -Ideps/robinson/deps/pc-tree/include \
 //       experiments/cpp/flashlight_ps.cpp build/pc/libPCTree.a -o build/flashlight_ps
 //   ./build/flashlight_ps > experiments/cpp/flashlight_ps.out
+//   ./build/flashlight_ps count > experiments/cpp/flashlight_ps_count.out   (estimation de N, étape 9)
 
 #include <pctree/PSTree.h>
 
 #include <algorithm>
 #include <chrono>
+#include <cmath>
 #include <cstdio>
 #include <functional>
 #include <map>
@@ -397,7 +399,64 @@ std::set<Matrix> truthByBrute(const Matrix& D) {
 
 struct Case { int fam, n, h, inst; };
 
+// Estimation de N = #d̂ (étape 9) : comparaison de 1 + b|W|N appels avec |W|^b.
+// r_p = nombre de valeurs prises par d̂(p) sur les feuilles ; N ≤ ∏ r_p.
+// ρ = nombre moyen de valeurs distinctes connues par ligne (paliers d'une ligne).
+void countMode() {
+	std::mt19937 rng(2026);
+	std::printf("== estimation de N = #d̂ : 1 + b|W|N appels contre |W|^b complétions ==\n");
+	std::printf("(moyennes géométriques sur les instances terminées ; lg = log10)\n");
+	std::printf("famille       n trous | inst | |W|  ρ ligne | N moy   max  N géo | ∏r_p géo  r_p moy | lg|W|^b  lg(1+b|W|N)  lg appels | gain lg\n");
+	struct C { int fam, n, h, inst, inc; };
+	std::vector<C> cs = {
+		{1, 10, 2, 10, 0}, {1, 10, 4, 10, 0}, {1, 10, 6, 10, 0}, {1, 10, 8, 10, 0}, {1, 10, 10, 10, 0}, {1, 10, 12, 10, 0},
+		{1, 12, 4, 10, 0}, {1, 12, 8, 10, 0}, {1, 12, 12, 6, 0},
+		{0, 12, 4, 10, 1}, {0, 12, 8, 10, 1}, {0, 12, 12, 10, 1}, {0, 12, 16, 10, 1},
+		{0, 20, 5, 10, 2}, {0, 20, 10, 10, 2}, {0, 20, 20, 10, 2}, {0, 20, 40, 5, 2},
+		{0, 20, 10, 10, 1}, {0, 20, 20, 10, 1}, {0, 20, 40, 5, 1}};
+	for (auto c : cs) {
+		int done = 0;
+		double sW = 0, sRho = 0, lN = 0, lProd = 0, sR = 0, lWb = 0, lBd = 0, lCalls = 0, sN = 0;
+		long mxN = 0;
+		int nR = 0;
+		for (int t = 0; t < c.inst; ++t) {
+			Matrix D0 = c.fam == 0 ? randomRobinson(c.n, c.inc, rng) : randomUltrametric(c.n, rng);
+			Matrix D = punch(D0, c.h, rng);
+			Stats st;
+			Result r = flashlight(D, Oracle::Corner, st, 2'000'000);
+			if (r.aborted || r.leaves.empty()) continue;
+			++done;
+			std::set<Dist> Wset;
+			double rho = 0;
+			for (int i = 0; i < c.n; ++i) {
+				std::set<Dist> row;
+				for (int j = 0; j < c.n; ++j)
+					if (j != i && D[i][j] != MISSING) { row.insert(D[i][j]); Wset.insert(D[i][j]); }
+				rho += row.size();
+			}
+			double W = Wset.size(), N = r.leaves.size();
+			std::map<std::pair<int, int>, std::set<Dist>> vals;
+			for (auto& L : r.leaves)
+				for (auto& [p, v] : L) vals[p].insert(v);
+			double prod = 1;
+			for (auto& [p, vs] : vals) { prod *= vs.size(); sR += vs.size(); ++nR; }
+			sW += W; sRho += rho / c.n; sN += N; mxN = std::max<long>(mxN, (long)N);
+			lN += std::log10(N); lProd += std::log10(prod);
+			lWb += c.h * std::log10(W); lBd += std::log10(1 + c.h * W * N); lCalls += std::log10((double)r.calls);
+		}
+		if (!done) { std::printf("%-12s %2d %5d | aucune instance terminée\n", c.fam == 0 ? "Robinson" : "ultramétr.", c.n, c.h); continue; }
+		double d = done;
+		char fam[32];
+		std::snprintf(fam, sizeof fam, "%s", c.fam == 0 ? (c.inc == 1 ? "Robinson+1" : "Robinson+2") : "ultramétr.");
+		std::printf("%-12s %2d %5d | %4d | %4.1f %7.1f | %5.1f %5ld %6.2f | %8.2f %8.2f | %7.2f %12.2f %10.2f | %7.2f\n",
+				fam, c.n, c.h, done, sW / d, sRho / d, sN / d, mxN, std::pow(10, lN / d), std::pow(10, lProd / d),
+				sR / std::max(nR, 1), lWb / d, lBd / d, lCalls / d, (lWb - lCalls) / d);
+		std::fflush(stdout);
+	}
+}
+
 int main(int argc, char** argv) {
+	if (argc > 1 && std::string(argv[1]) == "count") { countMode(); return 0; }
 	bool onlyAblation = argc > 1 && std::string(argv[1]) == "ablation";
 	using clk = std::chrono::steady_clock;
 	std::mt19937 rng(11);

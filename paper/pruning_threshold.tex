@@ -1,9 +1,9 @@
-%% draft_pruning.tex -- draft gathering result A (paper/resultA.tex) and
+%% pruning_threshold.tex -- draft gathering result A (paper/resultA.tex) and
 %% result B (paper/resultB.tex), and establishing the pruning of the search
 %% for completion orders by thresholded sign changes.
 %% Written 2026-12-14 (piste B, after step 8).
-%% Compile from paper/:  pdflatex draft_pruning && bibtex draft_pruning
-%%                       && pdflatex draft_pruning && pdflatex draft_pruning
+%% Compile from paper/:  pdflatex pruning_threshold && bibtex pruning_threshold
+%%                       && pdflatex pruning_threshold && pdflatex pruning_threshold
 \documentclass[11pt]{article}
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
@@ -119,6 +119,22 @@ enumeration strongly:
   (\autoref{prop:prefix}); it is the main source of pruning in the
   experiments (\autoref{sec:experiments}).
 \end{itemize}
+\paragraph{Static versus dynamic thresholds.}
+The sign change count was first used for visualization \cite{QapSign}:
+ternary data ($\{0,\pm1\}$, three modes) are ordered by minimizing the
+rowwise sign changes, a single $\QAP$ (\autoref{prop:exactquad}), and more
+than three modes are handled by adding as many $\QAP$ terms (an additive
+objective) as there are permutations of the modes. There the thresholding
+is \emph{static}: the modes, hence the sign pattern, are fixed once and for
+all before the order is searched. Here the thresholding is \emph{dynamic}:
+a dissimilarity has one sign matrix $S_t$ per threshold $t$, and the search
+reads them at thresholds that depend on the partial order already built,
+namely the transitions of the rows at the largest value for the corner and
+at the corner value $\mu_i$ of each placed block for the second threshold
+(\autoref{sec:secondthreshold}). The pair of thresholds moves with the
+prefix, which is what makes the pruning effective, and other pairs could be
+chosen for a stronger pruning.
+
 The problem being NP-complete, the gain is not polynomial: the search is
 output sensitive in the number of least completions, and the oracle is
 exponential in the worst case. The point is that the thresholds remove
@@ -223,6 +239,44 @@ $1+b\abs{W}N$ calls.
 \end{enumerate}
 \end{remark}
 
+\subsection{How many least completions?}\label{sec:countN}
+The comparison of $1+b\abs{W}N$ with $\abs{W}^b$ depends on $N$. Two facts
+bound it. First, at depth $k$ there are at most $\min(N,\abs{W}^k)$
+realizable prescriptions, so the number of calls is at most
+$1+\abs{W}\sum_{k<b}\min(N,\abs{W}^k)$: the search is never worse than the
+full tree of completions, up to the factor $\abs{W}/(\abs{W}-1)$ of its
+internal nodes, and it is linear in $N$ once $N\leq\abs{W}^k$. Second,
+$N\leq\prod_{p\in Z}r_p$, where $r_p$ is the number of values taken by
+$\hat d_\sigma(p)$ over the completable orders, and each value is confined
+to a slot of a row.
+
+\begin{proposition}\label{prop:slot}
+Let $\sigma$ be completable and $p=\{x,y\}\in Z$. Let $v^-$ be the largest
+known value $d(x,z)$ with $z$ strictly between $x$ and $y$, and $v^+$ the
+least known value $d(x,z)$ with $z$ beyond $y$ ($m$ and $+\infty$ when
+there are none). Then $v^-\leq\hat d_\sigma(p)\leq v^+$, and $v^-,v^+$ are
+consecutive values of the known part of the half row of $x$ containing
+$y$, which is non-decreasing away from $x$. The same holds in the row of $y$.
+\end{proposition}
+\begin{proof}
+$\{x,z\}\sqsubseteq p$ for $z$ between $x$ and $y$, and
+$p\sqsubseteq\{x,z\}$ for $z$ beyond $y$; $\hat d_\sigma$ is monotone for
+nesting (\autoref{thm:resultB}, \autoref{lem:nesting}) and equal to $d$ on
+$K$. The half row is non-decreasing by criterion (a).
+\end{proof}
+So $\hat d_\sigma(p)$ is pinned between two consecutive steps of the rows
+of $x$ and $y$: one value when the rows are strictly increasing around $y$
+(as in a Robinson dissimilarity with distinct values), and a choice between
+the levels of the rows when they have few distinct values and many ties (as
+in an ultrametric). \autoref{tab:countN} measures it: on Robinson
+dissimilarities with missing entries $N=1$ almost always (up to $b=40$
+missing entries for $n=20$), so the search makes about $b\abs{W}$ calls
+against $\abs{W}^b$ completions, a gain of $10^{2}$ to $10^{55}$; on
+ultrametrics $r_p\approx 2$ and $N$ grows roughly like $1.5^b$ (geometric mean),
+while $\abs{W}\approx 4$, so the gain is smaller, up to $10^{4}$ for
+$b\leq 12$, but still grows exponentially with $b$, as
+$(\abs{W}/1.5)^b/(b\abs{W})$.
+
 \section{The oracle: corner and second threshold}\label{sec:oracle}
 The oracle decides whether a prescription $v$ is realizable. It works on
 the prescribed matrix $D'=D_v$ and searches an order satisfying (n) for
@@ -294,6 +348,27 @@ $n$ & $b$ & $N$ (mean) & calls & bound $1+b\abs{W}N$ & $\abs{W}^b$\\
 \end{tabular}
 \caption{Search over least completions, Robinson dissimilarities with $b$
 missing entries (means over 50 instances).}\label{tab:flashlight}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{lrrrrrrrr}
+\toprule
+family & $n$ & $b$ & $\abs{W}$ & $N$ (geo.) & $r_p$ & $\lg\abs{W}^b$ & $\lg(1+b\abs{W}N)$ & $\lg$ calls\\
+\midrule
+ultrametric & 10 & 4 & 4.9 & 8.1 & 2.00 & 2.74 & 2.20 & 1.75\\
+ultrametric & 10 & 8 & 3.7 & 39.5 & 2.11 & 4.47 & 3.06 & 2.53\\
+ultrametric & 10 & 12 & 4.0 & 118.6 & 2.21 & 7.01 & 3.74 & 3.18\\
+ultrametric & 12 & 12 & 4.5 & 223.3 & 2.24 & 7.81 & 4.08 & 3.41\\
+Robinson, steps $\leq 1$ & 12 & 16 & 8.4 & 1.4 & 1.09 & 14.72 & 2.28 & 2.24\\
+Robinson, steps $\leq 2$ & 20 & 20 & 28.6 & 1 & 1 & 29.12 & 2.76 & 2.76\\
+Robinson, steps $\leq 2$ & 20 & 40 & 27.8 & 1 & 1 & 57.75 & 3.05 & 3.05\\
+Robinson, steps $\leq 1$ & 20 & 40 & 15.0 & 1.15 & 1.03 & 47.01 & 2.84 & 2.83\\
+\bottomrule
+\end{tabular}
+\caption{Number $N$ of least completions and the two complexities
+($\lg=\log_{10}$, geometric means over 5 to 10 instances;
+$r_p$: mean number of values of $\hat d(p)$; \texttt{flashlight\_ps count}).}\label{tab:countN}
 \end{table}
 
 The oracle of \autoref{sec:oracle} is implemented in C++
@@ -369,5 +444,5 @@ pattern, which is the kind of global statement a subdifferential condition
 should provide.
 
 \bibliographystyle{plain}
-\bibliography{draft_pruning}
+\bibliography{pruning_threshold}
 \end{document}

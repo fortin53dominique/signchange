@@ -160,7 +160,7 @@ des couches d'un S-node de pivot u ; (P1), (P3) = lemme du coin des pivots
 encore divisés par 2 à 3,5 ; exact sur 640/640 instances ; ultramétriques
 n = 16 avec 8 trous ~4 s (contre ~8 s), n = 20 ~1 min (contre ~2 min).
 
-### Draft — `paper/draft_pruning.tex`, `draft_pruning.bib`, `draft_pruning.pdf`
+### Draft — `paper/pruning_threshold.tex`, `pruning_threshold.bib`, `pruning_threshold.pdf`
 « Thresholded sign changes prune the search for Robinson orders with missing
 entries » (D. Fortin seul auteur ; titre à valider). Compile
 (`pdflatex`, `bibtex`), 11 pages. Encapsule resultA (`\input{resultA}`,
@@ -172,12 +172,21 @@ complétable et v = d̂_σ ; feuilles en bijection avec les d̂ ; au plus
 rejet au plus tôt), tableaux d'expériences (checkB4, flashlight_ps : passage
 à l'échelle, ablation), perspectives Q-sous-différentiel (`sec:signchange`).
 Honnêteté : le gain est sensible à la sortie (N), pas un FPT au sens strict en
-b ; QapSign = Fortin & Tseveendorj (conf. en Colombie, données ternaires), année 2015 à vérifier.
+b ; QapSign = Fortin & Tseveendorj, ICAMI 2013, Springer PROMS 121 (2015), vérifié.
+
+### Piste B, étape 9 — estimation de N (`flashlight_ps count`, `flashlight_ps_count.out`)
+Question de Dominique : comparer 1 + b|W|N appels et |W|^b complétions. Dans le
+draft (`sec:countN`, `prop:slot`, `tab:countN`) : appels ≤ 1 + |W|Σ_k min(N, |W|^k)
+(jamais pire que l'arbre complet) ; N ≤ ∏ r_p et d̂_σ(x,y) est coincé entre
+deux paliers consécutifs des lignes de x et y. Mesures : Robinson à trous
+N = 1 presque toujours (n = 20, b = 40 : 10^3 appels contre 10^58 complétions) ;
+ultramétriques r_p ≈ 2, N ≈ 1,5^b, |W| ≈ 4, gain jusqu'à 10^4 (b = 12).
+Référence qap_sign complétée (ICAMI 2013, San Andrés ; Springer PROMS 121, 2015).
 
 ## Pistes de suite (non décidées)
 
 1. ~~Rédiger la preuve~~ fait (étape 3) ; ~~l'insérer dans un article~~ fait
-   (`paper/draft_pruning.tex`) ; reste la relecture par Dominique.
+   (`paper/pruning_threshold.tex`) ; reste la relecture par Dominique.
 2. Relier au sous-différentiel de la fonction sign change counting
    (`paper/sign_diff.tex`) : le conflit direct comme obstruction locale ;
    piste : dupliquer chaque entrée manquante par ligne (application relevée
