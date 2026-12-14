@@ -71,3 +71,19 @@ conflict at t = d(a,b) (row a forces d(a,d) to +1, row d forces it to −1), so
 no longer chain of forced fillings is ever needed. Instances: incomplete
 Robinson dissimilarities (n = 4 to 7, 1 to 5 holes) and arbitrary incomplete
 dissimilarities (n = 4 to 6, values 1 to 4). Output in `checkB2.out`.
+
+### `checkB3.jl`: from completable orders to PQ-trees
+
+By the theorem of `paper/resultB.tex`, the least completion compatible with a
+completable order σ is d̂_σ(p) = max of the known values of the pairs nested
+in p (at least the least known value). Each d̂_σ is complete, so its
+compatible orders F(d̂_σ) form a PQ-tree frontier, and the completable orders
+are exactly the union of the F(d̂_σ): a union of PQ-trees obtained without
+branching on the values of the missing entries. The script checks the
+monotonicity τ ∈ F(d̂_σ) ⇒ d̂_τ ≤ d̂_σ, counts the distinct least completions
+and the maximal F(d̂), and compares them with the maximal completion classes
+(`completion_union` in `deps/robinson`, here by brute force over
+representative values). The classes "same d̂" are not PQ-tree frontiers, and
+the maximal F(d̂) coincide with the maximal completion classes on 65 % to
+100 % of the instances, with slightly more trees on average. Output in
+`checkB3.out`.
