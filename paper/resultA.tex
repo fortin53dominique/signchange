@@ -1,0 +1,98 @@
+%% resultA.tex -- result A (exact quadratic sign change count; missing entries
+%% as transparent zeros), written 2026-12-14 in qap_sign.tex (section
+%% "Consecutive signs approximation") and moved here when the published
+%% qap_sign.tex was set aside (see git history, commit e6cb38a).
+%% Checked by experiments/checkA.jl.
+%%
+%% Macros used (as defined in qap_sign.tex):
+%%   \QAP, \Rowsign (#R), \norm, \abs, \all, \hylabel, \hyautoref, \Pi_n, T_n,
+%%   S_C, S (circular / standard shift), environments proposition, proof.
+%% Context: sign changes are counted rowwise after a row permutation X,
+%% Rowsign(A,X) = QAP(X; T_n, AA^t) for 0/1 matrices.
+
+\subsection{Exact quadratic count}\hylabel{sec:qap_sign_exact}
+For $x\in\{0,\pm 1\}^n$, let $\tau(x)$ be the number of
+transitions between contiguous components, circular or not, and
+$D=(I-S_C)^t$ (resp. $D=(I-S)^t$) the corresponding difference
+operator, so that $\norm{Dx}^2$ counts $1$ for a transition between
+$0$ and $\pm1$ and $4$ for a transition between opposite signs.
+Denote by $x\circ x$ the componentwise square, i.e. the support of $x$.
+\begin{proposition}\hylabel{prop:exactquad}
+For all $x\in\{0,\pm 1\}^n$
+\begin{align*}
+\tau(x)=\frac{1}{4}\norm{Dx}^2+\frac{3}{4}\norm{D(x\circ x)}^2 .
+\end{align*}
+Consequently, for a matrix $A\in\{0,\pm 1\}^{n\times m}$ and the
+componentwise square $A\circ A$, the number of rowwise sign changes
+after the row permutation $X\in\Pi_n$ is the single $\QAP$
+\begin{align*}
+\Rowsign(A,X)=\QAP\bigl(X;T_n,\tfrac{1}{4}AA^t+\tfrac{3}{4}(A\circ A)(A\circ A)^t\bigr),
+\end{align*}
+and the mean of the three $\QAP$s above equals $2\,\Rowsign(A,X)$ for
+every $X$, not only at the optimum.
+\end{proposition}
+\begin{proof}
+A transition between equal values contributes $0$ to both terms;
+between $0$ and $\pm1$ it contributes $1$ to both, hence
+$\frac{1}{4}+\frac{3}{4}=1$; between opposite signs it contributes
+$4$ to the first term and $0$ to the second, hence
+$\frac{1}{4}\cdot 4=1$.
+The matrix case follows columnwise since $X(A\circ A)=(XA)\circ(XA)$
+for a permutation matrix $X$.
+For the mean, each of the three cyclic relabelings of $\{0,+1,-1\}$
+maps a transition between two distinct values onto one of the three
+pairs $\{0,+1\}$, $\{+1,-1\}$, $\{-1,0\}$, each pair being reached once,
+so that every transition contributes $1+4+1=6$ to the sum of the
+three squared norms, hence $2$ to their mean.
+\end{proof}
+The same holds for column permutations with $A^tA$ and $(A\circ A)^t(A\circ A)$.
+Notice that $\tau$ is not a quadratic function of $x$ alone, whereas it
+is a quadratic function of the pair $(x,x\circ x)$.
+
+\subsection{Missing entries}\hylabel{sec:qap_sign_missing}
+When $0$ stands for a missing entry rather than for a value, a
+transition through a run of $0$s should count only when the run
+separates opposite signs. Let $\tau^\circ(x)$ be the number of
+alternations of signs in the subsequence of non zero components of $x$
+(circularly or not).
+\begin{proposition}\hylabel{prop:transparent}
+For all $x\in\{0,\pm 1\}^n$,
+\begin{enumerate}
+\item $\tau^\circ(x)\leq\tau(x)$;
+\item $\tau^\circ(x)=\min\bigl\{\tau(y)\,\big|\,y\in\{\pm1\}^n,\ y_i=x_i\all x_i\neq 0\bigr\}$;
+\item $\tau^\circ(x)=\min\bigl\{\frac{1}{2}\norm{Dy}_1\,\big|\,y\in[-1,1]^n,\ y_i=x_i\all x_i\neq 0\bigr\}$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+The three quantities split over the maximal runs of $0$s, since the
+transitions between two contiguous non zero components are the same
+for all of them. For a run of $0$s between the values $a$ and $b$
+(with $a=b$ when there is a single non zero component in the circular
+case), filling the run with $a$ costs $\frac{1}{2}\abs{a-b}$ and the
+triangle inequality gives $\frac{1}{2}\norm{Dy}_1\geq\frac{1}{2}\abs{a-b}$
+on the run for any $y\in[-1,1]^n$; this value is $1$ if $a=-b$ and $0$
+otherwise, as for $\tau^\circ$. In the non circular case, a leading or
+trailing run is filled with its only neighbour at no cost.
+Finally $\tau$ counts $2$ for a run between non zero values, $1$ for a
+leading or trailing run, which proves the first point.
+\end{proof}
+The second point says that $\tau^\circ$ is the least number of sign
+changes over all completions of the missing entries, which is the
+semantics of missing entries for the consecutive ones and Robinson
+properties; the third one says that, for a fixed ordering, this least
+number is the value of a linear program.
+On the contrary, neither quadratic counterpart is exact:
+replacing $\frac{1}{2}\norm{\cdot}_1$ by $\frac{1}{4}\norm{\cdot}^2$
+in the third point, a run of $r$ zeros between $+1$ and $-1$ costs only
+$\frac{1}{r+1}$ (linear interpolation) instead of $1$; and
+$\tau^\circ$ is not a quadratic function of $(x,x\circ x)$, since the
+contribution of a run depends on both its end values whatever its length.
+All the statements of this section were checked by exhaustive
+enumeration on $\{0,\pm1\}^n$, $n\leq 7$ (the linear program for $n\leq 6$),
+with the script \texttt{experiments/checkA.jl}; the best least squares
+fit of $\tau^\circ$ by a quadratic function of $(x,x\circ x)$ leaves a
+maximal error between $0.44$ ($n=4$, non circular) and $1.51$ ($n=6$, circular).
+Therefore, with missing entries, the objective over the permutations
+$X\in\Pi_n$ is no longer a $\QAP$: the difficulty lies entirely in the
+choice of the ordering, each candidate ordering being evaluated by a
+linear program.

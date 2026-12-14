@@ -1,11 +1,14 @@
 # signchange
 
 Sign change counting on {-1, 0, +1} vectors and matrices, and its use for
-Robinson dissimilarities with missing entries (D. Fortin, I. Tseveendorj).
+Robinson dissimilarities with missing entries (D. Fortin, I. Tseveendorj),
+towards a review more general than the experiments of the published paper
+"Minimizing sign changes rowwise: Consecutive ones Property and beyond"
+(its source was set aside, see the git history).
 
 | Folder | Content |
 |---|---|
-| `paper/` | `sign_diff.tex` (generalized subdifferentials of the sign change counting function), `qap_sign.tex` (minimizing sign changes rowwise, C1P and beyond), bibliographies and figures |
+| `paper/` | `sign_diff.tex` (generalized subdifferentials of the sign change counting function) with its compiled PDF, bibliography and figures; `resultA.tex` (exact quadratic sign change count, missing entries as transparent zeros) |
 | `experiments/` | Julia scripts (`Project.toml`) |
 | `deps/robinson` | submodule: [robinson](https://github.com/fortin53dominique/robinson), Julia package `Antimatroid` (Robinson spaces, missing entries, PS-trees) |
 | `deps/pc-tree` | submodule: [pc-tree](https://github.com/fortin53dominique/pc-tree), C++ PC-trees extended with S-nodes and ~X nodes |
