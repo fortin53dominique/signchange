@@ -31,7 +31,7 @@ JuliaLocalPreferences.toml
 # Conda environment and metadata created in the project directory by the CondaPkg package
 .CondaPkg/
 
-# LaTeX build products
+# LaTeX build products (the compiled paper PDFs are tracked for local proofreading)
 *.aux
 *.bbl
 *.blg
@@ -42,6 +42,4 @@ JuliaLocalPreferences.toml
 *.files
 *.synctex.gz
 *.tar
-paper/sign_diff.pdf
-paper/qap_sign.pdf
 *~
