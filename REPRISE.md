@@ -7,11 +7,18 @@
 - Ce dépôt étudie le **comptage de changements de signe** sur des vecteurs et
   matrices {-1, 0, +1} (zéros = entrées manquantes) et son usage pour les
   **dissimilarités de Robinson avec missing entries** (D. Fortin, I. Tseveendorj).
-- Il est **séparé du projet Extended PC Trees** (S-nodes, ~X, Kalmanson,
-  companion `sector_nodes.tex`, diagramme Stiefel / SPD), qui reste dans le dépôt
-  `robinson`. Ici, `robinson` et `pc-tree` ne sont que des sous-modules
-  (`deps/robinson`, `deps/pc-tree`) utilisés en lecture : le paquet Julia
-  `Antimatroid` vient de `deps/robinson`.
+- Il est **organisé à part du projet Extended PC Trees** (S-nodes, ~X,
+  Kalmanson, companion `sector_nodes.tex`, diagramme Stiefel / SPD), qui reste
+  dans le dépôt `robinson`. Ici, `robinson` et `pc-tree` ne sont que des
+  sous-modules (`deps/robinson`, `deps/pc-tree`) utilisés en lecture : le
+  paquet Julia `Antimatroid` vient de `deps/robinson`.
+- **Les deux projets sont liés, et formaliser ce lien fait partie de l'étude.**
+  L'approche par changement de signe vise les mêmes objets que les S-nodes :
+  les missing entries de Robinson. L'indice le plus concret est le critère
+  d'emboîtement (n) de B2 (paires connues emboîtées dans σ, valeurs dans le
+  même ordre), qui pourrait se lire sur les PQ-trees / PS-trees de
+  `deps/robinson`. Les notes du projet Extended PC Trees sur signchange
+  restent donc pertinentes.
 - `qap_sign` (« Minimizing sign changes rowwise ») est publié : hors du champ
   de l'étude. Le résultat A est gardé dans `paper/resultA.tex`.
 - Expériences en **Julia** (préférence de l'auteur) ; git en SSH sur le PC.
