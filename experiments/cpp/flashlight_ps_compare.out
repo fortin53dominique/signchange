@@ -1,20 +1,53 @@
-== mêmes instances : completion_union (PQ-trees, énumération des complétions) contre lampe de poche (coin + second seuil + PSTree) ==
+== mêmes instances : completion_union (PQ-trees, énumération des complétions), orientations des S-nodes, et lampe de poche (coin + second seuil + PSTree) ==
+(S-nodes : abandon au-delà de 5·10^6 ordres de frontière ; temps moyen sur les instances avec une ligne complète, abandons compris)
 (lg = log10 ; « finies » = terminées par les deux ; abandons CU au-delà de 2·10^6 branches, FL au-delà de 2·10^7 nœuds par appel ;
  colonnes du milieu : moyennes sur les instances finies ; deux dernières : temps moyens sur toutes les instances, abandons compris)
 famille       n trous | inst finies accord | ab.CU ab.FL | lg cand.  branches CU  arbres CU  temps CU (s) | #d̂   appels  nœuds/appel  temps FL (s) | rapport temps | CU tout (s) FL tout (s)
-quelconque    6     3 |   20     20     20 |    0    0 |     3.55          526       0.60        0.0012 |  0.30     3.5          7.0        0.0000 |     41.0 |      0.001     0.0000
-quelconque    6     6 |   20      3      3 |   17    0 |     8.79       760596       0.00        1.3325 |  0.00     1.0          5.3        0.0000 |  63714.1 |      3.370     0.0004
-quelconque    7     6 |   20     18     18 |    2    0 |     8.98       342681       0.89        0.6181 |  0.28     4.8          9.9        0.0001 |  11602.0 |      0.999     0.0001
+quelconque    6     3 |   20     20     20 |    0    0 |     3.55          526       0.60        0.0016 |  0.30     3.5          7.0        0.0000 |     35.0 |      0.002     0.0000
+quelconque    6     3 |   S-nodes : sans ligne complète 1/20 ; abandons 0/19 ; accord 19/19 ; secteurs 0.5 ; ordres testés 5 ; temps 0.0000 s
+quelconque    6     3 |   reconnaissance seule (un appel d'oracle coin + second seuil) : accord 20/20 ; temps 0.00001 s
+quelconque    6     6 |   20      3      3 |   17    0 |     8.79       760596       0.00        1.4552 |  0.00     1.0          5.3        0.0000 |  59949.0 |      3.706     0.0004
+quelconque    6     6 |   S-nodes : sans ligne complète 15/20 ; abandons 0/5 ; accord 5/5 ; secteurs 1.0 ; ordres testés 8 ; temps 0.0000 s
+quelconque    6     6 |   reconnaissance seule (un appel d'oracle coin + second seuil) : accord 20/20 ; temps 0.00001 s
+quelconque    7     6 |   20     18     18 |    2    0 |     8.98       342681       0.89        0.6975 |  0.28     4.8          9.9        0.0001 |  12109.8 |      1.117     0.0001
+quelconque    7     6 |   S-nodes : sans ligne complète 9/20 ; abandons 0/11 ; accord 11/11 ; secteurs 0.4 ; ordres testés 7 ; temps 0.0000 s
+quelconque    7     6 |   reconnaissance seule (un appel d'oracle coin + second seuil) : accord 20/20 ; temps 0.00001 s
 Robinson      8     2 |   10     10     10 |    0    0 |     2.57          158       1.10        0.0005 |  1.10    20.7          2.3        0.0003 |      2.0 |      0.001     0.0003
-Robinson      8     4 |   10     10     10 |    0    0 |     5.96        49712       1.00        0.1234 |  1.00    39.4          2.6        0.0004 |    277.5 |      0.123     0.0004
-Robinson     12     4 |   10      9      9 |    1    0 |     6.32       115214       1.11        0.3874 |  1.00    61.9          2.8        0.0020 |    193.8 |      1.427     0.0020
-Robinson     12     6 |   10      3      3 |    7    0 |    10.07       590107       1.00        2.3582 |  1.00    93.0          2.1        0.0024 |    997.6 |      6.902     0.0030
-Robinson     16     6 |    5      2      2 |    3    0 |    10.61      1147578       1.00        5.7956 |  1.00   139.0          1.8        0.0100 |    578.3 |      8.825     0.0085
-Robinson     20     6 |    5      3      3 |    2    0 |    10.93       286537       1.00        2.0861 |  1.00   191.0          1.7        0.0236 |     88.4 |      8.559     0.0228
-Robinson     20     8 |    5      1      1 |    4    0 |    13.80        51051       1.00        0.3070 |  1.00   233.0          1.9        0.0294 |     10.4 |     11.991     0.0294
-ultramétr.   8     2 |   10     10     10 |    0    0 |     1.86          111       9.00        0.0005 |  3.50    11.6         44.8        0.0003 |      1.4 |      0.000     0.0003
-ultramétr.   8     4 |   10     10     10 |    0    0 |     4.42        53754      55.00        0.1405 |  9.40    56.4         39.9        0.0014 |    102.3 |      0.140     0.0014
-ultramétr.  12     4 |   10     10     10 |    0    0 |     4.45        15174      33.30        0.0829 |  9.00    72.2        385.5        0.0325 |      2.5 |      0.083     0.0325
-ultramétr.  12     6 |   10      6      6 |    4    0 |     7.48       421592     150.67        1.3040 | 21.50   188.0        397.2        0.0686 |     19.0 |      3.246     0.0697
-ultramétr.  16     4 |    5      5      5 |    0    0 |     4.66        20239      38.80        0.0923 | 10.80    82.8       4006.4        0.3566 |      0.3 |      0.092     0.3566
-ultramétr.  16     6 |    5      4      4 |    1    0 |     7.05       444000     125.50        2.6684 | 24.50   239.2       3937.5        1.1147 |      2.4 |      4.260     1.2166
+Robinson      8     2 |   S-nodes : sans ligne complète 0/10 ; abandons 0/10 ; accord 10/10 ; secteurs 1.0 ; ordres testés 2 ; temps 0.0000 s
+Robinson      8     2 |   reconnaissance seule (un appel d'oracle coin + second seuil) : accord 10/10 ; temps 0.00002 s
+Robinson      8     4 |   10     10     10 |    0    0 |     5.96        49712       1.00        0.1227 |  1.00    39.4          2.6        0.0005 |    268.8 |      0.123     0.0005
+Robinson      8     4 |   S-nodes : sans ligne complète 0/10 ; abandons 0/10 ; accord 10/10 ; secteurs 1.0 ; ordres testés 2 ; temps 0.0000 s
+Robinson      8     4 |   reconnaissance seule (un appel d'oracle coin + second seuil) : accord 10/10 ; temps 0.00002 s
+Robinson     12     4 |   10      9      9 |    1    0 |     6.32       115214       1.11        0.4208 |  1.00    61.9          2.8        0.0021 |    204.1 |      1.585     0.0021
+Robinson     12     4 |   S-nodes : sans ligne complète 0/10 ; abandons 0/10 ; accord 10/10 ; secteurs 1.0 ; ordres testés 6 ; temps 0.0001 s
+Robinson     12     4 |   reconnaissance seule (un appel d'oracle coin + second seuil) : accord 10/10 ; temps 0.00007 s
+Robinson     12     6 |   10      3      3 |    7    0 |    10.07       590107       1.00        2.5877 |  1.00    93.0          2.1        0.0026 |    978.3 |      7.657     0.0034
+Robinson     12     6 |   S-nodes : sans ligne complète 0/10 ; abandons 0/10 ; accord 10/10 ; secteurs 1.0 ; ordres testés 5 ; temps 0.0001 s
+Robinson     12     6 |   reconnaissance seule (un appel d'oracle coin + second seuil) : accord 10/10 ; temps 0.00008 s
+Robinson     16     6 |    5      2      2 |    3    0 |    10.61      1147578       1.00        7.1638 |  1.00   139.0          1.8        0.0131 |    547.2 |     10.267     0.0099
+Robinson     16     6 |   S-nodes : sans ligne complète 0/5 ; abandons 0/5 ; accord 5/5 ; secteurs 1.0 ; ordres testés 13 ; temps 0.0001 s
+Robinson     16     6 |   reconnaissance seule (un appel d'oracle coin + second seuil) : accord 5/5 ; temps 0.00015 s
+Robinson     20     6 |    5      3      3 |    2    0 |    10.93       286537       1.00        2.3306 |  1.00   191.0          1.7        0.0253 |     92.2 |      9.419     0.0241
+Robinson     20     6 |   S-nodes : sans ligne complète 0/5 ; abandons 0/5 ; accord 5/5 ; secteurs 1.0 ; ordres testés 35 ; temps 0.0003 s
+Robinson     20     6 |   reconnaissance seule (un appel d'oracle coin + second seuil) : accord 5/5 ; temps 0.00025 s
+Robinson     20     8 |    5      1      1 |    4    0 |    13.80        51051       1.00        0.3125 |  1.00   233.0          1.9        0.0337 |      9.3 |     13.345     0.0315
+Robinson     20     8 |   S-nodes : sans ligne complète 0/5 ; abandons 0/5 ; accord 5/5 ; secteurs 1.0 ; ordres testés 97 ; temps 0.0004 s
+Robinson     20     8 |   reconnaissance seule (un appel d'oracle coin + second seuil) : accord 5/5 ; temps 0.00025 s
+ultramétr.   8     2 |   10     10     10 |    0    0 |     1.86          111       9.00        0.0005 |  3.50    11.6         44.8        0.0003 |      1.5 |      0.000     0.0003
+ultramétr.   8     2 |   S-nodes : sans ligne complète 0/10 ; abandons 0/10 ; accord 10/10 ; secteurs 4.6 ; ordres testés 771 ; temps 0.0003 s
+ultramétr.   8     2 |   reconnaissance seule (un appel d'oracle coin + second seuil) : accord 10/10 ; temps 0.00001 s
+ultramétr.   8     4 |   10     10     10 |    0    0 |     4.42        53754      55.00        0.1405 |  9.40    56.4         39.9        0.0014 |    102.7 |      0.141     0.0014
+ultramétr.   8     4 |   S-nodes : sans ligne complète 0/10 ; abandons 0/10 ; accord 10/10 ; secteurs 4.7 ; ordres testés 1113 ; temps 0.0003 s
+ultramétr.   8     4 |   reconnaissance seule (un appel d'oracle coin + second seuil) : accord 10/10 ; temps 0.00001 s
+ultramétr.  12     4 |   10     10     10 |    0    0 |     4.45        15174      33.30        0.0984 |  9.00    72.2        385.5        0.0342 |      2.9 |      0.098     0.0342
+ultramétr.  12     4 |   S-nodes : sans ligne complète 0/10 ; abandons 2/10 ; accord 8/8 ; secteurs 4.8 ; ordres testés 501936 ; temps 0.6622 s
+ultramétr.  12     4 |   reconnaissance seule (un appel d'oracle coin + second seuil) : accord 10/10 ; temps 0.00005 s
+ultramétr.  12     6 |   10      6      6 |    4    0 |     7.48       421592     150.67        1.4424 | 21.50   188.0        397.2        0.0821 |     17.6 |      3.555     0.0815
+ultramétr.  12     6 |   S-nodes : sans ligne complète 0/10 ; abandons 2/10 ; accord 8/8 ; secteurs 5.4 ; ordres testés 362784 ; temps 0.6134 s
+ultramétr.  12     6 |   reconnaissance seule (un appel d'oracle coin + second seuil) : accord 10/10 ; temps 0.00005 s
+ultramétr.  16     4 |    5      5      5 |    0    0 |     4.66        20239      38.80        0.0947 | 10.80    82.8       4006.4        0.4063 |      0.2 |      0.095     0.4063
+ultramétr.  16     4 |   S-nodes : sans ligne complète 0/5 ; abandons 4/5 ; accord 1/1 ; secteurs 6.0 ; ordres testés 1843200 ; temps 4.6413 s
+ultramétr.  16     4 |   reconnaissance seule (un appel d'oracle coin + second seuil) : accord 5/5 ; temps 0.00006 s
+ultramétr.  16     6 |    5      4      4 |    1    0 |     7.05       444000     125.50        3.1011 | 24.50   239.2       3937.5        1.2697 |      2.4 |      4.868     1.4107
+ultramétr.  16     6 |   S-nodes : sans ligne complète 0/5 ; abandons 5/5 ; accord 0/0 ; secteurs 0.0 ; ordres testés 0 ; temps 5.3042 s
+ultramétr.  16     6 |   reconnaissance seule (un appel d'oracle coin + second seuil) : accord 5/5 ; temps 0.00007 s

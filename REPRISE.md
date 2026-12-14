@@ -216,6 +216,17 @@ la lampe de poche finit tout, 3·10² à plus de 10³ fois plus vite sur les Rob
 l'écart se réduit et s'inverse pour n = 16, 4 trous (0,09 s contre 0,36 s) :
 peu de candidats, beaucoup d'égalités pour l'oracle. Tableau `tab:compare`.
 
+### Piste B, étape 13 — orientations des S-nodes ajoutées à la comparaison
+`snodeEnumerate` (frontier de experiments/pstree.jl en C++ : PSTree d'un pivot
+de ligne complète, 2^(s−1) orientations, fusion par rang, groupes d'égalité,
+boules des lignes complètes, test (n)) et la reconnaissance seule (appel racine
+de l'oracle) ajoutées à `flashlight_ps compare`. Accord partout. S-nodes : un
+seul secteur sur les Robinson, reconnaissance en ~10⁻⁴ s comme l'appel racine ;
+inapplicable sans ligne complète (9/20 à 15/20 des quelconques à 6 trous) ;
+explose sur les ultramétriques (abandon > 5·10⁶ ordres sur 4/5 et 5/5 à n = 16)
+alors que l'appel racine reste < 10⁻⁴ s. Dominique : le côté défavorable sur les
+ultramétriques n'est pas gênant, la cible est la sériation.
+
 ## Pistes de suite (non décidées)
 
 1. ~~Rédiger la preuve~~ fait (étape 3) ; ~~l'insérer dans un article~~ fait
