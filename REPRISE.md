@@ -58,11 +58,26 @@ sont connues (alors (b) échoue) ou manquantes ; au seuil t = d(a,b), d(a,d)
 est forcé à +1 par la ligne a (+1 en b) et à −1 par la ligne d (−1 en c).
 Exemple minimal (n = 4, σ = 1 2 4 3) dans `checkB2.out`.
 
+### Piste B, étape 3 — `paper/resultB.tex`
+Preuve rédigée de **(b) ∧ (a2) ⇔ (c) ⇔ (n)** (théorème `thm:resultB`), avec
+(a) ⇔ (b) (lemme `lem:avsb`). Points clés : les inégalités de Robinson sont
+les emboîtements à extrémité commune, tout emboîtement en est une chaîne de
+longueur ≤ 2 (lemme `lem:nesting`) ; sous (n), d̂(p) = max des valeurs
+connues emboîtées dans p est la plus petite complétion compatible ; un
+emboîtement inversé {c,d} ⊆ [a,b] se lit soit sur un triplet ((b)), soit sur
+un conflit direct en {a,d} au seuil d(a,b) ((a2)) ; les remplissages forcés
+sont vrais pour toute complétion compatible, d'où l'inutilité de la
+propagation. Lecture τ° : un zéro est forcé ssi toutes les complétions de la
+demi-ligne à au plus un changement de signe y prennent la même valeur ;
+(a2) = accord deux à deux des lignes qui partagent l'entrée manquante, et le
+théorème dit que ces accords locaux suffisent (local → global). Nuance
+notée : sur une demi-ligne sans −1, la relaxation TV fixe à +1 des zéros de
+queue qui ne sont pas forcés au sens de (a2).
+
 ## Pistes de suite (non décidées)
 
-1. Rédiger la preuve de (b) ∧ (a2) ⇔ (c) ⇔ (n), et la formuler dans le
-   langage de τ° sur la matrice symétrique S_t (critère par paires de lignes
-   plutôt que ligne par ligne).
+1. ~~Rédiger la preuve~~ fait (étape 3, `paper/resultB.tex`) ; reste à
+   l'insérer dans un article et à la faire relire.
 2. Relier au sous-différentiel de la fonction sign change counting
    (`paper/sign_diff.tex`) : le conflit direct comme obstruction locale.
 3. Passer de « un ordre σ donné » à la recherche d'un ordre : quel objet
