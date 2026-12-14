@@ -170,3 +170,94 @@ can arise.
   (\hyautoref{sec:signchange}).
 \end{enumerate}
 \end{remark}
+
+\subsection{Searching an order: the corner and the second threshold}\hylabel{sec:secondthreshold}
+The search for an order of the experiments (\texttt{experiments/cpp/flashlight\_ps.cpp})
+places the elements from left to right, after choosing the two ends.
+Its pruning rests on two thresholds, read on the sign matrices: the
+global corner and, for every placed element, the corner of the block
+already placed after it. Throughout, $D'$ is an incomplete symmetric
+dissimilarity (the prescribed matrix of the search), (n) is the nesting
+criterion of \hyautoref{def:Bcriteria} for $D'$, and $\max\emptyset=-\infty$.
+
+\begin{lemma}[corner]\hylabel{lem:corner}
+Let $\sigma=\sigma_1\cdots\sigma_n$ satisfy (n). For $i<j$, every known pair
+inside $[\sigma_i,\sigma_j]$ has a value at most $\hat d_\sigma(\sigma_i,\sigma_j)$,
+with equality for the largest one when $\{\sigma_i,\sigma_j\}$ is missing
+and some pair inside is known.
+In particular the ends $\{\sigma_1,\sigma_n\}$ form either a missing pair or
+a known pair of the largest known value of $D'$.
+\end{lemma}
+\begin{proof}
+Every pair inside $[\sigma_i,\sigma_j]$ is nested in $\{\sigma_i,\sigma_j\}$:
+apply (n) when the latter is known, the definition of $\hat d_\sigma$ otherwise.
+\end{proof}
+
+Fix $k<n$, the prefix $P=\sigma_1\cdots\sigma_k$, the last element
+$b=\sigma_n$ and the set $R$ of the other elements, not yet placed, and let
+\begin{align*}
+\mu_i=\max\bigl\{d'(\sigma_j,\sigma_l)\bigm| i\leq j<l\leq k,\ \{\sigma_j,\sigma_l\}\ \text{known}\bigr\},
+\qquad i\leq k,
+\end{align*}
+the corner value of the placed block $[\sigma_i,\sigma_k]$
+($\mu_i=\hat d(\sigma_i,\sigma_k)$ for the least completion of the block,
+when $\mu_i\geq m$).
+
+\begin{proposition}[prefix conditions]\hylabel{prop:prefix}
+If $\sigma$ satisfies (n), then (n) holds on $P$ and, for all $i\leq k$ and
+$u\in R\cup\{b\}$ with $\{\sigma_i,u\}$ known:
+\begin{itemize}
+\item[(P1)] $d'(\sigma_i,u)\geq\mu_i$ \emph{(second threshold)};
+\item[(P2)] $d'(\sigma_i,u)\geq d'(\sigma_j,u)$ for $i<j\leq k$, $\{\sigma_j,u\}$ known;
+\item[(P3)] if $u=b$: $d'(\sigma_i,b)\geq d'(v,w)$ for every known pair
+  $\{v,w\}\subseteq\{\sigma_j\mid j\geq i\}\cup R\cup\{b\}$ other than $\{\sigma_i,b\}$.
+\end{itemize}
+Conversely, (n) on $P$ and (P1)–(P3) are exactly the inequalities of (n)
+whose nesting is the same in every order that begins with $P$ and ends
+with $b$.
+\end{proposition}
+\begin{proof}
+In every such order, $[\sigma_i,u]$ contains $\sigma_i,\dots,\sigma_k$ and $u$,
+and $[\sigma_i,b]$ contains every element from $\sigma_i$ on: the pairs of
+(P1)–(P3) are nested in $\{\sigma_i,u\}$, and (n) gives the inequalities.
+Conversely, the elements of $R$ other than $u$ may be placed in any order
+between $\sigma_k$ and $b$, before or after $u$. Hence the elements inside
+$[\sigma_i,u]$ in every such order are exactly $\sigma_i,\dots,\sigma_k,u$
+for $u\in R$, and all elements from $\sigma_i$ on for $u=b$; a pair
+$\{u,v\}\subseteq R\cup\{b\}$ contains no element of $P$, and no element of
+$R$ in every such order. So a nesting $q\sqsubseteq p$ holds in every such
+order iff $p\subseteq P$, or $p=\{\sigma_i,u\}$ and $q$ lies in the sets
+above, which are the cases (n) on $P$, (P1)–(P2), and (P3).
+\end{proof}
+
+\begin{remark}
+\begin{enumerate}
+\item \emph{Sign reading.} (P2) is criterion (a) on the half row of $u$
+  restricted to $P$: all of $P$ lies on one side of $u$, so at every threshold
+  $t$ the row of $u$ read from $\sigma_k$ to $\sigma_1$ (away from $u$) reads
+  $+\cdots+-\cdots-$ once its zeros are removed. (P1) is criterion (a) on the
+  row of $\sigma_i$ for the least completion $\hat d$ of the block
+  $[\sigma_i,\sigma_k]$ at a threshold $t<\mu_i$: there $\hat d(\sigma_i,\sigma_k)=\mu_i>t$
+  gives a $-1$ at $\sigma_k$, so every known entry beyond $\sigma_k$ must be
+  $-1$. The search thus uses a pair of thresholds: the largest known value
+  for the corner $\{\sigma_1,\sigma_n\}$ (\hyautoref{lem:corner}), and the
+  corner value $\mu_i$ of each placed block for the rows of the placed
+  elements.
+\item \emph{S-nodes.} (P2) is the layer rule of an S-node of pivot $u$:
+  the elements of $P$ are on the same side of $u$ and ordered by
+  non-decreasing $d(u,\cdot)$ away from $u$. (P1) and (P3) are the corner
+  lemma used to choose the pivot of the recursive PSTrees (\texttt{Corner},
+  \texttt{End}): a block of every compatible order has its largest value at
+  its corner.
+\item \emph{Why it prunes.} Without (P1)–(P3), (n) is checked only on the
+  pairs whose two elements are placed, so a violation involving an element
+  still to be placed is found only when that element is placed, many levels
+  deeper. By the proposition, (P1)–(P3) detect at depth $k$ every violation
+  of (n) decided by the prefix. In the experiments, (P1) alone divides the
+  number of search nodes by $10^2$ to $7\cdot 10^3$, and (P2)–(P3) by a
+  further $2$ to $3.5$ (ultrametrics and Robinson dissimilarities with
+  missing entries, $n$ from $12$ to $20$); the corner of
+  \hyautoref{lem:corner}, the twins and the PSTree filter bring factors
+  between $1$ and $16$.
+\end{enumerate}
+\end{remark}

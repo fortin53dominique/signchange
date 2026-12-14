@@ -11,6 +11,9 @@
 //     connue, l'intervalle [σ_i, y] contiendra tout ce qui est placé après σ_i,
 //     donc max(paires connues de [i,k]) ≤ d′(σ_i,y) ; en particulier les lignes
 //     de a et de b sont monotones (a : croissante, b : décroissante vers b) ;
+//     règle complète (étape 8, paper/resultB.tex, prop:prefix) : aussi
+//     d′(σ_j,y) ≤ d′(σ_i,y) pour i < j ≤ k (ligne de y sur le préfixe) et, pour
+//     b, toutes les paires connues entre éléments restants sous d′(σ_i,b) ;
 //   - une réduction des jumeaux : deux éléments de lignes identiques dans D et D′
 //     sont interchangeables (la prescription et les témoins sont symétriques), on
 //     impose leur ordre ;
@@ -165,7 +168,11 @@ struct Stats {
 //! Composantes de l'oracle, pour l'ablation.
 struct Opts {
 	bool corner = true;    //!< lemme du coin : extrémités = plus grande valeur connue ou trou
-	bool lookahead = true; //!< second seuil : max sur [i,k] ≤ d′(σ_i, y) pour y restant
+	//! second seuil : 0 aucun ; 1 max sur [i,k] ≤ d′(σ_i, y) pour y restant (étape 7) ;
+	//! 2 règle complète (resultB.tex, prop:prefix) : aussi d′(σ_j, y) ≤ d′(σ_i, y) pour
+	//! i < j ≤ k (ligne de y sur le préfixe) et, pour l'extrémité b, toutes les paires
+	//! connues entre éléments restants
+	int lookahead = 2;
 	bool twins = true;     //!< réduction des jumeaux
 	bool pstree = true;    //!< filtre PSTree C++
 };
@@ -269,12 +276,36 @@ bool realizableCorner(const Matrix& D, const Pres& pres, Dist m, Stats& st, long
 				mx[i][k] = std::max(inner, d);
 			}
 			// Second seuil : vers les éléments restants (et b), via les paires connues.
-			for (int i = 0; i <= k && ok && g_opts.lookahead; ++i)
+			if (g_opts.lookahead == 1)
+				for (int i = 0; i <= k && ok; ++i)
+					for (int y = 0; y < n && ok; ++y) {
+						if (used[y] || y == x) continue;
+						Dist d = Dp[s[i]][y];
+						if (d != MISSING && mx[i][k] > d) ok = false;
+					}
+			if (g_opts.lookahead == 2) {
+				// max des paires connues entre éléments restants (b compris), pour le coin b
+				Dist rest = -1;
+				for (int u = 0; u < n; ++u)
+					if (!used[u] && u != x)
+						for (int v = u + 1; v < n; ++v)
+							if (!used[v] && v != x && Dp[u][v] != MISSING) rest = std::max(rest, Dp[u][v]);
 				for (int y = 0; y < n && ok; ++y) {
 					if (used[y] || y == x) continue;
-					Dist d = Dp[s[i]][y];
-					if (d != MISSING && mx[i][k] > d) ok = false;
+					Dist c = -1; // max des d′(σ_j, y) connues, j > i
+					Dist cy = -1; // pour b : max des d′(σ_j, u) connues, j > i, u restant
+					for (int i = k; i >= 0 && ok; --i) {
+						Dist d = Dp[s[i]][y];
+						Dist bound = std::max(mx[i][k], c);
+						if (y == b) bound = std::max({bound, cy, rest});
+						if (d != MISSING && bound > d) ok = false;
+						if (d != MISSING) c = std::max(c, d);
+						if (y == b)
+							for (int u = 0; u < n; ++u)
+								if (!used[u] && u != x && Dp[s[i]][u] != MISSING) cy = std::max(cy, Dp[s[i]][u]);
+					}
 				}
+			}
 			// Témoins des trous refermés.
 			for (auto& [y, v] : holesOf[x])
 				if (ok && pos[y] >= 0 && pos[y] < k && !hasWitness(s, pos, D, x, y, v)) ok = false;
@@ -428,9 +459,9 @@ int main(int argc, char** argv) {
 	std::printf("\n== ablation : nœuds par appel et temps, une composante retirée à la fois ==\n");
 	std::printf("famille       n trous | variante              | terminées | nœuds/appel | temps moy (s)\n");
 	struct Var { const char* name; Opts o; };
-	std::vector<Var> vars = {{"complet", {}}, {"sans coin", {false, true, true, true}},
-			{"sans second seuil", {true, false, true, true}}, {"sans jumeaux", {true, true, false, true}},
-			{"sans PSTree", {true, true, true, false}}};
+	std::vector<Var> vars = {{"complet", {}}, {"second seuil étape 7", {true, 1, true, true}},
+			{"sans coin", {false, 2, true, true}}, {"sans second seuil", {true, 0, true, true}},
+			{"sans jumeaux", {true, 2, false, true}}, {"sans PSTree", {true, 2, true, false}}};
 	std::vector<Case> abl = {{1, 12, 8, 5}, {1, 14, 6, 5}, {0, 20, 10, 3}};
 	for (auto c : abl) {
 		std::vector<Matrix> Ds;

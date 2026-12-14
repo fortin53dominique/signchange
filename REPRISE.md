@@ -143,6 +143,23 @@ temps sur Robinson. **Décision (Dominique)** : on garde le filtre PSTree
 malgré ce coût, car les S-nodes généralisent au-delà de 3 points.
 Construction : voir l'en-tête du fichier (lib `libPCTree.a` puis g++).
 
+### Piste B, étape 8 — `paper/resultB.tex` (section `sec:secondthreshold`)
+Formalisation du second seuil. Lemme du coin (`lem:corner`) : dans un ordre
+(n), toute paire connue d'un bloc [σ_i,σ_j] vaut au plus d̂(σ_i,σ_j) ; les
+extrémités portent la plus grande valeur connue ou un trou. Proposition
+`prop:prefix` : pour un préfixe P = σ_1…σ_k, la dernière extrémité b et les
+restants R, (n) implique (P1) d′(σ_i,u) ≥ μ_i = valeur de coin du bloc placé
+[σ_i,σ_k] (le second seuil), (P2) d′(σ_i,u) ≥ d′(σ_j,u) pour i < j ≤ k
+(ligne de u sur P), (P3) pour b, d′(σ_i,b) ≥ toute paire connue entre σ_i…
+et R ∪ {b} ; et réciproquement ce sont exactement les inégalités de (n) dont
+l'emboîtement est décidé par (P, R, b). Lecture en signes : (P2) = critère (a)
+sur la demi-ligne de u ; (P1) = critère (a) sur la ligne de σ_i dans la
+complétion minimale du bloc, au seuil t < μ_i. Lien S-nodes : (P2) = règle
+des couches d'un S-node de pivot u ; (P1), (P3) = lemme du coin des pivots
+`Corner`/`End`. (P2)–(P3) ajoutés à l'oracle C++ (`lookahead = 2`) : nœuds
+encore divisés par 2 à 3,5 ; exact sur 640/640 instances ; ultramétriques
+n = 16 avec 8 trous ~4 s (contre ~8 s), n = 20 ~1 min (contre ~2 min).
+
 ## Pistes de suite (non décidées)
 
 1. ~~Rédiger la preuve~~ fait (étape 3, `paper/resultB.tex`) ; reste à
@@ -154,9 +171,8 @@ Construction : voir l'en-tête du fichier (lib `libPCTree.a` puis g++).
    piste : dupliquer chaque entrée manquante par ligne (application relevée
    ℝᵖ → ℝⁿ, p > n, évoquée en conclusion de l'article) pour contourner
    l'échec de la condition suffisante à n = 4. Pas commencé.
-3. Recherche d'un ordre : faite jusqu'à l'étape 7. Restes possibles :
-   formaliser le second seuil (pourquoi il élague autant) et le relier aux
-   S-nodes ; exploiter les S-nodes dans l'oracle C++ au-delà du simple filtre
+3. Recherche d'un ordre : faite jusqu'à l'étape 8 (second seuil formalisé,
+   prop:prefix). Restes possibles : exploiter les S-nodes dans l'oracle C++ au-delà du simple filtre
    (contraintes de côté pendant le placement) ; ultramétriques n > 20.
 
 ## Environnement d'exécution (session Claude)
