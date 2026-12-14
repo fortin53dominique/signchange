@@ -100,3 +100,16 @@ value (a witness). The leaves are exactly the least completions, without
 duplicates, and the number of calls to the realizability oracle is at most
 1 + b·|W|·#d̂ (b missing pairs, |W| known values), against |W|^b
 prescriptions. The oracle is brute force here. Output in `checkB4.out`.
+
+### `checkB5.jl`: the realizability oracle with PSTrees
+
+The flashlight search of `checkB4.jl`, with its oracle computed by the PSTree
+prototype of `deps/robinson/experiments/pstree.jl` instead of brute force
+over the n! orders: pivot on the row with fewest missing pairs, prescribe its
+missing pairs first, then build the PSTree of the partially completed matrix
+and test the nesting criterion and the witnesses on its frontier. Same least
+completions as brute force on every instance (n = 4 to 7); n = 30 with 20
+missing pairs in about one second on random Robinson instances. Limit: the
+prototype's frontier enumerates the permutations of the tie groups, so
+instances with many ties (ultrametrics) blow up from n = 10–12. Output in
+`checkB5.out`. Needs the submodule `deps/robinson`.
