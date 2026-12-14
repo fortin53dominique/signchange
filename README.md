@@ -1,1 +1,41 @@
 # signchange
+
+Sign change counting on {-1, 0, +1} vectors and matrices, and its use for
+Robinson dissimilarities with missing entries (D. Fortin, I. Tseveendorj).
+
+| Folder | Content |
+|---|---|
+| `paper/` | `sign_diff.tex` (generalized subdifferentials of the sign change counting function), `qap_sign.tex` (minimizing sign changes rowwise, C1P and beyond), bibliographies and figures |
+| `experiments/` | Julia scripts (`Project.toml`) |
+| `deps/robinson` | submodule: [robinson](https://github.com/fortin53dominique/robinson), Julia package `Antimatroid` (Robinson spaces, missing entries, PS-trees) |
+| `deps/pc-tree` | submodule: [pc-tree](https://github.com/fortin53dominique/pc-tree), C++ PC-trees extended with S-nodes and ~X nodes |
+
+## Clone
+
+```bash
+git clone --recurse-submodules https://github.com/fortin53dominique/signchange
+```
+
+## Experiments
+
+```bash
+cd experiments
+julia --project=. -e 'using Pkg; Pkg.instantiate()'
+julia --project=. checkA.jl
+```
+
+`Antimatroid` is taken from the `deps/robinson` submodule through the
+`[sources]` section of `Project.toml` (Julia 1.11 or later).
+
+### `checkA.jl`: transparent sign change count
+
+With τ the number of transitions between contiguous signs and τ° the number
+of ± alternations once the zeros are removed (zeros = missing entries),
+exhaustive enumeration on {-1,0,1}^n, circular and linear, checks:
+
+1. τ°(x) ≤ τ(x);
+2. τ°(x) = min τ(y) over the completions y ∈ {±1}^n of x;
+3. τ°(x) = min ½‖Dy‖₁ over y ∈ [-1,1]^n with y = x on supp(x)
+   (the total variation relaxation is exact; a linear program);
+4. the quadratic relaxation ¼‖Dy‖² is not exact;
+5. τ° is not a quadratic function of (x, x∘x).

@@ -1,0 +1,6 @@
+[submodule "deps/robinson"]
+	path = deps/robinson
+	url = https://github.com/fortin53dominique/robinson.git
+[submodule "deps/pc-tree"]
+	path = deps/pc-tree
+	url = https://github.com/fortin53dominique/pc-tree.git
