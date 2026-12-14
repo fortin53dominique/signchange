@@ -113,6 +113,10 @@ enumeration strongly:
   $\hat d_\sigma$, which a depth-first search over the missing entries
   enumerates with a number of oracle calls proportional to the number of
   $\hat d_\sigma$ (\autoref{sec:enumeration});
+\item the count extends to the four-point condition $R_4$ on pairs of rows,
+  exactly for complete matrices and as a relaxation with missing entries,
+  whereas the bottleneck Kalmanson condition needs a count of crossing
+  patterns (\autoref{sec:r4});
 \item the oracle searches an order from its corner, and a second
   threshold, the corner value of the block already placed, gives at every
   depth exactly the inequalities decided by the placed prefix
@@ -561,6 +565,83 @@ the least completions and its root call (recognition only). In
 parentheses, the number of stopped runs, whose time until the stop is
 counted ($\geq$).}\label{tab:compare}
 \end{table}
+
+\section{The four-point condition: counting on pairs of rows}\label{sec:r4}
+The relaxation of \autoref{sec:relaxation} reads the Robinson property,
+the three-point condition $R_3$, row by row: around each element, a half
+row of $S_t$ has at most one sign change. A weaker condition for seriation
+replaces the pivot by a pair \cite{FortinSectorNodes}: writing
+$m(ab,ce)=\max(d(a,b),d(c,e))$, a linear order satisfies the
+\emph{four-point condition} $R_4$ when, for all $a<b<c<e$,
+\begin{align*}
+m(ab,ce)\leq m(ac,be)\leq m(ae,bc).
+\end{align*}
+A Robinson order satisfies $R_4$, but not conversely, and the rows of an
+$R_4$ order need not be monotone away from the diagonal: the half rows of
+$S_t$ may have several sign changes, so that criterion (a) would cut
+$R_4$ orders. The count has to be taken on pairs of rows.
+
+For two elements $x<y$ of the order and one of their outer sides (the
+elements after $y$, or the elements before $x$, read in the order), let
+$u$ and $v$ be the rows of $x$ and $y$ of $S_t$ restricted to this side.
+For $k<l$ on this side, consider the patterns
+\begin{itemize}
+\item[(W)] $v_k=+1$ and $u_l=+1$, but $u_k=-1$ or $v_l=-1$;
+\item[(S)] $u_k=+1$ and $v_l=+1$, but $S_t[x,y]=-1$.
+\end{itemize}
+Let $\Pi^4_t(x,y)$ be the number of such patterns on both sides, and
+$\Pi^4(\sigma)=\sum_t\sum_{x<y}\Pi^4_t(x,y)$, missing entries being
+transparent zeros (a pattern needs its entries known). Excluding (W)
+means that $u$ and $v$ coincide between the first $+1$ of $v$ and the last
+$+1$ of $u$: it is a count of disagreements of two sign rows on a window,
+which plays the part of the sign change count of one row.
+
+\begin{proposition}[pairs of rows]\label{prop:r4pairs}
+A complete dissimilarity satisfies $R_4$ in $\sigma$ iff $\Pi^4(\sigma)=0$.
+With missing entries, $\Pi^4(\sigma)=0$ whenever some completion
+satisfies $R_4$ in $\sigma$.
+\end{proposition}
+\begin{proof}
+By thresholds, $R_4$ on $a<b<c<e$ holds iff for every $t$:
+(I1) $ac,be\leq t$ implies $ab,ce\leq t$, and (I2) $ae,bc\leq t$ implies
+$ac,be\leq t$. On the rows $x=a$, $y=b$ and the columns $c<e$ after $b$,
+(W) is (I2) and (S) is the half of (I1) concluding $ab\leq t$. On the rows
+$x=c$, $y=e$ and the columns $a<b$ before $c$, (W) is (I2) again and (S)
+is the half of (I1) concluding $ce\leq t$. Every pattern is of one of
+these two kinds, which proves the equivalence. A pattern only involves
+known entries, whose signs are the same in every completion: a completion
+satisfying $R_4$ has no pattern, hence none on the known entries.
+\end{proof}
+
+As for $R_3$, the gap of the relaxation lies in the patterns through a
+missing entry, and a prefix decides more than its own patterns: if $P$ is
+placed and $R$ remains, every element of $R$ comes after $P$, so the
+patterns whose only element of $R$ is the last column (rows $x<y$ and $k$
+in $P$) or the second row (row $x$ in $P$, columns before $x$ in $P$) are
+decided, while those with two elements of $R$ depend on their relative
+order; this look-ahead is the analogue of the second threshold. The script
+\texttt{experiments/checkB7.jl} checks the equivalence on all orders of
+random complete matrices ($n\leq7$, values $1$ to $4$, and Robinson
+dissimilarities), the relaxation with $1$ to $3$ missing entries (the gap
+ranges from $0$ to $128$ orders out of $1200$ or $7200$), and finds that the
+look-ahead divides the nodes of a depth-first search by $8$ to $20$ for
+$n=7$ to $9$, with the same orders found.
+
+\begin{remark}[Kalmanson]\label{rem:kalmanson}
+On cyclic orders, the bottleneck Kalmanson condition $K_4$ asks the
+crossing matching of every four elements to have the largest bottleneck
+\cite{FortinSectorNodes}. By thresholds, it says that two crossing pairs
+of the graph $G_t$ of the pairs of value at most $t$ have their four
+elements pairwise adjacent: the classes at a threshold are non-crossing
+cliques, not arcs. Neither rows nor pairs of rows of $S_t$ carry this
+condition: the circular sign change count (at most two sign changes per
+row, every ball an arc) defines the circular Robinson property, which is
+not comparable with $K_4$, so that it is neither a relaxation nor a
+restriction. A relaxation of $K_4$ would need another pattern counting
+device, on the chords of the cycle: the number of crossing pairs of $+1$
+entries of $S_t$ whose four elements are not pairwise $+1$, with a chord in
+place of the pivot as in the chord rule of the S-nodes.
+\end{remark}
 
 \section{Perspectives: the sign change counting function}\label{sec:signchange}
 The thresholds read a dissimilarity through the sign matrices $S_t$, and
