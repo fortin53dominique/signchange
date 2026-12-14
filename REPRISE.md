@@ -1,0 +1,74 @@
+# Mémo de reprise — projet signchange (état au 2026-12-14)
+
+À lire en premier dans toute nouvelle session du projet signchange.
+
+## Périmètre
+
+- Ce dépôt étudie le **comptage de changements de signe** sur des vecteurs et
+  matrices {-1, 0, +1} (zéros = entrées manquantes) et son usage pour les
+  **dissimilarités de Robinson avec missing entries** (D. Fortin, I. Tseveendorj).
+- Il est **séparé du projet Extended PC Trees** (S-nodes, ~X, Kalmanson,
+  companion `sector_nodes.tex`, diagramme Stiefel / SPD), qui reste dans le dépôt
+  `robinson`. Ici, `robinson` et `pc-tree` ne sont que des sous-modules
+  (`deps/robinson`, `deps/pc-tree`) utilisés en lecture : le paquet Julia
+  `Antimatroid` vient de `deps/robinson`.
+- `qap_sign` (« Minimizing sign changes rowwise ») est publié : hors du champ
+  de l'étude. Le résultat A est gardé dans `paper/resultA.tex`.
+- Expériences en **Julia** (préférence de l'auteur) ; git en SSH sur le PC.
+
+## Résultats acquis
+
+### Piste A — `experiments/checkA.jl`
+τ° = nombre d'alternances ± une fois les zéros retirés. Sur {-1,0,1}^n
+(circulaire et linéaire) : τ° ≤ τ ; τ° = min τ sur les complétions ±1 ;
+τ° = min ½‖Dy‖₁ sur la boîte (relaxation TV exacte, PL) ; la relaxation
+quadratique n'est pas exacte ; τ° n'est pas quadratique en (x, x∘x).
+
+### Piste B, étape 1 — `experiments/checkB1.jl`, `checkB1.out`
+Pour un ordre σ et une dissimilarité incomplète D :
+(a) signes par ligne (un seul bloc de +1 une fois les zéros retirés, pour
+toute ligne et tout seuil), (b) `is_compatible` (Aracena–Thraves Caro),
+(c) `completable`. Résultat : (a) = (b) partout ; (c) ⊆ (b) ; écarts
+(b) ∖ (c) rares, par paires (σ et son renversé). Identité :
+blocs de +1 = (τ°_lin + [premier = +1] + [dernier = +1]) / 2.
+
+### Piste B, étape 2 — `experiments/checkB2.jl`, `checkB2.out`
+Matrice de signes symétrique S_t (seuil t parmi les valeurs connues). Dans la
+ligne x lue selon σ, un zéro en y est forcé à +1 par un +1 au-delà de y, à −1
+par un −1 entre x et y. Critères : (a2) aucun conflit direct (entrée manquante
+forcée à +1 par une de ses deux lignes et à −1 par l'autre) ; (a3) idem après
+propagation jusqu'au point fixe ; (n) emboîtement : paires connues
+{c,d} ⊆ [a,b] dans σ ⇒ d(c,d) ≤ d(a,b).
+
+**Résultat : (a2) = (a3) = (n) = (c) sur tous les ordres compatibles**
+(Robinson à trous n = 4…7 ; matrices quelconques à trous n = 4…6, ≈ 300 000
+ordres). La propagation n'apporte rien : un conflit direct suffit toujours.
+
+Argument (à rédiger en preuve) : les inégalités de Robinson engendrent par
+transitivité exactement l'emboîtement des intervalles de σ. Si
+[c,d] ⊆ [a,b] avec d(c,d) > d(a,b), les paires intermédiaires {a,d}, {c,b}
+sont connues (alors (b) échoue) ou manquantes ; au seuil t = d(a,b), d(a,d)
+est forcé à +1 par la ligne a (+1 en b) et à −1 par la ligne d (−1 en c).
+Exemple minimal (n = 4, σ = 1 2 4 3) dans `checkB2.out`.
+
+## Pistes de suite (non décidées)
+
+1. Rédiger la preuve de (b) ∧ (a2) ⇔ (c) ⇔ (n), et la formuler dans le
+   langage de τ° sur la matrice symétrique S_t (critère par paires de lignes
+   plutôt que ligne par ligne).
+2. Relier au sous-différentiel de la fonction sign change counting
+   (`paper/sign_diff.tex`) : le conflit direct comme obstruction locale.
+3. Passer de « un ordre σ donné » à la recherche d'un ordre : quel objet
+   (PQ-tree / PS-tree de `deps/robinson`) représente les ordres (a2) ?
+
+## Environnement d'exécution (session Claude)
+
+- Julia s'installe dans l'espace temporaire depuis julialang-s3.julialang.org
+  (`julia-1.11.7-linux-x86_64.tar.gz`).
+- `storage.julialang.net` (serveur de paquets) est bloqué : JuMP/HiGHS
+  (checkA) ne s'installent pas. Pour B1/B2, environnement minimal :
+  `JULIA_PKG_SERVER="" julia --project=/tmp/env -e 'using Pkg; Pkg.develop(path="deps/robinson")'`
+  puis `julia --project=/tmp/env experiments/checkB2.jl`.
+- `git submodule update --init deps/robinson` fonctionne (robinson est lisible).
+- Sur le PC : `cd experiments && julia --project=. checkB2.jl 2>&1 | tee checkB2.out`
+  (le `2>&1` garde les erreurs dans la sortie).
