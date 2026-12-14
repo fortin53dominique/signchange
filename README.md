@@ -49,4 +49,9 @@ For random Robinson dissimilarities with 1 to 3 missing pairs (n = 4 to 7,
 all orders), compares (a) the row sign criterion (one block of +1 once the
 zeros are removed, for every row and threshold), (b) pairwise compatibility
 `is_compatible` (Aracena and Thraves Caro) and (c) `completable` (a
-compatible completion exists). Expected: (a) ⇔ (b), (c) ⇒ (b), with gaps.
+compatible completion exists). Output in `checkB1.out`: (a) = (b) on every
+order, (c) ⊆ (b), and gaps (b) ∖ (c) on a few instances (by pairs σ and its
+reverse). Smallest gap (n = 4, order 1 2 4 3, d(1,4) missing): row 1 at
+threshold 2 forces d(1,4) ≤ 2 (a zero inside the block of +1), row 4 at
+threshold 2 forces d(4,1) > 2 (a leading zero before a −1): each row is
+fine for τ°, but the forced fillings of the shared entry conflict.

@@ -43,3 +43,6 @@ JuliaLocalPreferences.toml
 *.synctex.gz
 *.tar
 *~
+
+# experiment outputs are tracked
+!experiments/*.out
