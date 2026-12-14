@@ -42,3 +42,11 @@ exhaustive enumeration on {-1,0,1}^n, circular and linear, checks:
    (the total variation relaxation is exact; a linear program);
 4. the quadratic relaxation ¼‖Dy‖² is not exact;
 5. τ° is not a quadratic function of (x, x∘x).
+
+### `checkB1.jl`: τ° versus Robinson compatibility with missing entries
+
+For random Robinson dissimilarities with 1 to 3 missing pairs (n = 4 to 7,
+all orders), compares (a) the row sign criterion (one block of +1 once the
+zeros are removed, for every row and threshold), (b) pairwise compatibility
+`is_compatible` (Aracena and Thraves Caro) and (c) `completable` (a
+compatible completion exists). Expected: (a) ⇔ (b), (c) ⇒ (b), with gaps.
