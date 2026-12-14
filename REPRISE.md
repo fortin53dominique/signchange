@@ -160,17 +160,30 @@ des couches d'un S-node de pivot u ; (P1), (P3) = lemme du coin des pivots
 encore divisés par 2 à 3,5 ; exact sur 640/640 instances ; ultramétriques
 n = 16 avec 8 trous ~4 s (contre ~8 s), n = 20 ~1 min (contre ~2 min).
 
+### Draft — `paper/draft_pruning.tex`, `draft_pruning.bib`, `draft_pruning.pdf`
+« Thresholded sign changes prune the search for Robinson orders with missing
+entries » (D. Fortin, I. Tseveendorj ; titre et auteurs à valider). Compile
+(`pdflatex`, `bibtex`), 11 pages. Encapsule resultA (`\input{resultA}`,
+section 2) et resultB (`\input{resultB}`, section 3, avec le second seuil),
+puis établit : `prop:union` (ordres complétables = ∪ F(d̂_σ), monotonie),
+`def:realizable` + `prop:flashlight` (prescription réalisée par σ ⇔ σ
+complétable et v = d̂_σ ; feuilles en bijection avec les d̂ ; au plus
+1 + b|W|N appels), `thm:oracle` (oracle coin + PSTree + (P1)–(P3) exact, et
+rejet au plus tôt), tableaux d'expériences (checkB4, flashlight_ps : passage
+à l'échelle, ablation), perspectives Q-sous-différentiel (`sec:signchange`).
+Honnêteté : le gain est sensible à la sortie (N), pas un FPT au sens strict en
+b ; la référence QapSign est à compléter.
+
 ## Pistes de suite (non décidées)
 
-1. ~~Rédiger la preuve~~ fait (étape 3, `paper/resultB.tex`) ; reste à
-   l'insérer dans un article et à la faire relire. On pourrait y ajouter la
-   complétion minimale d̂ (étape 4), la remarque de NP-complétude et la
-   recherche lampe de poche (étape 5, borne 1 + b·|W|·#d̂ appels d'oracle).
+1. ~~Rédiger la preuve~~ fait (étape 3) ; ~~l'insérer dans un article~~ fait
+   (`paper/draft_pruning.tex`) ; reste la relecture par Dominique.
 2. Relier au sous-différentiel de la fonction sign change counting
    (`paper/sign_diff.tex`) : le conflit direct comme obstruction locale ;
    piste : dupliquer chaque entrée manquante par ligne (application relevée
    ℝᵖ → ℝⁿ, p > n, évoquée en conclusion de l'article) pour contourner
-   l'échec de la condition suffisante à n = 4. Pas commencé.
+   l'échec de la condition suffisante à n = 4. Pas commencé ; Dominique pense
+   la raccorder à l'élagage par seuils (esquissé en section 7 du draft).
 3. Recherche d'un ordre : faite jusqu'à l'étape 8 (second seuil formalisé,
    prop:prefix). Restes possibles : exploiter les S-nodes dans l'oracle C++ au-delà du simple filtre
    (contraintes de côté pendant le placement) ; ultramétriques n > 20.
