@@ -31,7 +31,9 @@
 //       experiments/cpp/flashlight_ps.cpp build/pc/libPCTree.a -o build/flashlight_ps
 //   ./build/flashlight_ps > experiments/cpp/flashlight_ps.out
 //   ./build/flashlight_ps count > experiments/cpp/flashlight_ps_count.out   (estimation de N, étape 9)
+//   ./build/flashlight_ps compare > experiments/cpp/flashlight_ps_compare.out   (contre completion_union, étape 12)
 
+#include <pctree/PCTree.h>
 #include <pctree/PSTree.h>
 
 #include <algorithm>
@@ -399,6 +401,172 @@ std::set<Matrix> truthByBrute(const Matrix& D) {
 
 struct Case { int fam, n, h, inst; };
 
+// --- comparaison avec l'approche combinatoire (étape 12) --------------------------
+// Port C++ de completion_union (deps/robinson/experiments/pqtree/pqtrees.jl), la
+// reconnaissance du papier précédent : chaque entrée manquante parcourt ses valeurs
+// candidates (valeurs connues des lignes de sa composante et, dans chaque intervalle,
+// autant de points que la composante a d'inconnues) ; les boules d'une ligne entrent
+// dans le PQ-tree dès que la ligne est complète, une branche s'arrête quand l'arbre
+// devient vide, et les arbres des feuilles sont dédoublonnés (identifiant canonique).
+
+struct CUResult {
+	long branches = 0;
+	double log10product = 0;
+	size_t trees = 0;
+	bool aborted = false;
+};
+
+CUResult completionUnion(const Matrix& D, long branchLimit) {
+	using pc_tree::PCNode;
+	using pc_tree::PCTree;
+	int n = D.size();
+	std::vector<std::pair<int, int>> vars;
+	for (int i = 0; i < n; ++i)
+		for (int j = i + 1; j < n; ++j)
+			if (D[i][j] == MISSING) vars.push_back({i, j});
+	int nv = vars.size();
+	std::vector<std::vector<double>> E(n, std::vector<double>(n));
+	for (int i = 0; i < n; ++i)
+		for (int j = 0; j < n; ++j) E[i][j] = D[i][j] == MISSING ? NAN : (double)D[i][j];
+	std::vector<int> lastrow(n, -1);
+	for (int k = 0; k < nv; ++k) {
+		lastrow[vars[k].first] = std::max(lastrow[vars[k].first], k);
+		lastrow[vars[k].second] = std::max(lastrow[vars[k].second], k);
+	}
+	// candidate values (candidate_values of pqtrees.jl)
+	std::vector<std::vector<double>> cands(nv);
+	CUResult R;
+	for (int v = 0; v < nv; ++v) {
+		std::set<int> comp{v};
+		bool grew = true;
+		auto touches = [&](int a, int b) {
+			return vars[a].first == vars[b].first || vars[a].first == vars[b].second ||
+					vars[a].second == vars[b].first || vars[a].second == vars[b].second;
+		};
+		while (grew) {
+			grew = false;
+			for (int w = 0; w < nv; ++w)
+				if (!comp.count(w))
+					for (int u : comp)
+						if (touches(w, u)) { comp.insert(w); grew = true; break; }
+		}
+		std::set<int> rows;
+		for (int w : comp) { rows.insert(vars[w].first); rows.insert(vars[w].second); }
+		std::set<double> known;
+		for (int x : rows)
+			for (int y = 0; y < n; ++y)
+				if (D[x][y] != MISSING && x != y) known.insert(D[x][y]);
+		std::vector<double> kv(known.begin(), known.end());
+		if (kv.empty()) kv.push_back(0);
+		int b = comp.size();
+		std::vector<double> edges{kv.front() - 1};
+		edges.insert(edges.end(), kv.begin(), kv.end());
+		edges.push_back(kv.back() + 1);
+		std::set<double> c(kv.begin(), kv.end());
+		for (size_t g = 0; g + 1 < edges.size(); ++g)
+			for (int t = 1; t <= b; ++t) c.insert(edges[g] + (edges[g + 1] - edges[g]) * t / (b + 1));
+		cands[v].assign(c.begin(), c.end());
+		R.log10product += std::log10((double)cands[v].size());
+	}
+	// linear orders of n elements = cyclic orders of n + 1 leaves (dummy n)
+	auto rowBalls = [&](int x) {
+		std::vector<std::vector<int>> B;
+		std::set<double> vals;
+		for (int y = 0; y < n; ++y) vals.insert(E[x][y]);
+		for (double r : vals) {
+			std::vector<int> S;
+			for (int y = 0; y < n; ++y)
+				if (E[x][y] <= r) S.push_back(y);
+			if (S.size() >= 2 && (int)S.size() < n) B.push_back(S);
+		}
+		return B;
+	};
+	auto addBalls = [&](PCTree& T, std::vector<PCNode*>& leaf, int x) {
+		for (auto& S : rowBalls(x)) {
+			std::vector<PCNode*> L;
+			for (int y : S) L.push_back(leaf[y]);
+			if (!T.makeConsecutive(L)) return false;
+		}
+		return true;
+	};
+	std::vector<PCNode*> leaf0;
+	PCTree base(n + 1, &leaf0);
+	for (int x = 0; x < n; ++x)
+		if (lastrow[x] < 0 && !addBalls(base, leaf0, x)) return R;   // not Robinson on the complete rows
+	std::set<std::string> trees;
+	std::function<void(int, PCTree&, std::vector<PCNode*>&)> explore = [&](int k, PCTree& T, std::vector<PCNode*>& leaf) {
+		if (R.aborted) return;
+		if (k == nv) { trees.insert(T.uniqueID()); return; }
+		auto [i, j] = vars[k];
+		for (double a : cands[k]) {
+			if (++R.branches > branchLimit) { R.aborted = true; break; }
+			E[i][j] = E[j][i] = a;
+			pc_tree::PCTreeNodeArray<PCNode*> map(T);
+			PCTree C(T, map, true);
+			std::vector<PCNode*> leafC(n + 1);
+			for (int x = 0; x <= n; ++x) leafC[x] = map[leaf[x]];
+			bool ok = true;
+			for (int x = 0; x < n && ok; ++x)
+				if (lastrow[x] == k) ok = addBalls(C, leafC, x);
+			if (ok) explore(k + 1, C, leafC);
+		}
+		E[i][j] = E[j][i] = NAN;
+	};
+	explore(0, base, leaf0);
+	R.trees = trees.size();
+	return R;
+}
+
+void compareMode() {
+	std::mt19937 rng(2027);
+	using clk = std::chrono::steady_clock;
+	const long BR = 2'000'000;     // branches de completion_union avant abandon
+	const long ND = 20'000'000;    // nœuds par appel d'oracle avant abandon
+	std::printf("== mêmes instances : completion_union (PQ-trees, énumération des complétions) contre lampe de poche (coin + second seuil + PSTree) ==\n");
+	std::printf("(lg = log10 ; « finies » = terminées par les deux ; abandons CU au-delà de 2·10^6 branches, FL au-delà de 2·10^7 nœuds par appel ;\n");
+	std::printf(" colonnes du milieu : moyennes sur les instances finies ; deux dernières : temps moyens sur toutes les instances, abandons compris)\n");
+	std::printf("famille       n trous | inst finies accord | ab.CU ab.FL | lg cand.  branches CU  arbres CU  temps CU (s) | #d̂   appels  nœuds/appel  temps FL (s) | rapport temps | CU tout (s) FL tout (s)\n");
+	struct C { int fam, n, h, inst; };
+	std::vector<C> cs = {
+		{2, 6, 3, 20}, {2, 6, 6, 20}, {2, 7, 6, 20},
+		{0, 8, 2, 10}, {0, 8, 4, 10}, {0, 12, 4, 10}, {0, 12, 6, 10}, {0, 16, 6, 5}, {0, 20, 6, 5}, {0, 20, 8, 5},
+		{1, 8, 2, 10}, {1, 8, 4, 10}, {1, 12, 4, 10}, {1, 12, 6, 10}, {1, 16, 4, 5}, {1, 16, 6, 5}};
+	for (auto c : cs) {
+		int done = 0, agree = 0, cuAb = 0, flAb = 0;
+		double lc = 0, tCU = 0, tFL = 0, br = 0, tr = 0, nd = 0, calls = 0, nodes = 0, tFLall = 0, tCUall = 0;
+		for (int t = 0; t < c.inst; ++t) {
+			Matrix D0;
+			if (c.fam == 0) D0 = randomRobinson(c.n, 2, rng);
+			else if (c.fam == 1) D0 = randomUltrametric(c.n, rng);
+			else {
+				D0.assign(c.n, std::vector<Dist>(c.n, 0));
+				for (int i = 0; i < c.n; ++i)
+					for (int j = i + 1; j < c.n; ++j) D0[i][j] = D0[j][i] = std::uniform_int_distribution<int>(1, 4)(rng);
+			}
+			Matrix D = punch(D0, c.h, rng);
+			auto t0 = clk::now();
+			CUResult cu = completionUnion(D, BR);
+			double dcu = std::chrono::duration<double>(clk::now() - t0).count();
+			Stats st;
+			t0 = clk::now();
+			Result fl = flashlight(D, Oracle::Corner, st, ND);
+			double dfl = std::chrono::duration<double>(clk::now() - t0).count();
+			cuAb += cu.aborted; flAb += fl.aborted; tFLall += dfl; tCUall += dcu;
+			if (cu.aborted || fl.aborted) continue;
+			++done;
+			agree += (cu.trees > 0) == !fl.leaves.empty();
+			lc += cu.log10product; br += cu.branches; tr += cu.trees; tCU += dcu;
+			nd += fl.leaves.size(); calls += st.calls; nodes += st.nodes; tFL += dfl;
+		}
+		const char* fam = c.fam == 0 ? "Robinson" : c.fam == 1 ? "ultramétr." : "quelconque";
+		double d = std::max(done, 1);
+		std::printf("%-12s %2d %5d | %4d %6d %6d | %4d %4d | %8.2f %12.0f %10.2f %13.4f | %5.2f %7.1f %12.1f %13.4f | %8.1f | %10.3f %10.4f\n",
+				fam, c.n, c.h, c.inst, done, agree, cuAb, flAb, lc / d, br / d, tr / d, tCU / d, nd / d, calls / d,
+				nodes / std::max(calls, 1.0), tFL / d, tCU / std::max(tFL, 1e-9), tCUall / c.inst, tFLall / c.inst);
+		std::fflush(stdout);
+	}
+}
+
 // Estimation de N = #d̂ (étape 9) : comparaison de 1 + b|W|N appels avec |W|^b.
 // r_p = nombre de valeurs prises par d̂(p) sur les feuilles ; N ≤ ∏ r_p.
 // ρ = nombre moyen de valeurs distinctes connues par ligne (paliers d'une ligne).
@@ -457,6 +625,7 @@ void countMode() {
 
 int main(int argc, char** argv) {
 	if (argc > 1 && std::string(argv[1]) == "count") { countMode(); return 0; }
+	if (argc > 1 && std::string(argv[1]) == "compare") { compareMode(); return 0; }
 	bool onlyAblation = argc > 1 && std::string(argv[1]) == "ablation";
 	using clk = std::chrono::steady_clock;
 	std::mt19937 rng(11);
