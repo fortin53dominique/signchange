@@ -240,6 +240,18 @@ complétion R4 (jamais en défaut, écart mesuré) ; élagage : l'anticipation (
 à un seul élément restant, placé en dernier, analogue du second seuil) divise les
 nœuds par 8 à 20 (n = 7 à 9), mêmes ordres trouvés. K4 pas traité.
 
+## Piste B, étape 15 — R4 dans le draft
+
+- `paper/pruning_threshold.tex`, nouvelle section `sec:r4` (avant les perspectives) :
+  définition de R4 (cite FortinSectorNodes), comptage Π⁴ sur paires de lignes
+  (motifs (W) fenêtre et (S) entrée partagée), `prop:r4pairs` : exact sur les
+  matrices complètes, relaxation avec trous ; anticipation par préfixe
+  (analogue du second seuil) ; résultats de checkB7.
+- `rem:kalmanson` : K4 (cyclique) dit que deux paires croisées de G_t forment
+  une clique ; le comptage circulaire par lignes (Robinson circulaire) est
+  incomparable à K4, il faudrait compter des motifs de cordes croisées.
+- Puce ajoutée dans l'introduction.
+
 ## Pistes de suite (non décidées)
 
 1. ~~Rédiger la preuve~~ fait (étape 3) ; ~~l'insérer dans un article~~ fait
