@@ -55,3 +55,19 @@ reverse). Smallest gap (n = 4, order 1 2 4 3, d(1,4) missing): row 1 at
 threshold 2 forces d(1,4) ≤ 2 (a zero inside the block of +1), row 4 at
 threshold 2 forces d(4,1) > 2 (a leading zero before a −1): each row is
 fine for τ°, but the forced fillings of the shared entry conflict.
+
+### `checkB2.jl`: the gaps (b) ∖ (c) are direct conflicts on a shared entry
+
+For each threshold t among the known values, the sign matrix S_t (+1 if
+d ≤ t, −1 if d > t, 0 if missing) is symmetric. In row x read along σ, a zero
+at y is forced to +1 by a +1 beyond y and to −1 by a −1 between x and y. The
+script compares, on all orders (b): (a2) no missing entry forced to +1 by one
+of its two rows and to −1 by the other; (a3) the same after propagating the
+forced fillings to a fixed point; (n) nesting: known pairs {c,d} ⊆ [a,b] in σ
+satisfy d(c,d) ≤ d(a,b); and (c) `completable`. Conjecture (a2) = (a3) = (n) =
+(c): the Robinson inequalities generate exactly interval nesting, and an
+inverted nested pair whose two intermediate pairs are missing yields a direct
+conflict at t = d(a,b) (row a forces d(a,d) to +1, row d forces it to −1), so
+no longer chain of forced fillings is ever needed. Instances: incomplete
+Robinson dissimilarities (n = 4 to 7, 1 to 5 holes) and arbitrary incomplete
+dissimilarities (n = 4 to 6, values 1 to 4). Output in `checkB2.out`.
