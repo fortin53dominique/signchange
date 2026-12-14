@@ -113,3 +113,18 @@ missing pairs in about one second on random Robinson instances. Limit: the
 prototype's frontier enumerates the permutations of the tie groups, so
 instances with many ties (ultrametrics) blow up from n = 10–12. Output in
 `checkB5.out`. Needs the submodule `deps/robinson`.
+
+### `cpp/flashlight_ps.cpp`: corner-first oracle in C++
+
+The flashlight search again, in C++, with an exact "corner first" oracle: the
+two ends of an order satisfying the nesting criterion carry the largest known
+value (or a missing pair), and while elements are placed from left to right,
+the largest known value inside each placed interval [σ_i, σ_k] must not exceed
+d(σ_i, y) for any element y still to be placed (a second threshold, which
+makes the rows of both ends monotone). Twins are ordered, and the C++ PSTree
+of `deps/pc-tree` rejects prescriptions whose sectors contradict. Same least
+completions as brute force on every instance (n = 4 to 7); ultrametrics with
+holes now finish (n = 16 with 8 missing pairs in about 8 s, n = 20 in about
+2 min). An ablation shows that the second threshold does almost all the
+pruning. Build and run instructions are in the file header; output in
+`cpp/flashlight_ps.out`.
