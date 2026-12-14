@@ -109,6 +109,20 @@ NP-difficile ; ici par force brute. À faire : l'implémenter avec les PQ-trees
 remplacerait les 2^(secteurs−1) orientations des S-nodes par un nombre
 d'appels proportionnel au nombre de d̂.
 
+### Piste B, étape 6 — `experiments/checkB5.jl`, `checkB5.out`
+Oracle de la recherche lampe de poche avec le prototype PSTree
+(`deps/robinson/experiments/pstree.jl`) : pivot p = ligne la moins trouée,
+ses trous prescrits d'abord (sans oracle tant qu'elle est incomplète), puis
+PSTree de D′ (insertion des lignes, `infer_local!` avec lignes incomplètes,
+`frontier`) et test de (n) + témoins sur la frontière. **Exact** : mêmes d̂
+que la force brute sur 480/480 instances (n = 4…7, 1 à 4 trous). Frontière
+parcourue < 2 ordres par appel en moyenne (souvent 0 : contradiction des
+secteurs). Robinson à trous : n = 30 avec 20 trous en ~1 s (≈ 930 appels,
+1 d̂). **Limite** : `frontier` énumère les permutations des groupes
+d'égalité ; sur les ultramétriques, n = 10 avec 8 trous ~25 s, n = 12 ne
+termine pas. Suite : tester (n) et les témoins sur l'arbre normalisé
+(P-nœuds factorisés) ou dans le PSTree C++ de `deps/pc-tree`.
+
 ## Pistes de suite (non décidées)
 
 1. ~~Rédiger la preuve~~ fait (étape 3, `paper/resultB.tex`) ; reste à
