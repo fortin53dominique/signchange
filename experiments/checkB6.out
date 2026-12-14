@@ -1,0 +1,16 @@
+== Robinson à trous (toutes les paires, ordres à renversement près) ==
+n trous | inst | paires (σ) | (b)=relâché | (c)=couplé | ≤2 lignes | multiplicateurs ∩ conflits ≠ ∅
+4     2 |   10 |        120 |         120 |        120 |       120 |        120
+4     4 |   10 |        120 |         120 |        120 |       120 |        120
+5     2 |   10 |        600 |         600 |        600 |       600 |        600
+5     4 |   10 |        600 |         600 |        600 |       600 |        600
+6     2 |   10 |       3600 |        3600 |       3600 |      3600 |       3600
+6     4 |   10 |       3600 |        3600 |       3600 |      3600 |       3600
+== dissimilarités quelconques à trous ==
+n trous | inst | paires (σ) | (b)=relâché | (c)=couplé | ≤2 lignes | multiplicateurs ∩ conflits ≠ ∅
+4     2 |   10 |        120 |         120 |        120 |       120 |        120
+4     4 |   10 |        120 |         120 |        120 |       120 |        120
+4     6 |   10 |        120 |         120 |        120 |       120 |        120
+5     2 |   10 |        600 |         600 |        600 |       600 |        600
+5     4 |   10 |        600 |         600 |        600 |       600 |        600
+5     6 |   10 |        600 |         600 |        600 |       600 |        600

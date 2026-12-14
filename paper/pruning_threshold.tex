@@ -520,11 +520,61 @@ the sign change counting function \cite{FortinTseveendorjSignDiff}, holds
 for $n=2,3$ and fails for $n=4$; one way around it is a lifted map
 $\mathbb{R}^p\to\mathbb{R}^n$, $p>n$, that duplicates each missing entry
 in each of its two rows, so that the two linear programs of a direct
-conflict become separate variables tied by one equality. We expect this
-condition to connect with the pruning: the second threshold certifies, at
-each depth, that no completion of the remaining entries can repair a sign
-pattern, which is the kind of global statement a subdifferential condition
-should provide.
+conflict become separate variables tied by one equality. For a fixed order
+this lifting can be carried out, and the condition holds with explicit
+linear certificates.
+
+Fix $\sigma$ and a threshold $t$. Give each missing pair $p=\{x,y\}$ two
+copies $y_{x,p},y_{y,p}\in[-1,1]$, one in the row of $x$ and one in the
+row of $y$, and let $L_t(\sigma)$ be the linear system asking every half
+row of $S_t$, the known entries being fixed and the missing ones replaced
+by the copies of their row, to be non-increasing away from the diagonal
+$+1$ (the continuous form of $\tau^\circ\leq1$), together with the coupling
+equalities $y_{x,p}=y_{y,p}$; let $L^\circ_t(\sigma)$ be the same system
+without the coupling equalities.
+
+\begin{proposition}[lifted system]\label{prop:lifted}
+\begin{enumerate}
+\item $L^\circ_t(\sigma)$ is feasible for every $t$ iff $\sigma$ satisfies (b).
+\item $L_t(\sigma)$ is feasible for every $t$ iff $\sigma$ is completable,
+  and then it has a $\pm1$ solution, the signs of $\hat d_\sigma$ at $t$.
+\item If $L_t(\sigma)$ is infeasible, so is the subsystem of a single row
+  (a violation of (b)) or of two rows $x,y$ and the coupling equality of
+  their missing pair (a direct conflict).
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+A row with fixed $\pm1$ entries and free entries in $[-1,1]$ can be made
+non-increasing iff its fixed entries are, which is (a) at $t$; this gives
+the first point by \autoref{lem:avsb}. For the other two, apply
+\autoref{thm:resultB} to the two-valued dissimilarity $d_t=[d>t]$ with the
+same missing entries: its only informative sign matrix is $S_t$, and a
+feasible point of $L_t(\sigma)$ is rounded to a $\pm1$ point by
+$y\mapsto+1$ if $y\geq0$ and $-1$ otherwise, a non-decreasing map that keeps
+the order constraints, the equalities and the fixed entries, i.e.\ to a
+compatible completion of $d_t$. So $L_t(\sigma)$ is feasible iff
+(b) and (a2) hold for $d_t$, i.e.\ at $t$, which gives the third point; if
+it holds for every $t$, (b) and (a2) hold for $d$ and $\sigma$ is
+completable, and conversely the signs of $\hat d_\sigma$ at $t$ are a
+solution.
+\end{proof}
+
+In the lifted space, the sufficient condition thus reduces to linear
+programming duality: a Farkas certificate of infeasibility of $L_t(\sigma)$
+is supported on one row or on one coupling equality, and its multiplier is
+the obstruction; there is no integrality gap, which is what made the
+identity map fail for $n=4$ with the non-convex constraints
+$x_i(1-x_i^2)=0$. The combinatorial difficulty is left entirely to the
+choice of the order, and the pruning of \autoref{sec:relaxation} applies
+the same certificates to the partial half rows (H1)--(H3) of a prefix.
+The script \texttt{experiments/checkB6.py} checks the three points on all
+orders for $n\leq 6$ (Robinson dissimilarities and arbitrary dissimilarities
+with up to 6 missing entries); the dual multipliers of a phase-one program
+always charge a direct conflict, but are often spread over more equalities,
+so a minimal certificate has to be extracted as in the third point. What
+remains open is to write the certificates of a whole subtree of the search,
+i.e.\ for all the orders extending a prefix at once, as a single
+$Q$-subgradient of the sign change count in the lifted space.
 
 \bibliographystyle{plain}
 \bibliography{pruning_threshold}
