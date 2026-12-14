@@ -323,6 +323,89 @@ beyond the block must be $-1$; (P2) is criterion (a) on the half row of a
 remaining element restricted to the prefix, i.e.\ the layer rule of the
 S-node of that pivot.
 
+\subsection{The sign change count as a relaxation}\label{sec:relaxation}
+The pruning is a branch and bound on a relaxation given by the sign change
+count with transparent zeros. In this subsection all sequences are read
+linearly (not circularly).
+
+\begin{lemma}[monotonicity]\label{lem:taumono}
+Let $x\in\{0,\pm1\}^n$ and let $y$ be obtained from $x$ by deleting
+components or by replacing zeros by $\pm1$. Then $\tau^\circ(y)\leq\tau^\circ(x)$
+in the first case and $\tau^\circ(y)\geq\tau^\circ(x)$ in the second.
+\end{lemma}
+\begin{proof}
+In the first case the non zero components of $y$ form a subsequence of
+those of $x$, in the second case those of $x$ form a subsequence of those
+of $y$; a subsequence has at most as many alternations of signs.
+\end{proof}
+
+For a threshold $t$, an order $\sigma$ and an element $x$, the half rows of
+$x$ in $S_t$ start with the diagonal $+1$, so criterion (a) reads
+$\tau^\circ(h)\leq 1$ for every half row $h$, and
+\begin{align*}
+\Pi(\sigma)=\sum_{t}\sum_{x}\sum_{h\ \text{half row of}\ x}\max\bigl(0,\tau^\circ(h)-1\bigr)
+\end{align*}
+vanishes iff $\sigma$ satisfies (a), i.e.\ (b) (\autoref{lem:avsb}). By
+\autoref{thm:resultB}, $\Pi(\sigma)=0$ is a relaxation of the
+completability (c) whose gap is exactly the direct conflicts of (a2): the
+count is taken row by row and forgets the symmetry $S_t=S_t^\top$ on the
+missing entries. Given a prefix $P$, the last element $b$ and the remaining
+set $R$, the following sequences are, up to the deletion of components and
+the filling of zeros by a compatible completion, half rows of every order
+beginning with $P$ and ending with $b$; for $t$ a threshold, let
+$c_t(i)=+1$ if $\mu_i\leq t$ and $-1$ otherwise, and $s_t(v,w)$ the sign of
+the known pair $\{v,w\}$ in $S_t$:
+\begin{itemize}
+\item[(H2)] $(+1,S_t[u,\sigma_k],S_t[u,\sigma_{k-1}],\dots,S_t[u,\sigma_1])$
+  for $u\in R\cup\{b\}$ (the half row of $u$ restricted to $P$);
+\item[(H1)] $(+1,c_t(i),S_t[\sigma_i,u])$ for $i\leq k$ and $u\in R\cup\{b\}$
+  (the half row of $\sigma_i$ restricted to the corner $\sigma_k$ of the
+  placed block, filled by its least value $\mu_i$, and to $u$);
+\item[(H3)] $(+1,s_t(v,w),S_t[\sigma_i,b])$ for $i\leq k$ and every known
+  pair $\{v,w\}\neq\{\sigma_i,b\}$ inside $\{\sigma_j\mid j\geq i\}\cup R\cup\{b\}$
+  (the row of the outer pair $\{\sigma_i,b\}$, through the nesting
+  $\{v,w\}\sqsubseteq\{\sigma_i,b\}$).
+\end{itemize}
+
+\begin{proposition}[prefix bounds]\label{prop:prefixbound}
+For every prefix, (P2) holds iff every sequence (H2) has $\tau^\circ\leq 1$
+for all $t$; likewise (P1) with (H1) and (P3) with (H3). Consequently
+\begin{align*}
+\Pi_P=\sum_t\Bigl(\sum_{\text{(H1)}}+\sum_{\text{(H2)}}+\sum_{\text{(H3)}}\Bigr)\max\bigl(0,\tau^\circ(h)-1\bigr)
+\end{align*}
+is a lower bound of the violations of the inequalities of (n) in every
+order beginning with $P$ and ending with $b$: $\Pi_P>0$ implies that no
+such order is completable, and by \autoref{prop:prefix} $\Pi_P=0$ together
+with (n) on $P$ is the strongest condition decided by the prefix.
+\end{proposition}
+\begin{proof}
+A sequence starting with $+1$ has $\tau^\circ\leq 1$ iff no $+1$ follows a
+$-1$. For (H2), this says that $d'(u,\sigma_j)>t\geq d'(u,\sigma_i)$ never
+happens for $i<j$ and any $t$, i.e.\ (P2). For (H1), it says that
+$\mu_i>t\geq d'(\sigma_i,u)$ never happens, i.e.\ $d'(\sigma_i,u)\geq\mu_i$,
+which is (P1); and (H3) gives (P3) in the same way. In an order beginning
+with $P$ and ending with $b$, the sequence (H2) is the half row of $u$
+towards $\sigma_1$ with the entries of $R$ deleted; in (H1), the entry
+$c_t(i)$ is the sign at $\sigma_k$ of any compatible completion $d''$,
+since $d''(\sigma_i,\sigma_k)\geq\mu_i$ by nesting, after the deletion of the
+other entries and the filling of the zero, when $\{\sigma_i,\sigma_k\}$ is
+missing, by a value at least $\mu_i$; (H3) is read in the same way on the
+monotone row of a compatible completion. \autoref{lem:taumono} then bounds
+$\tau^\circ(h)$ by the count of the corresponding half row of a
+compatible completion, which is at most $1$ by criterion (a).
+\end{proof}
+
+So the oracle is a branch and bound on the relaxation $\Pi$: at each node
+it evaluates a lower bound $\Pi_P$ made of sign change counts of partial
+half rows, cuts as soon as it is positive, and the second threshold
+$\mu_i$ is the filling of the block corner that makes the bound (H1) as
+strong as possible. The relaxation absorbs many orders (all those with
+the same least completion), and its gap, the direct conflicts, is closed
+only at the leaves by (n) on the complete order. In the language of
+\autoref{sec:signchange}, a cut certifies that no completion of the
+remaining entries lowers the count, a global statement of the kind given
+by a $Q$-subgradient.
+
 \section{Experiments}\label{sec:experiments}
 The statements of \autoref{sec:signs} and \autoref{sec:resultB} were
 checked exhaustively on all orders for $n\leq 7$ (scripts
