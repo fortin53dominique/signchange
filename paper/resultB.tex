@@ -1,0 +1,172 @@
+%% resultB.tex -- result B (piste B, step 3): compatibility of a given order
+%% with an incomplete dissimilarity, read on the sign matrices S_t.
+%% Written 2026-12-14 from experiments/checkB1.jl and checkB2.jl
+%% (outputs checkB1.out, checkB2.out), which check every statement below
+%% on all orders for n <= 7 (Robinson with holes) and n <= 6 (arbitrary
+%% dissimilarities with holes).
+%%
+%% Macros used: \hylabel, \hyautoref (as in sign_diff.tex), environments
+%% definition, lemma, theorem, proof, remark.
+
+\section{Missing entries and a given order}\hylabel{sec:resultB}
+
+Let $D=(d(x,y))$ be a symmetric dissimilarity on $X=\{1,\dots,n\}$ whose
+off diagonal entries are either known or missing, $K$ the set of known
+pairs and $Z$ the set of missing pairs.
+Fix a total order $\sigma$ of $X$ and write $u<v$ for $\sigma$.
+For a pair $p=\{u,v\}$, $u<v$, let $[p]=[u,v]=\{w\mid u\leq w\leq v\}$ be
+its interval in $\sigma$, and write $q\sqsubseteq p$ when $[q]\subseteq[p]$
+(nesting).
+
+\begin{definition}\hylabel{def:Bcriteria}
+\begin{itemize}
+\item[(c)] $\sigma$ is \emph{completable}: some completion of $D$ on $Z$ is a
+  Robinson dissimilarity compatible with $\sigma$, i.e.
+  $d(u,w)\geq\max\bigl(d(u,v),d(v,w)\bigr)$ for all $u<v<w$.
+\item[(b)] $\sigma$ is \emph{compatible} (Aracena and Thraves Caro):
+  the previous inequalities hold whenever both of their entries are known.
+\item[(n)] \emph{Nesting}: $q\sqsubseteq p$ with $p,q\in K$ implies
+  $d(q)\leq d(p)$.
+\end{itemize}
+\end{definition}
+
+For each threshold $t$ among the known values, the \emph{sign matrix}
+$S_t$ is the symmetric matrix with $S_t[x,x]=+1$ and, for $x\neq y$,
+$S_t[x,y]=+1$ if $d(x,y)\leq t$, $-1$ if $d(x,y)>t$ and $0$ if
+$\{x,y\}\in Z$. Row $x$ of $S_t$, read along $\sigma$, splits at its
+diagonal entry into two \emph{half rows} going away from $x$.
+
+\begin{definition}\hylabel{def:forced}
+\begin{itemize}
+\item[(a)] Every half row of every $S_t$ reads $+\cdots+-\cdots-$ once its
+  zeros are removed (no $+1$ after a $-1$ going away from $x$).
+\item In row $x$ of $S_t$, a zero at $y$ is \emph{forced to $+1$} if some
+  $z$ beyond $y$ ($x<y<z$ or $z<y<x$) has $S_t[x,z]=+1$, and \emph{forced
+  to $-1$} if some $w$ between $x$ and $y$ has $S_t[x,w]=-1$.
+\item[(a2)] (a) holds, and no missing pair $\{x,y\}$ is, for some $t$,
+  forced to $+1$ by row $x$ and to $-1$ by row $y$ (a \emph{direct
+  conflict}).
+\end{itemize}
+\end{definition}
+
+Let $\Phi_t(x)$ be the set of $\pm1$ completions of row $x$ of $S_t$
+whose half rows both read $+\cdots+-\cdots-$, i.e. with a single block
+of $+1$ containing $x$, i.e. with at most one sign change $\tau\leq 1$ on
+each half row (linear count, starting from the diagonal $+1$). Then (a)
+says $\Phi_t(x)\neq\emptyset$ for all $x,t$; by
+\hyautoref{prop:transparent}, when a half row contains a $-1$, its
+completions in $\Phi_t(x)$ are exactly those reaching $\tau^\circ=1$,
+while a half row without $-1$ also admits completions with $\tau=1>\tau^\circ$
+(its trailing zeros may turn to $-1$). Under (a), the nonzero entries
+of a half row are $+\cdots+-\cdots-$ and the zeros lying before its last
+$+1$ (resp.\ after its first $-1$) are exactly the zeros forced to $+1$
+(resp.\ $-1$); only the zeros in the single gap between them are free.
+Hence a zero is forced to $s$ iff \emph{every} element of $\Phi_t(x)$
+takes the value $s$ there, and (a2) reads:
+\begin{quote}
+for all $t$ and every missing pair $\{x,y\}$, the values taken at the
+shared entry by $\Phi_t(x)$ and by $\Phi_t(y)$ intersect,
+\end{quote}
+a condition on pairs of rows, whereas (c) asks for one symmetric
+completion of all rows at all thresholds at once.
+
+\begin{lemma}\hylabel{lem:nesting}
+A complete dissimilarity is compatible with $\sigma$ iff it is monotone for
+$\sqsubseteq$. More precisely, the inequalities $d(u,w)\geq d(u,v)$,
+$d(u,w)\geq d(v,w)$, $u<v<w$, are the pairs $q\sqsubseteq p$ sharing an
+endpoint, and every nesting $q\sqsubseteq p$ is a chain of at most two of
+them.
+\end{lemma}
+\begin{proof}
+For $q=\{c,d\}\sqsubseteq p=\{a,b\}$ with $a\leq c<d\leq b$, the chain
+$\{a,b\}\sqsupseteq\{a,d\}\sqsupseteq\{c,d\}$ consists of pairs sharing an
+endpoint, the steps with $d=b$ or $a=c$ being equalities.
+\end{proof}
+
+\begin{lemma}\hylabel{lem:avsb}
+(a) $\iff$ (b).
+\end{lemma}
+\begin{proof}
+A $+1$ after a $-1$ in a half row of $x$ at threshold $t$ means
+$x<v<w$ (or $w<v<x$) with $d(x,v)>t\geq d(x,w)$, both known: (b) fails.
+Conversely, if $d(u,w)<d(u,v)$ with $u<v<w$ and both entries known, row
+$u$ at $t=d(u,w)$ has $-1$ at $v$ then $+1$ at $w$; the case
+$d(u,w)<d(v,w)$ is read on row $w$.
+\end{proof}
+
+\begin{theorem}\hylabel{thm:resultB}
+For every order $\sigma$ and incomplete symmetric dissimilarity $D$,
+\begin{align*}
+\text{(b)}\wedge\text{(a2)}\iff\text{(c)}\iff\text{(n)}.
+\end{align*}
+Moreover, under (n), the least completion
+$\hat d(p)=\max\bigl(\{m\}\cup\{d(q)\mid q\in K,\ q\sqsubseteq p\}\bigr)$,
+with $m$ the least known value, is compatible with $\sigma$, and
+propagating the forced fillings of each $S_t$ to a fixed point never
+meets a conflict.
+\end{theorem}
+\begin{proof}
+(c)$\Rightarrow$(n): by \hyautoref{lem:nesting}, a compatible completion
+is monotone for $\sqsubseteq$, in particular on $K$.
+
+(n)$\Rightarrow$(c): $\hat d$ is monotone for $\sqsubseteq$ by
+transitivity of $\sqsubseteq$, hence compatible by
+\hyautoref{lem:nesting}, and $\hat d(p)=d(p)$ on $K$ by (n). It is the
+least compatible completion, since any compatible completion $d'$
+satisfies $d'(p)\geq d(q)$ for all $q\in K$, $q\sqsubseteq p$ (and
+$d'\geq m$ may be assumed, values below $m$ playing no role).
+
+(n)$\Rightarrow$(b): the inequalities of (b) are nestings.
+
+(n)$\Rightarrow$(a2): (a) holds by \hyautoref{lem:avsb}. Let
+$\{x,y\}\in Z$ be forced to $+1$ by row $x$ through $z$ beyond $y$, and
+to $-1$ by row $y$ through $w$ between $y$ and $x$, at threshold $t$.
+Then $\{w,y\}\sqsubseteq\{x,z\}$, both known, and
+$d(w,y)>t\geq d(x,z)$: (n) fails. The other orientation (row $x$ forces
+$-1$, row $y$ forces $+1$) exchanges the roles of $x$ and $y$.
+
+(b)$\wedge$(a2)$\Rightarrow$(n): let $q=\{c,d\}\sqsubseteq p=\{a,b\}$,
+both known, with $a\leq c<d\leq b$ and $d(c,d)>d(a,b)$. If $a=c$ or $d=b$,
+this is an inequality of (b). Otherwise $a<c<d<b$. If $\{a,d\}\in K$,
+either $d(a,d)>d(a,b)$, violating the triple $a<d<b$, or
+$d(a,d)\leq d(a,b)<d(c,d)$, violating the triple $a<c<d$: (b) fails.
+If $\{a,d\}\in Z$, at $t=d(a,b)$ row $a$ has $+1$ at $b$, beyond $d$, so
+forces $d(a,d)$ to $+1$, while row $d$ has $-1$ at $c$, between $d$ and
+$a$, so forces it to $-1$: a direct conflict, (a2) fails.
+
+Propagation: a zero forced to $+1$ in row $x$ through $z$ beyond $y$
+satisfies $d'(x,y)\leq d'(x,z)\leq t$ for every compatible completion
+$d'$, and a zero forced to $-1$ through $w$ satisfies
+$d'(x,y)\geq d'(x,w)>t$. By induction every filled entry agrees with the
+sign matrix of $\hat d$, which satisfies (a) with no zero, so no conflict
+can arise.
+\end{proof}
+
+\begin{remark}
+\begin{enumerate}
+\item The proof only uses the pair $\{a,d\}$ (or symmetrically $\{c,b\}$):
+  an inverted nesting is always detected by a single triple or by a single
+  direct conflict, which is why the propagation (criterion (a3) of
+  \texttt{checkB2.jl}) adds nothing. Within one row, a conflict cannot
+  occur under (a); obstructions live on pairs of rows of the symmetric
+  matrix $S_t$, i.e.\ on the symmetry constraint $S_t=S_t^\top$.
+\item In terms of $\tau^\circ$: (a) asks every row of every $S_t$ to admit
+  a completion with a single block of $+1$ (by the identity of
+  \texttt{checkB1.jl}, $\tau^\circ_{\mathrm{lin}}+[\text{first}=+1]+[\text{last}=+1]=2$);
+  (a2) asks the two rows sharing a missing entry to admit such completions
+  agreeing on it; the theorem says that these pairwise agreements suffice
+  for a global symmetric completion, given by $\hat d$ at every threshold.
+\item On a half row containing a $-1$, the values at $y$ of the
+  completions in $\Phi_t(x)$ are the values at $y$ of the minimizers of
+  the total variation relaxation of \hyautoref{prop:transparent}(3)
+  (monotone fillings of the gap between the last $+1$ and the first $-1$,
+  constant fillings elsewhere): forced zeros are the entries where the
+  linear program has a unique optimal value. On a half row without $-1$,
+  the program also fixes the trailing zeros to $+1$, which are not forced
+  in the sense of (a2). A direct
+  conflict is thus a pair of linear programs (rows $x$ and $y$) whose
+  optimal sets are disjoint on their shared variable, a candidate local
+  obstruction for the subdifferential of the sign change counting function
+  (\hyautoref{sec:signchange}).
+\end{enumerate}
+\end{remark}
