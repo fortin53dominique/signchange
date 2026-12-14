@@ -90,6 +90,25 @@ une classe de complétion. Limite : il faut encore énumérer les σ pour obteni
 les d̂ ; question ouverte : énumérer les d̂_σ directement (les secteurs des
 PS-trees donnent-ils les emboîtements possibles ?).
 
+### Piste B, étape 5 — `experiments/checkB4.jl`, `checkB4.out`
+Énumérer les d̂ sans énumérer σ. **Obstacle** : reconnaître une matrice de
+Robinson incomplète (existence d'une complétion) est NP-complet (Cygan et
+al., cité dans arXiv:2101.03033, sans algorithme sous-exponentiel sous ETH ;
+O(|w|^b n²) pour b trous) : aucune énumération polynomiale en général. Une
+marche par transpositions adjacentes échoue aussi (ordres complétables non
+connexes, jusqu'à 9 composantes). **Choix retenu (FPT, branchement sur les
+témoins)** : recherche « lampe de poche » trou par trou, valeur v(p) ∈ W
+(valeurs connues, m comprise) ; une prescription partielle est réalisable
+s'il existe σ avec (n) pour D complétée sur les trous prescrits et, pour
+v(p) > m, une paire connue de valeur v(p) emboîtée dans p (témoin). Les
+feuilles sont en bijection avec les d̂ (sans doublon, vérifié partout) et la
+recherche fait au plus 1 + b·|W|·#d̂ appels à l'oracle (vérifié), contre |W|^b
+prescriptions (ex. n = 7, 5 trous : 44 appels contre 30 827). L'oracle reste
+NP-difficile ; ici par force brute. À faire : l'implémenter avec les PQ-trees
+/ PS-trees (test de `completion_union` + contraintes de témoin), ce qui
+remplacerait les 2^(secteurs−1) orientations des S-nodes par un nombre
+d'appels proportionnel au nombre de d̂.
+
 ## Pistes de suite (non décidées)
 
 1. ~~Rédiger la preuve~~ fait (étape 3, `paper/resultB.tex`) ; reste à

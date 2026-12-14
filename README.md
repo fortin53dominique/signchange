@@ -87,3 +87,16 @@ representative values). The classes "same d̂" are not PQ-tree frontiers, and
 the maximal F(d̂) coincide with the maximal completion classes on 65 % to
 100 % of the instances, with slightly more trees on average. Output in
 `checkB3.out`.
+
+### `checkB4.jl`: enumerating the least completions without enumerating orders
+
+Recognizing incomplete Robinson matrices is NP-complete, so the least
+completions d̂ cannot be enumerated in polynomial time in general. The script
+runs a flashlight search over the missing pairs: each one receives a value
+among the known values, and a partial prescription is kept if some order
+satisfies the nesting criterion on the partially completed matrix and nests,
+in every prescribed pair of value above the minimum, a known pair of that
+value (a witness). The leaves are exactly the least completions, without
+duplicates, and the number of calls to the realizability oracle is at most
+1 + b·|W|·#d̂ (b missing pairs, |W| known values), against |W|^b
+prescriptions. The oracle is brute force here. Output in `checkB4.out`.
