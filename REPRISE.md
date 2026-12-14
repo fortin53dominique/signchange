@@ -183,6 +183,29 @@ N = 1 presque toujours (n = 20, b = 40 : 10^3 appels contre 10^58 complétions) 
 ultramétriques r_p ≈ 2, N ≈ 1,5^b, |W| ≈ 4, gain jusqu'à 10^4 (b = 12).
 Référence qap_sign complétée (ICAMI 2013, San Andrés ; Springer PROMS 121, 2015).
 
+### Piste B, étape 10 — relaxation par le comptage (`sec:relaxation` du draft)
+Demande de Dominique : le comptage agit-il comme une relaxation qui facilite
+l'élagage ? Oui : `lem:taumono` (τ° décroît par suppression de composantes,
+croît par remplissage des zéros) ; Π(σ) = Σ max(0, τ°(demi-ligne) − 1) s'annule
+ssi (a) ⇔ (b), relaxation de (c) dont le saut est exactement les conflits
+directs (a2) ; `prop:prefixbound` : (P1)–(P3) ⇔ τ° ≤ 1 sur les suites partielles
+(H1)–(H3), donc l'oracle est un branch and bound sur Π, le second seuil μ_i
+étant le remplissage du coin du bloc. Suite décidée : tester sur l'exemple
+n = 4 de sign_diff une condition CS1 relevée (entrées manquantes dupliquées
+par ligne, q explicites par dualité PL).
+
+### Piste B, étape 11 — relevé du Q-sous-différentiel (`experiments/checkB6.py`, `prop:lifted`)
+Ordre σ et seuil t fixés, chaque entrée manquante dupliquée en une copie par
+ligne (relevé ℝᵖ → ℝⁿ), système linéaire L_t(σ) : demi-lignes non croissantes
++ égalités de couplage. Prouvé et vérifié (n ≤ 6, toutes les paires
+instance/ordre) : sans couplage réalisable ∀t ⇔ (b) ; couplé réalisable ∀t ⇔ (c),
+sans saut fractionnaire (arrondi par le signe) ; si irréalisable, un
+sous-système d'une ligne ou de deux lignes + une égalité l'est déjà (certificat
+de Farkas = conflit direct). Les duaux de phase I touchent toujours un conflit
+mais sont souvent étalés. L'exemple n = 4 de sign_diff (contraintes non
+convexes x(1−x²) = 0) n'est pas refait : le relevé contourne l'intégrité.
+Reste ouvert : un seul Q-sous-gradient certifiant tout un sous-arbre (préfixe).
+
 ## Pistes de suite (non décidées)
 
 1. ~~Rédiger la preuve~~ fait (étape 3) ; ~~l'insérer dans un article~~ fait

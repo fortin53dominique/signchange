@@ -128,3 +128,7 @@ holes now finish (n = 16 with 8 missing pairs in about 8 s, n = 20 in about
 2 min). An ablation shows that the second threshold does almost all the
 pruning. Build and run instructions are in the file header; output in
 `cpp/flashlight_ps.out`.
+
+### experiments/checkB6.py (Python: numpy, scipy)
+
+Lifted linear system of a fixed order: every missing entry is duplicated, one copy per row, half rows of each sign matrix must be non-increasing, and the copies are tied by equalities. The script checks that the uncoupled system is feasible iff (b), the coupled one iff the order is completable, and that an infeasible system always has an infeasible subsystem of one or two rows (a direct conflict). Run `python3 experiments/checkB6.py > experiments/checkB6.out`.
