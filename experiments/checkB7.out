@@ -1,0 +1,38 @@
+== 1. matrices complètes : comptage par paires de lignes nul ⇔ R4 ==
+famille     n | inst | ordres | R4 | comptage nul | accord
+quelconque  5 |   30 |   3600 |   174 |          174 |   3600
+quelconque  6 |   30 |  21600 |    28 |           28 |  21600
+quelconque  7 |   10 |  50400 |     0 |            0 |  50400
+Robinson    5 |   30 |   3600 |    90 |           90 |   3600
+Robinson    6 |   30 |  21600 |    66 |           66 |  21600
+Robinson    7 |   10 |  50400 |    20 |           20 |  50400
+
+== 2. entrées manquantes : complétion R4 ⇒ comptage nul (relaxation) et écart ==
+famille     n trous | inst | ordres | complétion R4 | comptage nul | relaxation ok | écart
+quelconque  5     1 |   10 |   1200 |            92 |           96 |          1200 |     4
+quelconque  5     2 |   10 |   1200 |            98 |          148 |          1200 |    50
+quelconque  5     3 |   10 |   1200 |           200 |          328 |          1200 |   128
+quelconque  6     1 |   10 |   7200 |             4 |            4 |          7200 |     0
+quelconque  6     2 |   10 |   7200 |             4 |            6 |          7200 |     2
+quelconque  6     3 |   10 |   7200 |            28 |           68 |          7200 |    40
+Robinson    5     1 |   10 |   1200 |            64 |           66 |          1200 |     2
+Robinson    5     2 |   10 |   1200 |            54 |           74 |          1200 |    20
+Robinson    5     3 |   10 |   1200 |           164 |          244 |          1200 |    80
+Robinson    6     1 |   10 |   7200 |            28 |           28 |          7200 |     0
+Robinson    6     2 |   10 |   7200 |            28 |           28 |          7200 |     0
+Robinson    6     3 |   10 |   7200 |            36 |           40 |          7200 |     4
+
+== 3. élagage : recherche en profondeur, (A) préfixe seul, (B) avec anticipation ==
+famille     n trous | inst | ordres R4 (A = B) | nœuds A | nœuds B | A/B | temps A (s) | temps B (s)
+quelconque  7     0 |    5 |             0 (=) |     622 |      69 |  9.0 |       0.072 |       0.001
+quelconque  7     3 |    5 |             0 (=) |    1104 |     121 |  9.1 |        0.02 |       0.002
+quelconque  8     0 |    5 |             0 (=) |    1406 |     105 | 13.3 |       0.028 |       0.002
+quelconque  8     3 |    5 |             0 (=) |    1845 |     130 | 14.2 |       0.042 |       0.003
+quelconque  9     0 |    5 |             0 (=) |    2272 |     126 | 17.9 |       0.061 |       0.003
+quelconque  9     3 |    5 |             0 (=) |    3229 |     158 | 20.4 |       0.086 |       0.004
+Robinson    7     0 |    5 |             2 (=) |     538 |      68 |  7.8 |       0.013 |       0.001
+Robinson    7     3 |    5 |             2 (=) |     879 |     103 |  8.5 |       0.027 |       0.002
+Robinson    8     0 |    5 |             2 (=) |     929 |      82 | 11.3 |        0.04 |       0.003
+Robinson    8     3 |    5 |             2 (=) |    1525 |     111 | 13.7 |       0.064 |       0.004
+Robinson    9     0 |    5 |             2 (=) |    1708 |     100 | 17.0 |       0.113 |       0.004
+Robinson    9     3 |    5 |             2 (=) |    2491 |     131 | 19.0 |       0.163 |       0.006
