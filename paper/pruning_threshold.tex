@@ -567,11 +567,13 @@ identity map fail for $n=4$ with the non-convex constraints
 $x_i(1-x_i^2)=0$. The combinatorial difficulty is left entirely to the
 choice of the order, and the pruning of \autoref{sec:relaxation} applies
 the same certificates to the partial half rows (H1)--(H3) of a prefix.
-The script \texttt{experiments/checkB6.py} checks the three points on all
-orders for $n\leq 6$ (Robinson dissimilarities and arbitrary dissimilarities
-with up to 6 missing entries); the dual multipliers of a phase-one program
-always charge a direct conflict, but are often spread over more equalities,
-so a minimal certificate has to be extracted as in the third point. What
+The script \texttt{experiments/checkB6.jl} decides these systems exactly by
+propagating the bounds of the copies to a fixed point (they only contain
+difference constraints, equalities and bounds), and checks the three points
+on all orders for $n\leq 7$ (Robinson dissimilarities and arbitrary
+dissimilarities with up to 8 missing entries); the copies on which the
+coupled propagation contradicts itself always contain a direct conflict.
+What
 remains open is to write the certificates of a whole subtree of the search,
 i.e.\ for all the orders extending a prefix at once, as a single
 $Q$-subgradient of the sign change count in the lifted space.
