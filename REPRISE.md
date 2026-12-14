@@ -74,14 +74,31 @@ théorème dit que ces accords locaux suffisent (local → global). Nuance
 notée : sur une demi-ligne sans −1, la relaxation TV fixe à +1 des zéros de
 queue qui ne sont pas forcés au sens de (a2).
 
+### Piste B, étape 4 — `experiments/checkB3.jl`, `checkB3.out`
+Recherche d'un ordre. Par le théorème, (c) = ∪_σ F(d̂_σ), où F(d̂_σ) est
+l'ensemble des ordres compatibles de la plus petite complétion d̂_σ : une
+union exacte de PQ-trees (d̂_σ est complète), obtenue sans brancher sur les
+valeurs des entrées manquantes. Monotonie (prouvée, vérifiée) :
+τ ∈ F(d̂_σ) ⇒ d̂_τ ≤ d̂_σ. Résultats négatifs : les classes « même d̂ » ne
+sont pas des frontières de PQ-trees (la partition échoue souvent) ; les d̂
+minimaux pour ≤ ne couvrent pas (c) ; (c) n'est souvent pas une seule
+frontière de PQ-tree. Comparaison avec les classes de complétion maximales
+(`completion_union` de deps/robinson, ici par force brute) : mêmes familles
+dans 65 à 100 % des instances, un peu plus d'arbres côté d̂ (ex. 1,72 contre
+1,5 pour n = 5, 3 trous) et parfois un F(d̂) maximal strictement contenu dans
+une classe de complétion. Limite : il faut encore énumérer les σ pour obtenir
+les d̂ ; question ouverte : énumérer les d̂_σ directement (les secteurs des
+PS-trees donnent-ils les emboîtements possibles ?).
+
 ## Pistes de suite (non décidées)
 
 1. ~~Rédiger la preuve~~ fait (étape 3, `paper/resultB.tex`) ; reste à
    l'insérer dans un article et à la faire relire.
 2. Relier au sous-différentiel de la fonction sign change counting
    (`paper/sign_diff.tex`) : le conflit direct comme obstruction locale.
-3. Passer de « un ordre σ donné » à la recherche d'un ordre : quel objet
-   (PQ-tree / PS-tree de `deps/robinson`) représente les ordres (a2) ?
+3. Recherche d'un ordre : étape 4 faite (union de PQ-trees indexée par les
+   complétions minimales d̂_σ) ; reste à énumérer les d̂_σ sans énumérer σ,
+   par exemple à partir des secteurs des PS-trees.
 
 ## Environnement d'exécution (session Claude)
 
