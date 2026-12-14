@@ -123,6 +123,25 @@ d'égalité ; sur les ultramétriques, n = 10 avec 8 trous ~25 s, n = 12 ne
 termine pas. Suite : tester (n) et les témoins sur l'arbre normalisé
 (P-nœuds factorisés) ou dans le PSTree C++ de `deps/pc-tree`.
 
+### Piste B, étape 7 — `experiments/cpp/flashlight_ps.cpp`, `flashlight_ps.out`
+Même recherche lampe de poche, en C++, oracle exact « coin d'abord » (idée de
+Dominique : la plus grande entrée dans le coin supérieur droit, couplée à un
+second seuil). (1) Lemme du coin : les extrémités {a,b} portent la plus grande
+valeur connue de D′ ou un trou. (2) Second seuil : on place les éléments de
+gauche à droite ; pour σ_i placé et y restant avec d′(σ_i,y) connue, le
+maximum des paires connues de [i,k] doit rester ≤ d′(σ_i,y) (la ligne de a
+croît, celle de b décroît). (3) Jumeaux (lignes identiques dans D et D′)
+ordonnés. (4) Filtre PSTree C++ (`deps/pc-tree`, contradiction des secteurs
+pour un pivot à ligne complète). **Exact** : mêmes d̂ que la force brute sur
+640/640 instances (Robinson et ultramétriques, n = 4…7). **Ultramétriques
+terminées** : n = 16 avec 8 trous en ~8 s, n = 20 en ~2 min (le prototype
+Julia ne finissait pas à n = 12). Robinson : n = 40 avec 20 trous en ~1 s.
+**Ablation** : le second seuil fait presque tout (nœuds divisés par 100 à
+7 000) ; le coin réduit de ×1,2 à ×16, les jumeaux jusqu'à ×1,7 ; le filtre
+PSTree réduit les nœuds (×1,1 à ×6,5) mais coûte plus qu'il ne rapporte en
+temps sur Robinson.
+Construction : voir l'en-tête du fichier (lib `libPCTree.a` puis g++).
+
 ## Pistes de suite (non décidées)
 
 1. ~~Rédiger la preuve~~ fait (étape 3, `paper/resultB.tex`) ; reste à

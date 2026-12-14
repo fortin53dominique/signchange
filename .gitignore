@@ -46,3 +46,6 @@ JuliaLocalPreferences.toml
 
 # experiment outputs are tracked
 !experiments/*.out
+
+# C++ builds of the experiments (experiments/cpp)
+/build/
