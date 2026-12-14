@@ -517,12 +517,95 @@ CUResult completionUnion(const Matrix& D, long branchLimit) {
 	return R;
 }
 
+// Énumération des orientations des S-nodes (frontier de experiments/pstree.jl) :
+// pivot p de ligne complète, PSTree (lignes insérées, inferLocal), puis pour chacune
+// des 2^(s-1) orientations des secteurs, fusion par rang de d(p,·) de chaque côté,
+// groupes d'égalité dans tous les ordres, filtre des boules des lignes complètes,
+// et test (n) de chaque ordre obtenu. Inapplicable sans ligne complète.
+struct SNResult {
+	bool applicable = true, found = false, aborted = false;
+	int sectors = 0;
+	double orientations = 0;
+	long orders = 0, completable = 0;
+};
+
+SNResult snodeEnumerate(const Matrix& D, long orderLimit) {
+	SNResult R;
+	int n = D.size(), p = -1;
+	std::vector<int> complete;
+	for (int x = 0; x < n; ++x) {
+		bool c = true;
+		for (int y = 0; y < n; ++y) c &= y == x || D[x][y] != MISSING;
+		if (c) { complete.push_back(x); if (p < 0) p = x; }
+	}
+	if (p < 0) { R.applicable = false; return R; }
+	PSTree T(D, p);
+	bool ok = T.insertAllRows();
+	if (ok) { T.inferLocal(true); ok = T.insertAllRows(); }
+	if (!ok || T.contradiction()) return R;
+	auto S = T.sectors();
+	R.sectors = S.size();
+	if (R.sectors > 40) { R.aborted = true; return R; }
+	R.orientations = std::ldexp(1.0, std::max(R.sectors - 1, 0));
+	auto ballsOk = [&](const std::vector<int>& s) {
+		for (int q : complete)
+			for (int i = 0; i < n; ++i)
+				for (int k = i + 2; k < n; ++k) {
+					Dist m = std::max(D[q][s[i]], D[q][s[k]]);
+					for (int j = i + 1; j < k; ++j)
+						if (D[q][s[j]] > m) return false;
+				}
+		return true;
+	};
+	auto groupsOf = [&](std::vector<int> side) {   // tie groups by d(p,·), nearest first
+		std::sort(side.begin(), side.end(), [&](int a, int b) { return D[p][a] != D[p][b] ? D[p][a] < D[p][b] : a < b; });
+		std::vector<std::vector<int>> G;
+		for (int x : side) {
+			if (G.empty() || D[p][G.back()[0]] != D[p][x]) G.push_back({});
+			G.back().push_back(x);
+		}
+		return G;
+	};
+	long long nOr = 1LL << std::max(R.sectors - 1, 0);
+	for (long long bits = 0; bits < nOr && !R.aborted; ++bits) {
+		std::vector<int> L, Rr;
+		for (int i = 0; i < R.sectors; ++i) {
+			int o = i == 0 ? 0 : (bits >> (i - 1)) & 1;
+			for (auto [x, side] : S[i]) ((side ^ o) == 0 ? Rr : L).push_back(x);
+		}
+		auto GL = groupsOf(L), GR = groupsOf(Rr);
+		std::vector<std::vector<int>> G(GL);
+		G.insert(G.end(), GR.begin(), GR.end());
+		int nl = GL.size();
+		std::function<void(size_t)> rec = [&](size_t g) {
+			if (R.aborted) return;
+			if (g == G.size()) {
+				if (++R.orders > orderLimit) { R.aborted = true; return; }
+				std::vector<int> s;
+				for (int a = nl - 1; a >= 0; --a)
+					for (int k = (int)G[a].size() - 1; k >= 0; --k) s.push_back(G[a][k]);
+				s.push_back(p);
+				for (size_t a = nl; a < G.size(); ++a)
+					for (int x : G[a]) s.push_back(x);
+				if (ballsOk(s) && critN(s, D)) { ++R.completable; R.found = true; }
+				return;
+			}
+			std::sort(G[g].begin(), G[g].end());
+			do { rec(g + 1); } while (!R.aborted && std::next_permutation(G[g].begin(), G[g].end()));
+		};
+		rec(0);
+	}
+	return R;
+}
+
 void compareMode() {
 	std::mt19937 rng(2027);
 	using clk = std::chrono::steady_clock;
 	const long BR = 2'000'000;     // branches de completion_union avant abandon
 	const long ND = 20'000'000;    // nœuds par appel d'oracle avant abandon
-	std::printf("== mêmes instances : completion_union (PQ-trees, énumération des complétions) contre lampe de poche (coin + second seuil + PSTree) ==\n");
+	const long SNL = 5'000'000;    // ordres de frontière testés par les S-nodes avant abandon
+	std::printf("== mêmes instances : completion_union (PQ-trees, énumération des complétions), orientations des S-nodes, et lampe de poche (coin + second seuil + PSTree) ==\n");
+	std::printf("(S-nodes : abandon au-delà de 5·10^6 ordres de frontière ; temps moyen sur les instances avec une ligne complète, abandons compris)\n");
 	std::printf("(lg = log10 ; « finies » = terminées par les deux ; abandons CU au-delà de 2·10^6 branches, FL au-delà de 2·10^7 nœuds par appel ;\n");
 	std::printf(" colonnes du milieu : moyennes sur les instances finies ; deux dernières : temps moyens sur toutes les instances, abandons compris)\n");
 	std::printf("famille       n trous | inst finies accord | ab.CU ab.FL | lg cand.  branches CU  arbres CU  temps CU (s) | #d̂   appels  nœuds/appel  temps FL (s) | rapport temps | CU tout (s) FL tout (s)\n");
@@ -532,7 +615,9 @@ void compareMode() {
 		{0, 8, 2, 10}, {0, 8, 4, 10}, {0, 12, 4, 10}, {0, 12, 6, 10}, {0, 16, 6, 5}, {0, 20, 6, 5}, {0, 20, 8, 5},
 		{1, 8, 2, 10}, {1, 8, 4, 10}, {1, 12, 4, 10}, {1, 12, 6, 10}, {1, 16, 4, 5}, {1, 16, 6, 5}};
 	for (auto c : cs) {
-		int done = 0, agree = 0, cuAb = 0, flAb = 0;
+		int done = 0, agree = 0, cuAb = 0, flAb = 0, snNA = 0, snAb = 0, snAgree = 0, snDone = 0;
+		double tSNall = 0, snOrders = 0, snSect = 0, tRec = 0;
+		int recAgree = 0;
 		double lc = 0, tCU = 0, tFL = 0, br = 0, tr = 0, nd = 0, calls = 0, nodes = 0, tFLall = 0, tCUall = 0;
 		for (int t = 0; t < c.inst; ++t) {
 			Matrix D0;
@@ -551,6 +636,22 @@ void compareMode() {
 			t0 = clk::now();
 			Result fl = flashlight(D, Oracle::Corner, st, ND);
 			double dfl = std::chrono::duration<double>(clk::now() - t0).count();
+			t0 = clk::now();
+			Stats sr;
+			bool rec = realizableCorner(D, Pres{}, minKnown(D), sr, ND);   // reconnaissance seule : un appel d'oracle
+			tRec += std::chrono::duration<double>(clk::now() - t0).count();
+			if (!fl.aborted) recAgree += rec == !fl.leaves.empty();
+			t0 = clk::now();
+			SNResult sn = snodeEnumerate(D, SNL);
+			double dsn = std::chrono::duration<double>(clk::now() - t0).count();
+			if (!sn.applicable) ++snNA;
+			else {
+				tSNall += dsn; snAb += sn.aborted;
+				if (!sn.aborted) {
+					++snDone; snOrders += sn.orders; snSect += sn.sectors;
+					if (!fl.aborted) snAgree += sn.found == !fl.leaves.empty();
+				}
+			}
 			cuAb += cu.aborted; flAb += fl.aborted; tFLall += dfl; tCUall += dcu;
 			if (cu.aborted || fl.aborted) continue;
 			++done;
@@ -563,6 +664,12 @@ void compareMode() {
 		std::printf("%-12s %2d %5d | %4d %6d %6d | %4d %4d | %8.2f %12.0f %10.2f %13.4f | %5.2f %7.1f %12.1f %13.4f | %8.1f | %10.3f %10.4f\n",
 				fam, c.n, c.h, c.inst, done, agree, cuAb, flAb, lc / d, br / d, tr / d, tCU / d, nd / d, calls / d,
 				nodes / std::max(calls, 1.0), tFL / d, tCU / std::max(tFL, 1e-9), tCUall / c.inst, tFLall / c.inst);
+		int snApp = c.inst - snNA;
+		std::printf("%-12s %2d %5d |   S-nodes : sans ligne complète %d/%d ; abandons %d/%d ; accord %d/%d ; secteurs %.1f ; ordres testés %.0f ; temps %.4f s\n",
+				fam, c.n, c.h, snNA, c.inst, snAb, snApp, snAgree, snDone, snSect / std::max(snDone, 1),
+				snOrders / std::max(snDone, 1), tSNall / std::max(snApp, 1));
+		std::printf("%-12s %2d %5d |   reconnaissance seule (un appel d'oracle coin + second seuil) : accord %d/%d ; temps %.5f s\n",
+				fam, c.n, c.h, recAgree, c.inst - flAb, tRec / c.inst);
 		std::fflush(stdout);
 	}
 }

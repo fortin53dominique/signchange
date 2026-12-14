@@ -507,44 +507,59 @@ no PSTree filter & 346.8 & 1274.3 & 15.3\\
 \caption{Ablation: search nodes per oracle call ($n/b$).}\label{tab:ablation}
 \end{table}
 
-\paragraph{Comparison with the enumeration of completions.}
-\autoref{tab:compare} runs, on the same random instances, the
-recognition of the previous approach (\texttt{completion\_union}: every
-missing entry ranges over exact representatives of its values, the balls of
-a row enter the PQ-tree as soon as the row is complete, and the PQ-trees of
-the leaves are the completion classes), ported to C++ with the same PC-tree
-library, and the search of \autoref{sec:enumeration} with the oracle of
-\autoref{sec:oracle} (\texttt{flashlight\_ps compare}). Both agree on every
-instance they finish. With 6 to 8 missing entries, the enumeration of
-completions is stopped beyond $2\cdot10^6$ branches on 2 to 17 instances out
-of 20 (up to 4 out of 5 for Robinson dissimilarities with $n=20$); the search
-over least completions finishes all of them, and on Robinson dissimilarities
-with at least 4 missing entries it is $3\cdot10^2$ to more than $10^3$ times
-faster. On
-ultrametrics the gap shrinks and reverses for $n=16$ with $4$ missing
-entries: the candidates are few ($\abs{W}$ is small) while the oracle
-explores thousands of nodes per call among the ties, so the PQ-tree
-pruning of whole rows is then the better filter.
+\paragraph{Comparison with the combinatorial approaches.}
+\autoref{tab:compare} runs three methods on the same random instances
+(\texttt{flashlight\_ps compare}), all in C++ with the same PC-tree library:
+\begin{itemize}
+\item CU, the enumeration of completions (\texttt{completion\_union}):
+  every missing entry ranges over exact representatives of its values, the
+  balls of a row enter the PQ-tree as soon as the row is complete, and the
+  PQ-trees of the leaves are the completion classes;
+\item SN, the enumeration of the orientations of the S-nodes: the PSTree
+  of a pivot with a complete row, then, for each of the $2^{s-1}$
+  orientations of its $s$ sectors, the orders merged by rank on each side
+  with every order of the tie groups, filtered by the balls of the complete
+  rows and tested for (n);
+\item the search of \autoref{sec:enumeration} with the oracle of
+  \autoref{sec:oracle}, which enumerates all the least completions, and its
+  root call alone, which only decides the recognition.
+\end{itemize}
+All methods agree on every instance they finish. With 6 to 8 missing
+entries, CU is stopped beyond $2\cdot10^6$ branches on up to 4 instances
+out of 5, while the search finishes all of them, $3\cdot10^2$ to more than
+$10^3$ times faster on Robinson dissimilarities. SN needs a complete row,
+which most arbitrary dissimilarities with 6 missing entries lack; on
+Robinson dissimilarities it finds a single sector and decides the
+recognition in about $10^{-4}$\,s, like the root call of the oracle. On
+ultrametrics the ties make the frontier explode: SN is stopped beyond
+$5\cdot10^6$ orders on 4 and 5 instances out of 5 for $n=16$, whereas the
+root call decides the recognition in less than $10^{-4}$\,s. The full
+enumeration of the least completions is slower there than CU for $n=16$
+with 4 missing entries, but ultrametrics matter less for seriation, the
+target of this work.
 
 \begin{table}[ht]
 \centering
+\small
 \begin{tabular}{lrrrrrrr}
 \toprule
-family & $n$ & $b$ & stopped CU & $\lg$ cand. & time CU (s) & time search (s) & ratio\\
+family & $n$ & $b$ & CU (s) & SN (s) & search, all $\hat d$ (s) & root call (s)\\
 \midrule
-arbitrary & 7 & 6 & 2/20 & 8.98 & 0.999 & 0.0001 & $10^4$\\
-Robinson & 8 & 4 & 0/10 & 5.96 & 0.123 & 0.0004 & 278\\
-Robinson & 12 & 6 & 7/10 & 10.07 & $\geq 6.9$ & 0.0030 & $\geq 10^3$\\
-Robinson & 20 & 8 & 4/5 & 13.80 & $\geq 12.0$ & 0.0294 & $\geq 400$\\
-ultrametric & 12 & 6 & 4/10 & 7.48 & $\geq 3.2$ & 0.0697 & $\geq 47$\\
-ultrametric & 16 & 4 & 0/5 & 4.66 & 0.092 & 0.357 & 0.26\\
-ultrametric & 16 & 6 & 1/5 & 7.05 & $\geq 4.3$ & 1.217 & $\geq 3.5$\\
+arbitrary & 7 & 6 & $\geq 1.12$ (2/20) & $<10^{-4}$ (9/20 n.a.) & 0.0001 & $10^{-5}$\\
+Robinson & 8 & 4 & 0.123 & $<10^{-4}$ & 0.0005 & $2\cdot10^{-5}$\\
+Robinson & 12 & 6 & $\geq 7.7$ (7/10) & 0.0001 & 0.0034 & $<10^{-4}$\\
+Robinson & 20 & 8 & $\geq 13.3$ (4/5) & 0.0004 & 0.032 & 0.0003\\
+ultrametric & 12 & 6 & $\geq 3.6$ (4/10) & $\geq 0.61$ (2/10) & 0.082 & $<10^{-4}$\\
+ultrametric & 16 & 4 & 0.095 & $\geq 4.6$ (4/5) & 0.41 & $<10^{-4}$\\
+ultrametric & 16 & 6 & $\geq 4.9$ (1/5) & $\geq 5.3$ (5/5) & 1.41 & $<10^{-4}$\\
 \bottomrule
 \end{tabular}
-\caption{Enumeration of completions with PQ-trees (CU, stopped beyond
-$2\cdot10^6$ branches) against the search over least completions, on the
-same instances; times are means over all instances, a stopped run counting
-for its time until the stop ($\geq$).}\label{tab:compare}
+\caption{Mean times on the same instances: enumeration of completions (CU,
+stopped beyond $2\cdot10^6$ branches), orientations of the S-nodes (SN,
+stopped beyond $5\cdot10^6$ orders; n.a.: no complete row), search over
+the least completions and its root call (recognition only). In
+parentheses, the number of stopped runs, whose time until the stop is
+counted ($\geq$).}\label{tab:compare}
 \end{table}
 
 \section{Perspectives: the sign change counting function}\label{sec:signchange}
