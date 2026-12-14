@@ -162,7 +162,7 @@ n = 16 avec 8 trous ~4 s (contre ~8 s), n = 20 ~1 min (contre ~2 min).
 
 ### Draft — `paper/draft_pruning.tex`, `draft_pruning.bib`, `draft_pruning.pdf`
 « Thresholded sign changes prune the search for Robinson orders with missing
-entries » (D. Fortin, I. Tseveendorj ; titre et auteurs à valider). Compile
+entries » (D. Fortin seul auteur ; titre à valider). Compile
 (`pdflatex`, `bibtex`), 11 pages. Encapsule resultA (`\input{resultA}`,
 section 2) et resultB (`\input{resultB}`, section 3, avec le second seuil),
 puis établit : `prop:union` (ordres complétables = ∪ F(d̂_σ), monotonie),
@@ -172,7 +172,7 @@ complétable et v = d̂_σ ; feuilles en bijection avec les d̂ ; au plus
 rejet au plus tôt), tableaux d'expériences (checkB4, flashlight_ps : passage
 à l'échelle, ablation), perspectives Q-sous-différentiel (`sec:signchange`).
 Honnêteté : le gain est sensible à la sortie (N), pas un FPT au sens strict en
-b ; référence QapSign : auteurs et année (2015) à vérifier.
+b ; QapSign = Fortin & Tseveendorj (conf. en Colombie, données ternaires), année 2015 à vérifier.
 
 ## Pistes de suite (non décidées)
 
