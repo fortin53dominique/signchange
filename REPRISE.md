@@ -265,6 +265,18 @@ nœuds par 8 à 20 (n = 7 à 9), mêmes ordres trouvés. K4 pas traité.
 3. Recherche d'un ordre : faite jusqu'à l'étape 8 (second seuil formalisé,
    prop:prefix). Restes possibles : exploiter les S-nodes dans l'oracle C++ au-delà du simple filtre
    (contraintes de côté pendant le placement) ; ultramétriques n > 20.
+4. **Prochaine séance (décidée le 2026-12-14 par Dominique)** : chercher un
+   Q-sous-différentiel qui *certifie un préfixe* (et donc tout le sous-arbre
+   de recherche), pour améliorer l'élagage. Partir de la caractérisation d'un
+   préfixe : ce que le préfixe décide déjà (coin, second seuil, prop:prefix
+   P1–P3, prop:prefixbound ; pour R4, les quadruplets à un seul élément
+   restant, sec:r4) et ce qui reste libre (paires d'éléments restants). Piste
+   de Dominique : le Q-sous-différentiel a conduit à un dual linéaire
+   (prop:lifted, certificat de Farkas de L_t(σ) dans l'espace relevé) ;
+   chercher un certificat dual commun à toutes les complétions d'un préfixe,
+   i.e. une infaisabilité de L_t(P·*) valable quel que soit l'ordre du reste.
+   Bilan à ce jour : étapes 3–15 fusionnées (PR 1–15), draft
+   `paper/pruning_threshold.tex` à 16 pages avec sec:r4 et rem:kalmanson.
 
 ## Environnement d'exécution (session Claude)
 
