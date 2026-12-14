@@ -206,6 +206,16 @@ contiennent toujours un conflit direct. L'exemple n = 4 de sign_diff (contrainte
 convexes x(1−x²) = 0) n'est pas refait : le relevé contourne l'intégrité.
 Reste ouvert : un seul Q-sous-gradient certifiant tout un sous-arbre (préfixe).
 
+### Piste B, étape 12 — comparaison avec l'approche combinatoire (`flashlight_ps compare`, `flashlight_ps_compare.out`)
+Port C++ de `completion_union` (deps/robinson/experiments/pqtree/pqtrees.jl :
+énumération des valeurs candidates des trous, boules des lignes complètes dans
+le PQ-tree, classes de complétion) contre la lampe de poche (coin + second
+seuil + PSTree), mêmes instances. Accord partout. completion_union abandonne
+(> 2·10⁶ branches) sur une bonne part des instances à 6–8 trous (jusqu'à 4 sur 5) ;
+la lampe de poche finit tout, 3·10² à plus de 10³ fois plus vite sur les Robinson à ≥ 4 trous. Sur les ultramétriques
+l'écart se réduit et s'inverse pour n = 16, 4 trous (0,09 s contre 0,36 s) :
+peu de candidats, beaucoup d'égalités pour l'oracle. Tableau `tab:compare`.
+
 ## Pistes de suite (non décidées)
 
 1. ~~Rédiger la preuve~~ fait (étape 3) ; ~~l'insérer dans un article~~ fait
