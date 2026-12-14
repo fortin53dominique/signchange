@@ -172,7 +172,7 @@ complétable et v = d̂_σ ; feuilles en bijection avec les d̂ ; au plus
 rejet au plus tôt), tableaux d'expériences (checkB4, flashlight_ps : passage
 à l'échelle, ablation), perspectives Q-sous-différentiel (`sec:signchange`).
 Honnêteté : le gain est sensible à la sortie (N), pas un FPT au sens strict en
-b ; la référence QapSign est à compléter.
+b ; référence QapSign : auteurs et année (2015) à vérifier.
 
 ## Pistes de suite (non décidées)
 
