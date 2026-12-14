@@ -1,0 +1,373 @@
+%% draft_pruning.tex -- draft gathering result A (paper/resultA.tex) and
+%% result B (paper/resultB.tex), and establishing the pruning of the search
+%% for completion orders by thresholded sign changes.
+%% Written 2026-12-14 (piste B, after step 8).
+%% Compile from paper/:  pdflatex draft_pruning && bibtex draft_pruning
+%%                       && pdflatex draft_pruning && pdflatex draft_pruning
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage[margin=2.7cm]{geometry}
+\usepackage{url}
+\usepackage[colorlinks,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\usepackage{aliascnt}
+
+%% Macros of qap_sign.tex / sign_diff.tex used by resultA.tex and resultB.tex
+\newcommand{\hylabel}[1]{\label{#1}}
+\newcommand{\hyautoref}[1]{\autoref{#1}}
+\DeclareMathOperator{\QAP}{QAP}
+\newcommand{\Rowsign}{\#_R}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\abs}[1]{\left\lvert #1\right\rvert}
+\newcommand{\all}{\quad\forall\,}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newaliascnt{proposition}{theorem}
+\newtheorem{proposition}[proposition]{Proposition}
+\aliascntresetthe{proposition}
+\newaliascnt{lemma}{theorem}
+\newtheorem{lemma}[lemma]{Lemma}
+\aliascntresetthe{lemma}
+\newaliascnt{corollary}{theorem}
+\newtheorem{corollary}[corollary]{Corollary}
+\aliascntresetthe{corollary}
+\theoremstyle{definition}
+\newaliascnt{definition}{theorem}
+\newtheorem{definition}[definition]{Definition}
+\aliascntresetthe{definition}
+\newaliascnt{remark}{theorem}
+\newtheorem{remark}[remark]{Remark}
+\aliascntresetthe{remark}
+\providecommand*{\propositionautorefname}{Proposition}
+\providecommand*{\lemmaautorefname}{Lemma}
+\providecommand*{\corollaryautorefname}{Corollary}
+\providecommand*{\definitionautorefname}{Definition}
+\providecommand*{\remarkautorefname}{Remark}
+\renewcommand*{\sectionautorefname}{Section}
+\renewcommand*{\subsectionautorefname}{Section}
+
+\title{Thresholded sign changes prune the search for\\
+  Robinson orders with missing entries}
+\author{Dominique Fortin}
+\date{Draft, \today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A dissimilarity with missing entries is Robinson if some completion of
+its missing entries admits an order along which the values never decrease
+away from the diagonal. Recognizing such matrices is NP-complete, and the
+approach by PS-trees (PC-trees with sector nodes) enumerates the orders
+of the completion classes, with up to $2^{s-1}$ orientations for $s$
+sectors. We read the problem on the sign matrices $S_t$ obtained by
+thresholding the dissimilarity, where a missing entry is a transparent
+zero for the sign change counting function. For a given order, the
+completability reduces to pairwise conditions between rows of $S_t$, and
+the least completion $\hat d_\sigma$ is explicit. Searching an order then
+becomes a search over the least completions, whose leaves are in bijection
+with the $\hat d_\sigma$ and which uses at most $1+b\,\abs{W}\,N$ oracle
+calls for $b$ missing entries, $\abs{W}$ distinct values and $N$ least
+completions, instead of the $\abs{W}^b$ completions. The oracle places the
+elements from the corner, and a second threshold, the corner value of the
+block already placed, detects at every depth all the violations decided by
+the placed prefix. In the experiments it divides the search by $300$ to
+$2\cdot 10^4$ and makes ultrametrics with missing entries tractable up to
+$n=20$.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+A dissimilarity $d$ on $X=\{1,\dots,n\}$ is \emph{Robinson}
+\cite{Robinson1951} if its elements can be ordered so that
+$d(u,w)\geq\max\bigl(d(u,v),d(v,w)\bigr)$ for all $u<v<w$; the compatible
+orders of a complete dissimilarity are the frontier of a PQ-tree
+\cite{BoothLueker1976,MirkinRodin1984}, and the modules and the PQ-tree
+can be computed in polynomial time \cite{carmona2022modules}.
+With missing entries, the question becomes whether some completion is
+Robinson. Its recognition is NP-complete, with no subexponential algorithm
+under the exponential time hypothesis \cite{Cygan2015,AracenaThraves2021},
+and the natural algorithm branches over the $\abs{W}^b$ values of the $b$
+missing entries, $W$ being the set of known values.
+
+In a previous study \cite{FortinSectorNodes}, PC-trees were extended by
+\emph{sector} (S-)nodes, which describe the orders compatible with the
+rows of a pivot (layers on both sides of the pivot), and the
+recognition with missing entries enumerated the completion classes, i.e.\
+potentially every completion order, through the orientations of the S-nodes.
+The present draft shows that thresholding the dissimilarity and counting
+sign changes, with missing entries as transparent zeros, prunes this
+enumeration strongly:
+\begin{itemize}
+\item the sign change count is exact as a quadratic function on
+  $\{0,\pm1\}^n$, and with transparent zeros it is the least count over the
+  $\pm1$ completions, a linear program (\autoref{sec:signs});
+\item for a given order $\sigma$, completability is equivalent to a
+  nesting criterion, to compatibility plus the absence of direct conflicts
+  between two rows of a sign matrix, and the least completion $\hat d_\sigma$
+  is explicit (\autoref{thm:resultB});
+\item the completable orders are the union of the PQ-trees of the
+  $\hat d_\sigma$, which a depth-first search over the missing entries
+  enumerates with a number of oracle calls proportional to the number of
+  $\hat d_\sigma$ (\autoref{sec:enumeration});
+\item the oracle searches an order from its corner, and a second
+  threshold, the corner value of the block already placed, gives at every
+  depth exactly the inequalities decided by the placed prefix
+  (\autoref{prop:prefix}); it is the main source of pruning in the
+  experiments (\autoref{sec:experiments}).
+\end{itemize}
+The problem being NP-complete, the gain is not polynomial: the search is
+output sensitive in the number of least completions, and the oracle is
+exponential in the worst case. The point is that the thresholds remove
+most of the branching that the orientations of the S-nodes leave.
+
+\section{Sign changes with missing entries}\label{sec:signs}
+Sign changes are counted rowwise after a permutation of the rows: for a
+matrix $A$ with entries in $\{0,\pm1\}$, $\Rowsign(A,X)$ is the number of
+sign changes in the columns of $XA$, $X\in\Pi_n$ a permutation matrix, and
+for $0/1$ matrices it is the quadratic assignment problem
+$\QAP(X;T_n,AA^t)$, with $T_n$ the matrix of the path (or the cycle)
+\cite{QapSign}. The following two results extend it to three values and to
+missing entries.
+\input{resultA}
+
+\input{resultB}
+
+\section{Least completions and the enumeration}\label{sec:enumeration}
+By \autoref{thm:resultB}, the completable orders of $D$ are those
+satisfying (n), and each of them has a least compatible completion
+$\hat d_\sigma$. We now enumerate the distinct $\hat d_\sigma$ instead of
+the orders. Let $F(d)$ be the set of orders compatible with a complete
+dissimilarity $d$, the frontier of a PQ-tree.
+
+\begin{proposition}\label{prop:union}
+The set of completable orders of $D$ is $\bigcup_{\sigma}F(\hat d_\sigma)$,
+over the completable orders $\sigma$. Moreover $\tau\in F(\hat d_\sigma)$
+implies that $\tau$ is completable and $\hat d_\tau\leq\hat d_\sigma$.
+\end{proposition}
+\begin{proof}
+$\sigma\in F(\hat d_\sigma)$ by \autoref{thm:resultB}. If
+$\tau\in F(\hat d_\sigma)$, then $\hat d_\sigma$ is a completion of $D$
+compatible with $\tau$, so $\tau$ is completable, and $\hat d_\tau$ is the
+least such completion.
+\end{proof}
+
+So the search for an order may branch on the values of the least
+completion rather than on the orders. A \emph{prescription} $v$ gives a
+value $v(p)\in W$ to some missing pairs $p\in Z'\subseteq Z$, where $W$ is
+the set of known values, including the least one $m$.
+\begin{definition}\label{def:realizable}
+A prescription $v$ on $Z'$ is \emph{realized} by an order $\sigma$ if
+\begin{enumerate}
+\item[(i)] $\sigma$ satisfies (n) for the dissimilarity $D_v$ obtained from
+  $D$ by setting $d(p)=v(p)$ on $Z'$, the other pairs of $Z$ staying missing;
+\item[(ii)] for every $p\in Z'$ with $v(p)>m$, some known pair $q\in K$
+  with $d(q)=v(p)$ is nested in $p$ along $\sigma$ (a \emph{witness}).
+\end{enumerate}
+It is \emph{realizable} if some order realizes it.
+\end{definition}
+
+\begin{proposition}\label{prop:flashlight}
+A prescription $v$ on $Z'$ is realized by $\sigma$ iff $\sigma$ is
+completable and $v=\hat d_\sigma$ on $Z'$. Consequently the depth-first
+search that fixes the missing pairs one at a time, tries the $\abs{W}$
+values of each and only goes down from realizable prescriptions
+\begin{enumerate}
+\item has its leaves (realizable prescriptions on $Z$) in bijection with
+  the distinct least completions $\hat d_\sigma$;
+\item calls the realizability oracle at most $1+b\,\abs{W}\,N$ times, where
+  $b=\abs{Z}$ and $N$ is the number of distinct $\hat d_\sigma$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+Let $\sigma$ realize $v$. The nestings of (n) for $D$ are among those for
+$D_v$, so $\sigma$ satisfies (n) for $D$ and is completable by
+\autoref{thm:resultB}. For $p\in Z'$, (i) says that no known pair of value
+larger than $v(p)$ is nested in $p$, so $\hat d_\sigma(p)\leq v(p)$; (ii)
+gives $\hat d_\sigma(p)\geq v(p)$ when $v(p)>m$, and $\hat d_\sigma\geq m$
+otherwise. Conversely, if $\sigma$ is completable and $v=\hat d_\sigma$ on
+$Z'$, then $D_v$ is a restriction of $\hat d_\sigma$, which is compatible
+with $\sigma$, hence monotone for nesting (\autoref{lem:nesting}): (i)
+holds; and (ii) holds by definition of $\hat d_\sigma$, the maximum being
+reached by a known nested pair when it exceeds $m$.
+
+A realizable prescription on $Z$ is thus some $\hat d_\sigma$, and each
+$\hat d_\sigma$ is realized by $\sigma$; distinct leaves are distinct
+prescriptions, which proves the bijection. At depth $k<b$, a realizable
+prescription is the restriction of some $\hat d_\sigma$ to the first $k$
+missing pairs, so there are at most $N$ of them, and each calls the oracle
+on its $\abs{W}$ children; with the call at the root, this gives at most
+$1+b\abs{W}N$ calls.
+\end{proof}
+
+\begin{remark}\label{rem:flashlight}
+\begin{enumerate}
+\item The bound replaces the $\abs{W}^b$ completions of the naive
+  algorithm by a quantity linear in $b$ and in the output size $N$; the
+  oracle carries the remaining difficulty, since the root call alone
+  decides the NP-complete recognition.
+\item In terms of sign matrices, prescribing $v(p)$ fixes the column of $p$
+  in every $S_t$: $+1$ for $t\geq v(p)$, $-1$ for $t<v(p)$; the witness
+  says that this $-1$ at $t<v(p)$ is \emph{forced} in the sense of
+  \autoref{def:forced} for the least completion. The search is therefore a
+  search over the sign patterns of the missing entries that are forced by
+  some order, rather than over all of them.
+\item In the previous approach by PS-trees, the orders of a completion class
+  are produced by orienting the S-nodes, $2^{s-1}$ orientations for $s$
+  sectors, and the same least completion may be produced many times; here
+  every $\hat d_\sigma$ is produced once, and the PSTree of the prescribed
+  matrix is only a filter inside the oracle (\autoref{sec:oracle}).
+\end{enumerate}
+\end{remark}
+
+\section{The oracle: corner and second threshold}\label{sec:oracle}
+The oracle decides whether a prescription $v$ is realizable. It works on
+the prescribed matrix $D'=D_v$ and searches an order satisfying (n) for
+$D'$ and the witness condition (ii), as follows.
+\begin{enumerate}
+\item \emph{Filter.} If $D'$ has a complete row, the PSTree of that pivot
+  is built; a contradiction between its sectors rejects $v$. This is sound,
+  since the sectors hold for every order compatible on the known triples,
+  hence for every order satisfying (n).
+\item \emph{Corner.} By \autoref{lem:corner}, the ends $\{a,b\}$ of the
+  order are a missing pair of $D'$ or a known pair of its largest value;
+  only these pairs are tried, and the order of twins (elements with equal
+  rows in $D$ and $D'$) is fixed.
+\item \emph{Prefix.} The other elements are placed from left to right. At
+  depth $k$, with prefix $P$, last element $b$ and remaining set $R$, the
+  prefix is extended only if (n) holds on $P$ and (P1)--(P3) of
+  \autoref{prop:prefix} hold. The witnesses of the prescribed pairs are
+  tested as soon as both their ends are placed.
+\end{enumerate}
+
+\begin{theorem}\label{thm:oracle}
+The oracle is exact: it accepts $v$ iff $v$ is realizable. Moreover, at
+every depth, it rejects a prefix as soon as some inequality of (n) that
+holds in every order extending the prefix and ending with $b$ fails.
+\end{theorem}
+\begin{proof}
+The filter is sound, the corner is necessary by \autoref{lem:corner}, and
+twins are interchangeable in (n) and (ii), so no realizing order is lost up
+to twins. Conditions (P1)--(P3) are necessary by \autoref{prop:prefix}; at
+depth $n-1$ the prefix is the whole order and (n) on $P$ is (n) for $D'$, so
+an accepted leaf realizes $v$ once its witnesses are checked. The second
+statement is the converse part of \autoref{prop:prefix}.
+\end{proof}
+
+The second statement is what prunes: without (P1)--(P3), (n) is checked
+only on the pairs whose two elements are placed, so a violation involving
+an element of $R$ is found only when that element is placed, possibly many
+levels deeper. With them, the search sees at depth $k$ every violation of
+(n) decided by the prefix. In sign terms (\autoref{sec:secondthreshold}),
+the oracle reads the sign matrices at two thresholds: the largest value,
+for the corner, and the corner value $\mu_i$ of the placed block
+$[\sigma_i,\sigma_k]$, at which every known entry of the row of $\sigma_i$
+beyond the block must be $-1$; (P2) is criterion (a) on the half row of a
+remaining element restricted to the prefix, i.e.\ the layer rule of the
+S-node of that pivot.
+
+\section{Experiments}\label{sec:experiments}
+The statements of \autoref{sec:signs} and \autoref{sec:resultB} were
+checked exhaustively on all orders for $n\leq 7$ (scripts
+\texttt{checkA.jl}, \texttt{checkB1.jl} to \texttt{checkB3.jl} of the
+repository). \autoref{tab:flashlight} compares the number of oracle calls
+of \autoref{prop:flashlight} to its bound and to the number of completions
+(\texttt{checkB4.jl}, brute-force oracle, 50 instances per row): the
+leaves are always the distinct $\hat d_\sigma$, and the number of calls
+stays close to the bound and far below $\abs{W}^b$.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{rrrrrr}
+\toprule
+$n$ & $b$ & $N$ (mean) & calls & bound $1+b\abs{W}N$ & $\abs{W}^b$\\
+\midrule
+5 & 5 & 7.46 & 72.3 & 125.1 & 669.4\\
+6 & 4 & 1.52 & 28.5 & 32.8 & 1176.7\\
+6 & 5 & 1.94 & 40.5 & 50.4 & 5546.9\\
+7 & 4 & 1.24 & 32.9 & 36.0 & 3017.4\\
+7 & 5 & 1.26 & 44.4 & 47.8 & 30827.2\\
+\bottomrule
+\end{tabular}
+\caption{Search over least completions, Robinson dissimilarities with $b$
+missing entries (means over 50 instances).}\label{tab:flashlight}
+\end{table}
+
+The oracle of \autoref{sec:oracle} is implemented in C++
+(\texttt{experiments/cpp/flashlight\_ps.cpp}) with the PSTree of
+\cite{FortinSectorNodes}. It gives the same least completions as the brute
+force on all 640 validation instances ($n\leq 7$). \autoref{tab:scaling}
+reports its behaviour on random Robinson dissimilarities with missing
+entries, which have a single least completion, and on ultrametrics with
+missing entries, whose many ties make the PQ-trees large; the Julia
+prototype, which enumerated the frontier of the PSTree, did not finish on
+ultrametrics with $n=12$.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{lrrrrrr}
+\toprule
+family & $n$ & $b$ & $N$ (mean) & calls & nodes/call & time (s)\\
+\midrule
+ultrametric & 10 & 8 & 57.2 & 429.2 & 147.1 & 0.07\\
+ultrametric & 12 & 8 & 44.0 & 493.2 & 426.9 & 0.30\\
+ultrametric & 16 & 8 & 46.4 & 454.6 & 5366.0 & 4.0\\
+ultrametric & 20 & 8 & 43.3 & 593.3 & 44321.6 & 61.3\\
+Robinson & 20 & 10 & 1 & 294.3 & 2.1 & 0.06\\
+Robinson & 30 & 20 & 1 & 901.0 & 2.6 & 0.53\\
+Robinson & 40 & 20 & 1 & 1261.0 & 2.1 & 1.8\\
+\bottomrule
+\end{tabular}
+\caption{The C++ oracle (means over 5 instances, 3 for $n\geq 20$).}\label{tab:scaling}
+\end{table}
+
+\autoref{tab:ablation} removes one component at a time. The second
+threshold is by far the main one: removing (P1)--(P3) multiplies the
+number of search nodes by $300$ to $2\cdot 10^4$, and (P1) alone (the
+version of the first implementation) leaves a factor $2$ to $3.5$ that
+(P2)--(P3) remove. The corner matters on Robinson dissimilarities, and the
+PSTree filter reduces the nodes but not always the time; it is kept since
+its S-nodes describe the layers beyond three points.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{lrrr}
+\toprule
+variant & ultrametric $12/8$ & ultrametric $14/6$ & Robinson $20/10$\\
+\midrule
+complete & 297.5 & 1148.0 & 3.2\\
+(P1) only & 851.5 & 3176.8 & 8.8\\
+no corner & 319.7 & 1175.1 & 27.8\\
+no (P1)--(P3) & 88438.5 & 910624.4 & 65005.0\\
+no twins & 306.3 & 1798.3 & 3.2\\
+no PSTree filter & 346.8 & 1274.3 & 15.3\\
+\bottomrule
+\end{tabular}
+\caption{Ablation: search nodes per oracle call ($n/b$).}\label{tab:ablation}
+\end{table}
+
+\section{Perspectives: the sign change counting function}\label{sec:signchange}
+The thresholds read a dissimilarity through the sign matrices $S_t$, and
+the missing entries are transparent zeros of the sign change counting
+function. By \autoref{prop:transparent}, for a fixed order the least count
+over the completions is a linear program, and the forced entries of
+\autoref{def:forced} are the entries where this program has a unique
+optimal value; a direct conflict is a pair of rows whose optimal sets are
+disjoint on their shared variable. The sufficient condition of global
+optimality given by the $Q$-subdifferential \cite{MR3174246}, applied to
+the sign change counting function \cite{FortinTseveendorjSignDiff}, holds
+for $n=2,3$ and fails for $n=4$; one way around it is a lifted map
+$\mathbb{R}^p\to\mathbb{R}^n$, $p>n$, that duplicates each missing entry
+in each of its two rows, so that the two linear programs of a direct
+conflict become separate variables tied by one equality. We expect this
+condition to connect with the pruning: the second threshold certifies, at
+each depth, that no completion of the remaining entries can repair a sign
+pattern, which is the kind of global statement a subdifferential condition
+should provide.
+
+\bibliographystyle{plain}
+\bibliography{draft_pruning}
+\end{document}
