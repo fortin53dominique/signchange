@@ -160,7 +160,7 @@ des couches d'un S-node de pivot u ; (P1), (P3) = lemme du coin des pivots
 encore divisés par 2 à 3,5 ; exact sur 640/640 instances ; ultramétriques
 n = 16 avec 8 trous ~4 s (contre ~8 s), n = 20 ~1 min (contre ~2 min).
 
-### Draft — `paper/draft_pruning.tex`, `draft_pruning.bib`, `draft_pruning.pdf`
+### Draft — `paper/pruning_threshold.tex`, `pruning_threshold.bib`, `pruning_threshold.pdf`
 « Thresholded sign changes prune the search for Robinson orders with missing
 entries » (D. Fortin seul auteur ; titre à valider). Compile
 (`pdflatex`, `bibtex`), 11 pages. Encapsule resultA (`\input{resultA}`,
@@ -186,7 +186,7 @@ Référence qap_sign complétée (ICAMI 2013, San Andrés ; Springer PROMS 121, 
 ## Pistes de suite (non décidées)
 
 1. ~~Rédiger la preuve~~ fait (étape 3) ; ~~l'insérer dans un article~~ fait
-   (`paper/draft_pruning.tex`) ; reste la relecture par Dominique.
+   (`paper/pruning_threshold.tex`) ; reste la relecture par Dominique.
 2. Relier au sous-différentiel de la fonction sign change counting
    (`paper/sign_diff.tex`) : le conflit direct comme obstruction locale ;
    piste : dupliquer chaque entrée manquante par ligne (application relevée
