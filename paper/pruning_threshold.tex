@@ -776,6 +776,47 @@ rather than as a count read column by column. The script
 \texttt{experiments/checkQ1.jl} checks the identity above on
 $\{0,\pm1\}^n$, $n\leq7$, and runs these comparisons.
 
+\paragraph{A first certificate for a prefix: precedences.}
+By \autoref{prop:prefix}, no combination of the inequalities shared by all
+the orders extending a prefix $P$ cuts more than (P1)--(P3): a certificate
+for the whole subtree has to be a disjunction, every order of the remaining
+set $R$ failing for a reason of its own. The simplest one reads pairs of
+elements of $R$. For $i\leq j\leq k$ and $u,v\in R$ with $\{\sigma_i,u\}$ and
+$\{\sigma_j,v\}$ known, if $d'(\sigma_j,v)>d'(\sigma_i,u)$ then $v$ cannot
+precede $u$, since then $\{\sigma_j,v\}\sqsubseteq\{\sigma_i,u\}$; write
+$u\to v$. In the space lifted by positions $p_u$, $u\in R$, the system
+$p_u+1\leq p_v$ ($u\to v$) is infeasible iff the precedence graph has a
+cycle, and the cycle, with unit multipliers, is its Farkas certificate,
+valid for every order of $R$ at once.
+\begin{proposition}[precedences]\label{prop:precedence}
+If $D'$ is complete on $P\times R$ and (P2) holds, the precedence graph has
+a cycle iff it has a $2$-cycle, i.e.\ two rows $\sigma_i,\sigma_j$ of $P$
+and two elements $u,v\in R$ with $d'(\sigma_i,v)>d'(\sigma_i,u)$ and
+$d'(\sigma_j,u)>d'(\sigma_j,v)$.
+\end{proposition}
+\begin{proof}
+By (P2) every row of $R$ is non-increasing along $P$, so $u\to v$ iff
+$d'(\sigma_i,v)>d'(\sigma_i,u)$ for some $i\leq k$. Without $2$-cycle, the
+rows of $u$ and $v$ restricted to $P$ are comparable componentwise, and
+$u\to v$ implies that the row of $u$ is strictly dominated by the row of $v$;
+strict dominance is a partial order, hence acyclic.
+\end{proof}
+The same construction applies to the four-point condition, which is the
+tree-like extension of the count on pairs of rows of \autoref{sec:r4}: for
+two rows $x<z$ of $P$ and two columns $k,l\in R$, an order $k<l$ that
+creates a pattern (W) or (S) gives $l\to k$, and so does an order $r<r'$ of
+two rows of $R$ that creates a pattern on the columns of $P$. The script
+\texttt{experiments/checkB8.jl} adds the cycle test to the look-ahead of
+the depth-first searches. On $R_3$ (Robinson dissimilarities with many
+ties, noisy ones and arbitrary ones, $n\leq 60$, up to half of the pairs
+missing) the look-ahead (P1)--(P2) is already almost exact and the
+precedences remove at most a quarter of the nodes. On $R_4$ ($n\leq 20$) they
+divide the nodes by $3$ to $11$ on Robinson dissimilarities, $5$ to $18$ on
+noisy ones and $7$ to $88$ on arbitrary ones, with the same orders found.
+In all runs, missing entries included, every cut came from a $2$-cycle: a
+certificate for a prefix is, so far, a $2\times2$ pattern of two placed rows
+and two remaining elements.
+
 \section*{Acknowledgments}
 \addcontentsline{toc}{section}{Acknowledgments}
 The PC-trees used by the oracle come from the C++ implementation made freely

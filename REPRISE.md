@@ -287,6 +287,29 @@ B&B du QAP (validation du nom Q-sous-différentiel, gain en complexité) ?
   il doit coupler les paires de lignes restantes comme Gilmore–Lawler, i.e.
   un dual d'affectation linéaire, ce qui rejoint la piste du dual linéaire.
 
+## Étape 17 — certifier un préfixe par des précédences (`experiments/checkB8.jl`)
+
+Choix de Dominique (2026-12-15) : pistes A (graphe de précédence sur R) et B
+(R4 à deux lignes étendu en arbre) ensemble ; pas de borne Gilmore–Lawler
+(« simple mais peu structurelle pour la sériation »).
+
+- Principe : prop:prefix ⇒ un certificat de sous-arbre doit être une
+  disjonction. Arc u → v (u, v ∈ R) si v avant u violerait (n) :
+  d(σ_j,v) > d(σ_i,u), i ≤ j ≤ k. Cycle ⇒ aucun prolongement ; certificat de
+  Farkas du système de positions p_u + 1 ≤ p_v.
+- R4 : deux lignes de P et deux colonnes de R (motifs (W), (S) selon l'ordre
+  des colonnes), et deux lignes de R sur les colonnes de P.
+- Résultats (mêmes ordres trouvés partout) : R3, n ≤ 60, jusqu'à 50 % de trous :
+  l'anticipation P1–P2 est déjà presque exacte (nœuds ≈ 3–5 n), jusqu'à ¼ des nœuds en moins.
+  R4, n ≤ 20 : nœuds ÷ 3–11 (Robinson), ÷ 5–18 (bruitée), ÷ 7–88
+  (quelconque) ; temps ÷ 1–9.
+- **Aucun cycle long** : toutes les coupes viennent de 2-cycles. Prouvé pour R3
+  sur données complètes (prop:precedence : après P2, arcs ⊆ dominance stricte).
+  Le certificat d'un préfixe est donc un motif 2×2 (deux lignes placées, deux
+  éléments restants). Section ajoutée au draft (fin de sec:qappencil).
+- Suites possibles : disjonctions à trois éléments ({u,w} ⊆ R avant v) ; porter
+  le test 2×2 dans l'oracle C++ (flashlight_ps) ; R3 difficile = ultramétriques.
+
 ## Pistes de suite (non décidées)
 
 1. ~~Rédiger la preuve~~ fait (étape 3) ; ~~l'insérer dans un article~~ fait

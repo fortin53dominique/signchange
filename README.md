@@ -155,3 +155,9 @@ The QAP of qap_sign, the ternary order -1 < 0 < +1 and the sign change count as 
 - branch and bound on prefixes: Gilmore–Lawler bound versus a per-column bound.
 
 Run `cd experiments && julia --project=. checkQ1.jl > checkQ1.out` (about 20 s).
+
+### experiments/checkB8.jl
+
+Certifying a prefix for a whole subtree with precedences between remaining elements. For R3, v cannot precede u when a known pair {σ_j, v} would be nested in {σ_i, u} with a larger value; for R4, the (W) and (S) patterns of two placed rows on two remaining columns (and of two remaining rows on the placed columns) give the precedences. A cycle cuts the prefix. The script checks that the searches find the same orders and compares the nodes with the current look-ahead (R3 up to n = 60, R4 up to n = 20).
+
+Run `cd experiments && julia --project=. checkB8.jl > checkB8.out` (about 15 s).
