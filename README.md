@@ -146,3 +146,12 @@ The four-point condition R4 read on pairs of rows of the sign matrices. For rows
 - a look-ahead on the remaining elements prunes the depth-first search of orders.
 
 Run `cd experiments && julia --project=. checkB7.jl > checkB7.out` (about 2 min).
+
+### experiments/checkQ1.jl
+
+The QAP of qap_sign, the ternary order -1 < 0 < +1 and the sign change count as a relaxation. The transition costs c_s(0,±1) = 1, c_s(+1,-1) = 4s form a pencil of QAPs, τ_s = s‖Dx‖² + (1-s)‖D(x∘x)‖², with s = 1/4 the sign change count and s = 1/2 the ternary order (‖Dx‖₁). The script checks three things:
+- the identity τ_s = ‖l(x; √s)‖² on {0,±1}^n (lem:changecomp of sign_diff);
+- how close the τ-optimal permutation is to the optimum of the ternary QAP (Held–Karp, exact);
+- branch and bound on prefixes: Gilmore–Lawler bound versus a per-column bound.
+
+Run `cd experiments && julia --project=. checkQ1.jl > checkQ1.out` (about 20 s).
