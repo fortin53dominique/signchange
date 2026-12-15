@@ -281,6 +281,7 @@ B&B du QAP (validation du nom Q-sous-différentiel, gain en complexité) ?
   sur préfixes, la borne par colonne (valeurs restantes, O(m) par nœud) fait
   100 à 3 000 fois plus de nœuds que Gilmore–Lawler (n = 8–11) ; elle ne gagne
   pas en temps sauf à n = 8 aléatoire.
+- Parenthèse ajoutée au draft : `sec:qappencil` (fin de sec:signchange), puce dans l'introduction, biblio Held–Karp, Gilmore, Lawler.
 - **Conséquence pour l'étape suivante** (Q-sous-gradient certifiant un
   préfixe) : un certificat qui lit chaque colonne séparément est trop faible ;
   il doit coupler les paires de lignes restantes comme Gilmore–Lawler, i.e.
