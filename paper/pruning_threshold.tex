@@ -77,7 +77,10 @@ elements from the corner, and a second threshold, the corner value of the
 block already placed, detects at every depth all the violations decided by
 the placed prefix. In the experiments it divides the search by $300$ to
 $2\cdot 10^4$ and makes ultrametrics with missing entries tractable up to
-$n=20$.
+$n=20$. Beyond the inequalities shared by all the orders extending a
+prefix, a whole subtree is cut by a $2\times2$ pattern of two placed rows
+and two remaining elements, the Farkas certificate of a system of
+precedences.
 \end{abstract}
 
 \section{Introduction}\label{sec:intro}
@@ -126,7 +129,11 @@ enumeration strongly:
   threshold, the corner value of the block already placed, gives at every
   depth exactly the inequalities decided by the placed prefix
   (\autoref{prop:prefix}); it is the main source of pruning in the
-  experiments (\autoref{sec:experiments}).
+  experiments (\autoref{sec:experiments});
+\item beyond the inequalities decided by the prefix, a $2\times2$ pattern of
+  two placed rows and two remaining elements cuts the whole subtree; it is
+  the Farkas certificate of a system of precedences on the remaining
+  elements, in which no longer cycle occurs (\autoref{sec:twobytwo}).
 \end{itemize}
 \paragraph{Static versus dynamic thresholds.}
 The sign change count was first used for visualization \cite{QapSign}:
@@ -414,6 +421,54 @@ only at the leaves by (n) on the complete order. In the language of
 \autoref{sec:signchange}, a cut certifies that no completion of the
 remaining entries lowers the count, a global statement of the kind given
 by a $Q$-subgradient.
+
+\subsection{Beyond the shared inequalities: $2\times2$ patterns}\label{sec:twobytwo}
+By \autoref{prop:prefix}, no combination of the inequalities shared by all
+the orders extending a prefix $P$ cuts more than (P1)--(P3): a certificate
+for the whole subtree has to be a disjunction, every order of the remaining
+set $R$ failing for a reason of its own. The simplest one reads pairs of
+elements of $R$. For $i\leq j\leq k$ and $u,v\in R$ with $\{\sigma_i,u\}$ and
+$\{\sigma_j,v\}$ known, if $d'(\sigma_j,v)>d'(\sigma_i,u)$ then $v$ cannot
+precede $u$, since then $\{\sigma_j,v\}\sqsubseteq\{\sigma_i,u\}$; write
+$u\to v$. In the space lifted by positions $p_u$, $u\in R$, the system
+$p_u+1\leq p_v$ ($u\to v$) is infeasible iff the precedence graph has a
+cycle, and the cycle, with unit multipliers, is its Farkas certificate,
+valid for every order of $R$ at once.
+\begin{proposition}[$2\times2$ patterns]\label{prop:precedence}
+If $D'$ is complete on $P\times R$ and (P2) holds, the precedence graph has
+a cycle iff it has a $2$-cycle, i.e.\ two rows $\sigma_i,\sigma_j$ of $P$
+and two elements $u,v\in R$ with $d'(\sigma_i,v)>d'(\sigma_i,u)$ and
+$d'(\sigma_j,u)>d'(\sigma_j,v)$: the $2\times2$ submatrix of $D'$ on the rows
+$\sigma_i,\sigma_j$ and the columns $u,v$ ranks $u$ and $v$ in opposite
+orders on its two rows.
+\end{proposition}
+\begin{proof}
+By (P2) every row of $R$ is non-increasing along $P$, so $u\to v$ iff
+$d'(\sigma_i,v)>d'(\sigma_i,u)$ for some $i\leq k$. Without $2$-cycle, the
+rows of $u$ and $v$ restricted to $P$ are comparable componentwise, and
+$u\to v$ implies that the row of $u$ is strictly dominated by the row of $v$;
+strict dominance is a partial order, hence acyclic.
+\end{proof}
+With missing entries the arcs use the largest known value $d'(\sigma_j,v)$,
+$j\geq i$, and the proposition is no longer a theorem; but in all our runs
+($R_3$ on Robinson dissimilarities with many ties, noisy ones and arbitrary
+ones, $n\leq 60$, up to half of the pairs missing) every cycle was a
+$2$-cycle. The test thus costs $O(k\abs{R}^2)$ per node, after (P1)--(P2),
+and the search with (P1)--(P2) and the $2\times2$ patterns is the strongest
+prefix test of this draft for $R_3$ with missing entries. Measured against
+(P1)--(P2) alone, which is already nearly exact on these instances (about
+$3n$ to $5n$ nodes), it removes up to a quarter of the nodes, with the same
+orders found (\texttt{experiments/checkB8.jl}).
+
+The same construction applies to the four-point condition, extending the
+count on pairs of rows of \autoref{sec:r4} to pairs of remaining elements:
+for two rows $x<z$ of $P$ and two columns $k,l\in R$, an order $k<l$ that
+creates a pattern (W) or (S) gives $l\to k$, and so does an order $r<r'$ of
+two rows of $R$ that creates a pattern on the columns of $P$. Since $R_4$ is
+a weakening of $R_3$, its look-ahead decides less, and the $2\times2$
+patterns recover a larger share of the search (the nodes are divided by $3$
+to $88$ for $n\leq20$), again with $2$-cycles only; they do not reduce the
+verifications per node.
 
 \section{Experiments}\label{sec:experiments}
 The statements of \autoref{sec:signs} and \autoref{sec:resultB} were
@@ -776,46 +831,12 @@ rather than as a count read column by column. The script
 \texttt{experiments/checkQ1.jl} checks the identity above on
 $\{0,\pm1\}^n$, $n\leq7$, and runs these comparisons.
 
-\paragraph{A first certificate for a prefix: precedences.}
-By \autoref{prop:prefix}, no combination of the inequalities shared by all
-the orders extending a prefix $P$ cuts more than (P1)--(P3): a certificate
-for the whole subtree has to be a disjunction, every order of the remaining
-set $R$ failing for a reason of its own. The simplest one reads pairs of
-elements of $R$. For $i\leq j\leq k$ and $u,v\in R$ with $\{\sigma_i,u\}$ and
-$\{\sigma_j,v\}$ known, if $d'(\sigma_j,v)>d'(\sigma_i,u)$ then $v$ cannot
-precede $u$, since then $\{\sigma_j,v\}\sqsubseteq\{\sigma_i,u\}$; write
-$u\to v$. In the space lifted by positions $p_u$, $u\in R$, the system
-$p_u+1\leq p_v$ ($u\to v$) is infeasible iff the precedence graph has a
-cycle, and the cycle, with unit multipliers, is its Farkas certificate,
-valid for every order of $R$ at once.
-\begin{proposition}[precedences]\label{prop:precedence}
-If $D'$ is complete on $P\times R$ and (P2) holds, the precedence graph has
-a cycle iff it has a $2$-cycle, i.e.\ two rows $\sigma_i,\sigma_j$ of $P$
-and two elements $u,v\in R$ with $d'(\sigma_i,v)>d'(\sigma_i,u)$ and
-$d'(\sigma_j,u)>d'(\sigma_j,v)$.
-\end{proposition}
-\begin{proof}
-By (P2) every row of $R$ is non-increasing along $P$, so $u\to v$ iff
-$d'(\sigma_i,v)>d'(\sigma_i,u)$ for some $i\leq k$. Without $2$-cycle, the
-rows of $u$ and $v$ restricted to $P$ are comparable componentwise, and
-$u\to v$ implies that the row of $u$ is strictly dominated by the row of $v$;
-strict dominance is a partial order, hence acyclic.
-\end{proof}
-The same construction applies to the four-point condition, which is the
-tree-like extension of the count on pairs of rows of \autoref{sec:r4}: for
-two rows $x<z$ of $P$ and two columns $k,l\in R$, an order $k<l$ that
-creates a pattern (W) or (S) gives $l\to k$, and so does an order $r<r'$ of
-two rows of $R$ that creates a pattern on the columns of $P$. The script
-\texttt{experiments/checkB8.jl} adds the cycle test to the look-ahead of
-the depth-first searches. On $R_3$ (Robinson dissimilarities with many
-ties, noisy ones and arbitrary ones, $n\leq 60$, up to half of the pairs
-missing) the look-ahead (P1)--(P2) is already almost exact and the
-precedences remove at most a quarter of the nodes. On $R_4$ ($n\leq 20$) they
-divide the nodes by $3$ to $11$ on Robinson dissimilarities, $5$ to $18$ on
-noisy ones and $7$ to $88$ on arbitrary ones, with the same orders found.
-In all runs, missing entries included, every cut came from a $2$-cycle: a
-certificate for a prefix is, so far, a $2\times2$ pattern of two placed rows
-and two remaining elements.
+\paragraph{A first certificate for a prefix.}
+Such a dual exists in its simplest form: the positions of the remaining
+elements are the lifted variables, and the certificates are the $2\times2$
+patterns of \autoref{sec:twobytwo}, a pair of placed rows against a pair of
+remaining elements, the quadratic coupling of Gilmore--Lawler reduced to
+its structural part.
 
 \section*{Acknowledgments}
 \addcontentsline{toc}{section}{Acknowledgments}

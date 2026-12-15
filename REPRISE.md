@@ -306,7 +306,7 @@ Choix de Dominique (2026-12-15) : pistes A (graphe de précédence sur R) et B
 - **Aucun cycle long** : toutes les coupes viennent de 2-cycles. Prouvé pour R3
   sur données complètes (prop:precedence : après P2, arcs ⊆ dominance stricte).
   Le certificat d'un préfixe est donc un motif 2×2 (deux lignes placées, deux
-  éléments restants). Section ajoutée au draft (fin de sec:qappencil).
+  éléments restants). Draft : sous-section sec:twobytwo (après prop:prefixbound), puce d'introduction et phrase du résumé ; Dominique y voit l'algorithme le plus performant à ce jour pour R3 avec trous. R4 étant un affaiblissement de R3, son gain n'est pas surprenant.
 - Suites possibles : disjonctions à trois éléments ({u,w} ⊆ R avant v) ; porter
   le test 2×2 dans l'oracle C++ (flashlight_ps) ; R3 difficile = ultramétriques.
 
