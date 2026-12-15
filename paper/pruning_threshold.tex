@@ -117,6 +117,11 @@ enumeration strongly:
   exactly for complete matrices and as a relaxation with missing entries,
   whereas the bottleneck Kalmanson condition needs a count of crossing
   patterns (\autoref{sec:r4});
+\item on complete ternary data the sign change count is the member $s=\frac14$
+  of a pencil of quadratic assignment problems whose member $s=\frac12$ is the
+  ternary order $-1<0<+1$; the $Q$-subgradient is a difference of two members,
+  and certificates for a prefix should couple pairs of rows as linear duals do
+  (\autoref{sec:qappencil});
 \item the oracle searches an order from its corner, and a second
   threshold, the corner value of the block already placed, gives at every
   depth exactly the inequalities decided by the placed prefix
@@ -713,6 +718,63 @@ What
 remains open is to write the certificates of a whole subtree of the search,
 i.e.\ for all the orders extending a prefix at once, as a single
 $Q$-subgradient of the sign change count in the lifted space.
+
+\subsection{A parenthesis: the $Q$-subgradient and the quadratic assignment}\label{sec:qappencil}
+Before looking for such a certificate, it helps to see what the letter $Q$
+stands for on complete ternary data, and why the search above is not a
+branch and bound for a quadratic assignment problem in disguise. For
+$s\in[0,1]$ let $c_s(a,a)=0$, $c_s(0,\pm1)=1$, $c_s(+1,-1)=4s$ be the
+cost of a transition on $\{0,\pm1\}$ and $\tau_s(x)=\sum_i c_s(x_i,x_{i+1})$.
+With the map $l(x;k)$ of \cite{FortinTseveendorjSignDiff} and $s=k^2$, the
+same enumeration as in \autoref{prop:exactquad} gives, for all
+$x\in\{0,\pm1\}^n$, circular or not,
+\begin{align*}
+\tau_s(x)=\norm{l(x;k)}^2=s\norm{Dx}^2+(1-s)\norm{D(x\circ x)}^2,
+\end{align*}
+so that, rowwise, every member of the pencil is a single
+$\QAP\bigl(X;T_n,\,s\,AA^t+(1-s)(A\circ A)(A\circ A)^t\bigr)$. The value
+$s=\frac14$ is the sign change count $\tau$ of \autoref{prop:exactquad},
+i.e.\ the objective of \cite{QapSign}; the value $s=\frac12$ is the
+\emph{ternary order} $-1<0<+1$, since $\tau_{1/2}(x)=\norm{Dx}_1$; $s=1$ is
+the plain $\QAP(X;T_n,AA^t)$ on the values and $s=0$ the support alone.
+The decoupled $Q$-subgradient
+$q(x,y;k_x,k_y)=\tau_{k_y^2}(x+y)-\tau_{k_x^2}(x)$, $k_y\leq\frac12\leq k_x$,
+of \cite{FortinTseveendorjSignDiff} is therefore a difference of two
+quadratic assignment objectives of the pencil, and the sandwich
+$\tau_{k_y^2}\leq\tau\leq\tau_{k_x^2}$ says that the sign change count is
+a relaxation of the ternary order assignment: this is the quadratic term
+behind the name. With missing entries the transparent count $\tau^\circ$
+leaves the pencil, being no longer quadratic in $(x,x\circ x)$
+(\autoref{sec:qap_sign_missing}).
+
+The relaxation is tight in practice. On random ternary $10\times20$
+matrices and on planted seriations ($+1$ and $-1$ intervals per column,
+then noise), the order minimizing $\tau$, evaluated on the ternary order
+assignment $s=\frac12$, is on average $0.65\%$ above its optimum with
+$5\%$ noise (exactly optimal in $78\%$ of the instances), $2.4\%$ with
+$15\%$ noise and $3.1\%$ on random data; the support alone and $\tau^\circ$
+are much worse substitutes (between $7\%$ and $21\%$ on average). But the relaxation brings no
+gain in complexity: $\tau$ is itself a $\QAP$ of the same size. What the
+pencil has in common is the path $T_n$: each member is a shortest
+Hamiltonian path for a weighted Hamming distance between rows, solved by
+dynamic programming in $O(n^22^n)$ \cite{HeldKarp1962} faster than any of
+the branch and bound searches we tried. In a branch and bound on prefixes,
+a bound reading each column separately (the values left to visit) needs
+$10^2$ to $3\cdot10^3$ times more nodes than the Gilmore--Lawler bound
+\cite{Gilmore1962,Lawler1963} for $n=8$ to $11$, although its cost per
+node is $O(m)$ instead of a linear assignment in $O(n^3)$.
+
+This is the same conclusion as the lifted duality above, seen from the
+quadratic side. The Gilmore--Lawler bound is the value of a linear
+assignment, i.e.\ of a linear program whose dual certifies a whole
+subtree at once, and it is strong because it couples the pairs of
+remaining rows; the Farkas certificates of \autoref{prop:lifted} are
+supported on one row or on the coupling equality of a pair of rows. A
+$Q$-subgradient certifying a prefix should therefore be sought as a dual
+of this kind in the lifted space, coupling the remaining rows by pairs,
+rather than as a count read column by column. The script
+\texttt{experiments/checkQ1.jl} checks the identity above on
+$\{0,\pm1\}^n$, $n\leq7$, and runs these comparisons.
 
 \section*{Acknowledgments}
 \addcontentsline{toc}{section}{Acknowledgments}

@@ -252,6 +252,41 @@ nœuds par 8 à 20 (n = 7 à 9), mêmes ordres trouvés. K4 pas traité.
   incomparable à K4, il faudrait compter des motifs de cordes croisées.
 - Puce ajoutée dans l'introduction.
 
+## Étape 16 — QAP de qap_sign, ordre ternaire et comptage comme relaxation (`experiments/checkQ1.jl`)
+
+Question de Dominique (2026-12-15) : le QAP de qap_sign a-t-il une alternative
+avec l'ordre ternaire -1 < 0 < +1, dont le comptage des changements de signe
+serait une relaxation donnant une permutation presque équivalente à celle du
+B&B du QAP (validation du nom Q-sous-différentiel, gain en complexité) ?
+
+- **Faisceau** (vérifié, 0 écart sur {0,±1}^n, n ≤ 7, linéaire et circulaire) :
+  ‖l(x;k)‖² (lem:changecomp de sign_diff) = τ_s(x) = s‖Dx‖² + (1-s)‖D(x∘x)‖²,
+  s = k², avec c_s(0,±1) = 1 et c_s(+1,-1) = 4s. Pour une matrice : un
+  QAP(X; T_n, s AA^t + (1-s)(A∘A)(A∘A)^t) par valeur de s. Membres : s = 0
+  support ; s = 1/4 comptage τ (= qap_sign, moyenne des trois relabellings) ;
+  **s = 1/2 ordre ternaire, τ_{1/2} = ‖Dx‖₁** ; s = 1 AA^t sur les valeurs.
+  Le Q-sous-gradient q(x,y;k_x,k_y), k_y ≤ 1/2 ≤ k_x, est la différence de deux
+  objectifs QAP du faisceau : τ_{k_y²} ≤ τ ≤ τ_{k_x²}. C'est ce qui justifie le
+  « Q » ; avec zéros transparents (τ°) ce n'est plus quadratique (résultat A).
+- **Quasi-équivalence** (n = 10, m = 20, 40 instances, optima exacts) : la
+  permutation τ-optimale évaluée sur le QAP ternaire s = 1/2 : écart moyen
+  0,65 % (78 % exactement optimale) en sériation plantée ε = 0,05 ; 2,4 %
+  avec ε = 0,15 ; 3,1 % sur données aléatoires. Plus faible pour s = 1
+  (2,6 % à 11 %). τ°, τ_0 et τ_{1/8} sont de mauvais substituts (7 à 21 %).
+  min τ_{1/2} / min τ ≈ 1,2–1,3.
+- **Complexité : non validée en l'état.** τ est lui-même un QAP de même taille,
+  donc la relaxation ne baisse pas la classe. Le gain vient de T_n : le QAP de
+  qap_sign est un chemin hamiltonien (TSP) sur la distance de Hamming pondérée
+  c_s, résolu par Held–Karp O(n²2ⁿ) plus vite que tout B&B ici. Dans un B&B
+  sur préfixes, la borne par colonne (valeurs restantes, O(m) par nœud) fait
+  100 à 3 000 fois plus de nœuds que Gilmore–Lawler (n = 8–11) ; elle ne gagne
+  pas en temps sauf à n = 8 aléatoire.
+- Parenthèse ajoutée au draft : `sec:qappencil` (fin de sec:signchange), puce dans l'introduction, biblio Held–Karp, Gilmore, Lawler.
+- **Conséquence pour l'étape suivante** (Q-sous-gradient certifiant un
+  préfixe) : un certificat qui lit chaque colonne séparément est trop faible ;
+  il doit coupler les paires de lignes restantes comme Gilmore–Lawler, i.e.
+  un dual d'affectation linéaire, ce qui rejoint la piste du dual linéaire.
+
 ## Pistes de suite (non décidées)
 
 1. ~~Rédiger la preuve~~ fait (étape 3) ; ~~l'insérer dans un article~~ fait

@@ -1,0 +1,104 @@
+== Partie 1 : identité τ_s = ‖l(x;k)‖² = s‖Dx‖² + (1-s)‖D(x∘x)‖², s = k²
+  circ=false k=0.0 : 0 écarts sur 3276 vecteurs
+  circ=false k=0.25 : 0 écarts sur 3276 vecteurs
+  circ=false k=0.5 : 0 écarts sur 3276 vecteurs
+  circ=false k=0.707 : 0 écarts sur 3276 vecteurs
+  circ=false k=1.0 : 0 écarts sur 3276 vecteurs
+  circ=true k=0.0 : 0 écarts sur 3276 vecteurs
+  circ=true k=0.25 : 0 écarts sur 3276 vecteurs
+  circ=true k=0.5 : 0 écarts sur 3276 vecteurs
+  circ=true k=0.707 : 0 écarts sur 3276 vecteurs
+  circ=true k=1.0 : 0 écarts sur 3276 vecteurs
+  τ_{1/2} = ‖Dx‖₁ (ordre -1 < 0 < +1) : 0 écarts
+
+== Partie 2 : la relaxation trouve-t-elle une permutation quasi optimale du QAP ternaire ?
+   n=10 lignes, m=20 colonnes, 40 instances par famille ; optima exacts (Held–Karp)
+
+  -- famille : aléatoire
+    cible ordre ternaire s=1/2 : écart relatif moyen / max [ex æquo départagés : moyen / max], Kendall moyen, % optimal
+      τ (s=1/4)                3.13% / 8.94% [1.79% / 6.5%]   Kendall 12.4   optimal 10%
+      τ_{1/8}                  10.14% / 24.17% [8.8% / 24.17%]   Kendall 16.3   optimal 0%
+      τ_0 support (s=0)        20.05% / 38.4% [17.94% / 38.4%]   Kendall 17.2   optimal 0%
+      τ° zéros transparents    6.66% / 16.67%   Kendall 14.0   optimal 5%
+    cible QAP brut s=1 : écart relatif moyen / max [ex æquo départagés : moyen / max], Kendall moyen, % optimal
+      τ (s=1/4)                10.9% / 26.67% [8.88% / 19.13%]   Kendall 16.8   optimal 0%
+      τ_{1/8}                  21.97% / 51.33% [20.0% / 51.33%]   Kendall 17.1   optimal 0%
+      τ_0 support (s=0)        38.6% / 75.5% [35.62% / 68.67%]   Kendall 18.6   optimal 0%
+      τ° zéros transparents    8.59% / 21.29%   Kendall 13.5   optimal 2%
+    sandwich min τ_{1/8} / min τ = 0.815 ;  min τ_{1/2} / min τ = 1.303
+
+  -- famille : sériation plantée ε=0.05
+    cible ordre ternaire s=1/2 : écart relatif moyen / max [ex æquo départagés : moyen / max], Kendall moyen, % optimal
+      τ (s=1/4)                0.65% / 5.97% [0.39% / 3.77%]   Kendall 2.3   optimal 78%
+      τ_{1/8}                  2.07% / 14.47% [1.71% / 14.47%]   Kendall 3.6   optimal 55%
+      τ_0 support (s=0)        10.18% / 39.47% [7.41% / 39.47%]   Kendall 6.3   optimal 22%
+      τ° zéros transparents    20.63% / 50.82%   Kendall 6.7   optimal 8%
+    cible QAP brut s=1 : écart relatif moyen / max [ex æquo départagés : moyen / max], Kendall moyen, % optimal
+      τ (s=1/4)                2.64% / 13.98% [2.21% / 13.98%]   Kendall 6.7   optimal 52%
+      τ_{1/8}                  6.7% / 25.0% [5.06% / 24.73%]   Kendall 8.0   optimal 30%
+      τ_0 support (s=0)        19.73% / 63.27% [11.89% / 37.5%]   Kendall 9.6   optimal 12%
+      τ° zéros transparents    21.04% / 78.69%   Kendall 8.9   optimal 5%
+    sandwich min τ_{1/8} / min τ = 0.89 ;  min τ_{1/2} / min τ = 1.209
+
+  -- famille : sériation plantée ε=0.15
+    cible ordre ternaire s=1/2 : écart relatif moyen / max [ex æquo départagés : moyen / max], Kendall moyen, % optimal
+      τ (s=1/4)                2.43% / 7.78% [1.45% / 7.78%]   Kendall 8.6   optimal 28%
+      τ_{1/8}                  5.75% / 16.13% [4.28% / 14.47%]   Kendall 10.6   optimal 10%
+      τ_0 support (s=0)        11.95% / 30.86% [8.64% / 27.78%]   Kendall 12.7   optimal 2%
+      τ° zéros transparents    14.81% / 33.33%   Kendall 11.7   optimal 2%
+    cible QAP brut s=1 : écart relatif moyen / max [ex æquo départagés : moyen / max], Kendall moyen, % optimal
+      τ (s=1/4)                8.32% / 19.01% [6.61% / 17.89%]   Kendall 10.1   optimal 10%
+      τ_{1/8}                  18.4% / 35.66% [17.09% / 35.66%]   Kendall 14.5   optimal 2%
+      τ_0 support (s=0)        31.65% / 103.0% [27.21% / 71.0%]   Kendall 16.6   optimal 0%
+      τ° zéros transparents    14.19% / 30.97%   Kendall 12.4   optimal 2%
+    sandwich min τ_{1/8} / min τ = 0.857 ;  min τ_{1/2} / min τ = 1.247
+
+== Partie 3 : coût de la séparation-évaluation (nœuds, temps), même borne initiale (plus proche voisin)
+  -- famille : aléatoire
+    n=8 :
+      QAP s=1/2, Gilmore–Lawler    nœuds moyens 214        temps moyen 0.018 s
+      QAP s=1/2, borne colonne     nœuds moyens 13402      temps moyen 0.106 s
+      τ   s=1/4, Gilmore–Lawler    nœuds moyens 90         temps moyen 0.002 s
+      τ   s=1/4, borne colonne     nœuds moyens 11291      temps moyen 0.004 s
+      Held–Karp s=1/2 (DP O(n²2ⁿ)) nœuds moyens 256        temps moyen 0.003 s
+      τ°  borne colonne            nœuds moyens 4077       temps moyen 0.005 s
+    n=10 :
+      QAP s=1/2, Gilmore–Lawler    nœuds moyens 695        temps moyen 0.003 s
+      QAP s=1/2, borne colonne     nœuds moyens 633529     temps moyen 0.099 s
+      τ   s=1/4, Gilmore–Lawler    nœuds moyens 625        temps moyen 0.003 s
+      τ   s=1/4, borne colonne     nœuds moyens 567236     temps moyen 0.092 s
+      Held–Karp s=1/2 (DP O(n²2ⁿ)) nœuds moyens 1024       temps moyen 0.0 s
+      τ°  borne colonne            nœuds moyens 70308      temps moyen 0.014 s
+    n=11 :
+      QAP s=1/2, Gilmore–Lawler    nœuds moyens 1044       temps moyen 0.004 s
+      QAP s=1/2, borne colonne     nœuds moyens 3336813    temps moyen 0.444 s
+      τ   s=1/4, Gilmore–Lawler    nœuds moyens 554        temps moyen 0.002 s
+      τ   s=1/4, borne colonne     nœuds moyens 3965285    temps moyen 0.739 s
+      Held–Karp s=1/2 (DP O(n²2ⁿ)) nœuds moyens 2048       temps moyen 0.001 s
+      τ°  borne colonne            nœuds moyens 335493     temps moyen 0.071 s
+  -- famille : sériation plantée ε=0.05
+    n=8 :
+      QAP s=1/2, Gilmore–Lawler    nœuds moyens 85         temps moyen 0.0 s
+      QAP s=1/2, borne colonne     nœuds moyens 744        temps moyen 0.0 s
+      τ   s=1/4, Gilmore–Lawler    nœuds moyens 85         temps moyen 0.0 s
+      τ   s=1/4, borne colonne     nœuds moyens 670        temps moyen 0.0 s
+      Held–Karp s=1/2 (DP O(n²2ⁿ)) nœuds moyens 256        temps moyen 0.0 s
+      τ°  borne colonne            nœuds moyens 270        temps moyen 0.0 s
+    n=10 :
+      QAP s=1/2, Gilmore–Lawler    nœuds moyens 183        temps moyen 0.001 s
+      QAP s=1/2, borne colonne     nœuds moyens 7949       temps moyen 0.001 s
+      τ   s=1/4, Gilmore–Lawler    nœuds moyens 181        temps moyen 0.001 s
+      τ   s=1/4, borne colonne     nœuds moyens 6854       temps moyen 0.001 s
+      Held–Karp s=1/2 (DP O(n²2ⁿ)) nœuds moyens 1024       temps moyen 0.0 s
+      τ°  borne colonne            nœuds moyens 2796       temps moyen 0.0 s
+    n=11 :
+      QAP s=1/2, Gilmore–Lawler    nœuds moyens 270        temps moyen 0.001 s
+      QAP s=1/2, borne colonne     nœuds moyens 27620      temps moyen 0.004 s
+      τ   s=1/4, Gilmore–Lawler    nœuds moyens 258        temps moyen 0.001 s
+      τ   s=1/4, borne colonne     nœuds moyens 29177      temps moyen 0.004 s
+      Held–Karp s=1/2 (DP O(n²2ⁿ)) nœuds moyens 2048       temps moyen 0.001 s
+      τ°  borne colonne            nœuds moyens 5086       temps moyen 0.001 s
+
+real	0m19.009s
+user	0m18.750s
+sys	0m0.209s
