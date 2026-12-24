@@ -172,3 +172,15 @@ The sign lifted to a phase (section `sec:lift` of `sign_diff.tex`): σ_N(z) = ζ
 - on the Fermat sextic, the winding of the sheets is the monodromy around 0, 1, ∞, while the count of sheet changes depends on the branch cut.
 
 Run `cd experiments && julia --project=. checkL1.jl > checkL1.out` (about 2 min, standard library only).
+
+### experiments/checkL2.jl
+
+Lifting the order instead of the sign: the elements are placed on a line (Fiedler vector of the Laplacian of the known similarities, missing entries as absent edges) or on the circle (angle in the plane of eigenvectors 2 and 3), then a local repair by adjacent transpositions lowers the number of violations of the nesting criterion (n). An order satisfying (n) certifies completability (one-sided). On shuffled random Robinson matrices with holes, Fiedler + repair certifies 88–100 % of the instances for n = 20–30 (up to 2n holes); the circle is worse on these linear instances, and ties (ultrametrics) degrade both. Output in `checkL2.out`.
+
+Run `cd experiments && julia --project=. checkL2.jl > checkL2.out` (about 2 min, standard library only).
+
+### experiments/checkL3.jl
+
+The flashlight search of `checkB5.jl` started with the lifted order σ0 of `checkL2.jl`: values tried first along d̂_{σ0}, and σ0 as first witness of a cache of orders tested before each call to the PSTree oracle (variants A = checkB5, B = cache only, C = σ0 + cache). Recognition (first leaf): no oracle call as soon as σ0 satisfies (n), time divided by 25–30 for n = 20–30. Full enumeration: almost no gain from σ0 (the cost is in unrealizable prescriptions, which no order certifies); the cache alone saves a third of the calls on ultrametrics. Same least completions in all variants. Output in `checkL3.out`.
+
+Run `cd experiments && julia --project=. checkL3.jl > checkL3.out` (about 1.5 min). Needs the submodule `deps/robinson`.
