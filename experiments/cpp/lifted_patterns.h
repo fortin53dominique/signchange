@@ -70,13 +70,56 @@ inline const Tables& tables() {
 	return t;
 }
 
+//! Motifs du quadruplet (e0,e1,e2,e3) sans emboîtement inversé entre paires connues de D.
+template<class Dist>
+uint16_t allowedPatterns(const std::vector<std::vector<Dist>>& D, Dist missing, int e0, int e1, int e2, int e3) {
+	const Tables& tb = tables();
+	const int e[4] = {e0, e1, e2, e3};
+	Dist d[6];
+	for (int a = 0; a < 4; ++a)
+		for (int b = a + 1; b < 4; ++b) d[tb.pid[a][b]] = D[e[a]][e[b]];
+	uint64_t gt = 0; // bit (p,q) : d(p) > d(q), connues toutes deux
+	for (int p = 0; p < 6; ++p)
+		if (d[p] != missing)
+			for (int q = 0; q < 6; ++q)
+				if (d[q] != missing && d[p] > d[q]) gt |= 1ULL << (6 * p + q);
+	uint16_t a = 0;
+	for (int p = 0; p < 12; ++p)
+		if (!(gt & tb.forbid[p])) a |= 1 << p;
+	return a;
+}
+
+//! Même chose pour la condition à quatre points R4 : a < b < c < e exige
+//! max(ab,ce) ≤ max(ac,be) ≤ max(ae,bc). Un motif n'est interdit que si une paire connue de
+//! gauche dépasse les DEUX paires connues de droite : sinon les trous du quadruplet se
+//! remplissent. Contrairement à (n), l'absence de motif interdit ne suffit pas à compléter.
+template<class Dist>
+uint16_t allowedPatternsR4(const std::vector<std::vector<Dist>>& D, Dist missing, int e0, int e1, int e2, int e3) {
+	const Tables& tb = tables();
+	const int e[4] = {e0, e1, e2, e3};
+	auto above = [&](int a, int b, int c, int d, int f, int g) { // ab > max(cd, fg), toutes connues
+		Dist x = D[a][b], y = D[c][d], z = D[f][g];
+		return x != missing && y != missing && z != missing && x > std::max(y, z);
+	};
+	uint16_t r = 0;
+	for (int p = 0; p < 12; ++p) {
+		int a = e[tb.pat[p][0]], b = e[tb.pat[p][1]], c = e[tb.pat[p][2]], f = e[tb.pat[p][3]];
+		if (!(above(a, b, a, c, b, f) || above(c, f, a, c, b, f) || above(a, c, a, f, b, c) || above(b, f, a, f, b, c)))
+			r |= 1 << p;
+	}
+	return r;
+}
+
+template<class Dist>
+using Rule = uint16_t (*)(const std::vector<std::vector<Dist>>&, Dist, int, int, int, int);
+
 template<class Dist>
 class Lift {
 public:
 	using Mat = std::vector<std::vector<Dist>>;
 
 	//! n ≤ 64. `missing` est la valeur des trous.
-	Lift(const Mat& D, Dist missing) : Dp_(D), miss_(missing), n_(D.size()) {
+	Lift(const Mat& D, Dist missing, Rule<Dist> rule = allowedPatterns<Dist>) : rule_(rule), Dp_(D), miss_(missing), n_(D.size()) {
 		const int n = n_;
 		full_ = n == 64 ? ~0ULL : (1ULL << n) - 1;
 		for (int i = 0; i < n; ++i)
@@ -203,19 +246,7 @@ private:
 
 	//! Retire du quadruplet les motifs interdits par D′ (emboîtements inversés).
 	bool refresh(int i, int j, int k, int l) {
-		const Tables& tb = tables();
-		const int e[4] = {i, j, k, l};
-		Dist d[6];
-		for (int a = 0; a < 4; ++a)
-			for (int b = a + 1; b < 4; ++b) d[tb.pid[a][b]] = Dp_[e[a]][e[b]];
-		uint64_t gt = 0; // bit (p,q) : d(p) > d(q), connues toutes deux
-		for (int p = 0; p < 6; ++p)
-			if (d[p] != miss_)
-				for (int q = 0; q < 6; ++q)
-					if (d[q] != miss_ && d[p] > d[q]) gt |= 1ULL << (6 * p + q);
-		uint16_t a = 0;
-		for (int p = 0; p < 12; ++p)
-			if (!(gt & tb.forbid[p])) a |= 1 << p;
+		uint16_t a = rule_(Dp_, miss_, i, j, k, l);
 		size_t q = qi(i, j, k, l);
 		a &= Q_[q];
 		if (!a) return false;
@@ -320,6 +351,7 @@ private:
 		}
 	}
 
+	Rule<Dist> rule_;
 	Mat Dp_;
 	Dist miss_;
 	int n_;

@@ -131,7 +131,15 @@ pruning. Build and run instructions are in the file header; output in
 
 #### Lifted patterns (`cpp/lifted_patterns.h`, mode `lift`)
 
-The order is lifted to its patterns on quadruples (12 orders up to reversal). A violation of the nesting criterion involves at most four elements, so forbidden patterns, propagated through the shared triples together with the witnesses, refute a prescription for all orders at once (`prop:patterns` of `paper/pruning_threshold.tex`). `flashlight_ps lift` checks the search against brute force on 2100 instances (n = 4 to 7), then compares it with the previous search on the same instances: same least completions, enumeration time divided by about 45 to 2000 on Robinson instances with n ≥ 12. For recognition alone it is slower below about 40 % of missing pairs, and faster from 60 % on. Output in `cpp/flashlight_ps_lift.out`; the parts can be run separately and in parallel (`lift 9` validation, `lift 0` to `lift 4` one family, `lift 8 0` and `lift 8 4` recognition).
+The order is lifted to its patterns on quadruples (12 orders up to reversal). A violation of the nesting criterion involves at most four elements, so forbidden patterns, propagated through the shared triples together with the witnesses, refute a prescription for all orders at once (`prop:patterns` of `paper/pruning_threshold.tex`). `flashlight_ps lift` checks the search against brute force on 2500 instances (n = 4 to 7), then compares it with the previous search on the same instances: same least completions, enumeration time divided by about 45 to 2000 on Robinson instances with n ≥ 12. For recognition alone it is slower below about 40 % of missing pairs, and faster from 60 % on. Output in `cpp/flashlight_ps_lift.out`; the parts can be run separately and in parallel (`lift 9` validation, `lift 0` to `lift 4` one family, `lift 8 0` and `lift 8 4` recognition).
+
+#### Spectral order versus local certificates (`cpp/fiedler_order.h`, mode `fiedler`)
+
+Why is the search so fast with few missing pairs? The mode compares two ways to finish without a search: the Fiedler order, repaired and proved unique by n − 2 local certificates, and a certified sort, which uses no spectral information (each comparison is an intersection of quadruple certificates, O(n² log n)). It also measures where the decisions come from, with ultrametrics as a negative control. The certified sort concludes on nearly all Robinson instances up to 20 % of missing pairs and most at 30 %; the raw Fiedler order is exact only without missing pairs. Parts: `fiedler 0` validation, `1` origin of the decisions, `2` starting orders, `3` times. Output in `cpp/flashlight_ps_fiedler.out`.
+
+### `cpp/r4_lift.cpp`: lifted patterns for the four-point condition
+
+The same lifting for R4. For a fixed order the greatest completion is computed exactly by a fixed point. The program checks it against brute force, measures the size of the smallest certificate, compares the rigidity of R3 and R4, and times the search of all completable orders against the search of `checkB8.jl` (rewritten in C++). It is standalone: `g++ -O2 -std=c++17 experiments/cpp/r4_lift.cpp -o build/r4_lift`. Output in `cpp/r4_lift.out`.
 
 ### experiments/checkB6.jl
 
