@@ -129,6 +129,10 @@ holes now finish (n = 16 with 8 missing pairs in about 8 s, n = 20 in about
 pruning. Build and run instructions are in the file header; output in
 `cpp/flashlight_ps.out`.
 
+#### Lifted patterns (`cpp/lifted_patterns.h`, mode `lift`)
+
+The order is lifted to its patterns on quadruples (12 orders up to reversal). A violation of the nesting criterion involves at most four elements, so forbidden patterns, propagated through the shared triples together with the witnesses, refute a prescription for all orders at once (`prop:patterns` of `paper/pruning_threshold.tex`). `flashlight_ps lift` checks the search against brute force on 2100 instances (n = 4 to 7), then compares it with the previous search on the same instances: same least completions, enumeration time divided by about 45 to 2000 on Robinson instances with n ≥ 12. For recognition alone it is slower below about 40 % of missing pairs, and faster from 60 % on. Output in `cpp/flashlight_ps_lift.out`; the parts can be run separately and in parallel (`lift 9` validation, `lift 0` to `lift 4` one family, `lift 8 0` and `lift 8 4` recognition).
+
 ### experiments/checkB6.jl
 
 Lifted linear system of a fixed order: every missing entry is duplicated, one copy per row, half rows of each sign matrix must be non-increasing, and the copies are tied by equalities. The system is decided exactly by bound propagation, so no LP solver is needed. The script checks three things:

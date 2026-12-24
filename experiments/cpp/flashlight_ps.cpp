@@ -31,10 +31,13 @@
 //       experiments/cpp/flashlight_ps.cpp build/pc/libPCTree.a -o build/flashlight_ps
 //   ./build/flashlight_ps > experiments/cpp/flashlight_ps.out
 //   ./build/flashlight_ps count > experiments/cpp/flashlight_ps_count.out   (estimation de N, étape 9)
+//   ./build/flashlight_ps lift > experiments/cpp/flashlight_ps_lift.out   (motifs relevés, étape 18)
 //   ./build/flashlight_ps compare > experiments/cpp/flashlight_ps_compare.out   (contre completion_union, étape 12)
 
 #include <pctree/PCTree.h>
 #include <pctree/PSTree.h>
+
+#include "lifted_patterns.h"
 
 #include <algorithm>
 #include <chrono>
@@ -42,6 +45,7 @@
 #include <cstdio>
 #include <functional>
 #include <map>
+#include <memory>
 #include <numeric>
 #include <random>
 #include <set>
@@ -207,7 +211,11 @@ bool realizableBrute(const Matrix& D, const Pres& pres, Dist m) {
 }
 
 // Oracle « coin d'abord » avec filtre PSTree, jumeaux, second seuil et témoins précoces.
-bool realizableCorner(const Matrix& D, const Pres& pres, Dist m, Stats& st, long nodeLimit = -1) {
+// B (facultatif) : B[x][y] = éléments encore possibles entre x et y (lifted_patterns.h), qui
+// restreignent le placement ; found (facultatif) reçoit l'ordre trouvé.
+using Between = std::vector<std::vector<uint64_t>>;
+bool realizableCorner(const Matrix& D, const Pres& pres, Dist m, Stats& st, long nodeLimit = -1,
+		const Between* B = nullptr, std::vector<int>* found = nullptr) {
 	Matrix Dp = prescribed(D, pres);
 	int n = D.size();
 	// Filtre PSTree C++ : pivot à ligne complète dans D′.
@@ -263,6 +271,7 @@ bool realizableCorner(const Matrix& D, const Pres& pres, Dist m, Stats& st, long
 				if (v != MISSING) colMax = std::max(colMax, v);
 			}
 			if (ok) ok = okWitnesses(s, D, pres, m);
+			if (ok && found) *found = s;
 			pos[b] = -1;
 			return ok;
 		}
@@ -278,6 +287,21 @@ bool realizableCorner(const Matrix& D, const Pres& pres, Dist m, Stats& st, long
 				Dist inner = std::max(mx[i][k - 1], i + 1 <= k ? mx[i + 1][k] : -1);
 				if (d != MISSING && inner > d) ok = false; // (n) pour la paire (σ_i, x)
 				mx[i][k] = std::max(inner, d);
+			}
+			// Motifs relevés : ce qui est placé après σ_i doit pouvoir être entre σ_i et y,
+			// pour y = x et pour tout y restant ; les restants, entre σ_i et b.
+			if (B && ok) {
+				uint64_t after = 0, rem = 0;
+				for (int y = 0; y < n; ++y)
+					if (!used[y] && y != x && y != b) rem |= 1ULL << y;
+				for (int i = k; i >= 0 && ok; --i) {
+					const auto& Bi = (*B)[s[i]];
+					if ((after | rem) & ~Bi[b]) ok = false;
+					if (i < k && ((after & ~(1ULL << x)) & ~Bi[x])) ok = false;
+					for (uint64_t r = rem; r && ok; r &= r - 1)
+						if (after & ~Bi[__builtin_ctzll(r)]) ok = false;
+					after |= 1ULL << s[i];
+				}
 			}
 			// Second seuil : vers les éléments restants (et b), via les paires connues.
 			if (g_opts.lookahead == 1)
@@ -326,6 +350,7 @@ bool realizableCorner(const Matrix& D, const Pres& pres, Dist m, Stats& st, long
 	for (int a = 0; a < n; ++a)
 		for (int b = a + 1; b < n; ++b) {
 			if (g_opts.corner && Dp[a][b] != MISSING && Dp[a][b] != M) continue; // lemme du coin
+			if (B && __builtin_popcountll((*B)[a][b]) != n - 2) continue;
 			std::fill(used.begin(), used.end(), 0);
 			std::fill(pos.begin(), pos.end(), -1);
 			s[0] = a; pos[a] = 0; used[a] = 1;
@@ -380,6 +405,111 @@ Result flashlight(const Matrix& D, Oracle o, Stats& st, long nodeLimit = -1) {
 		}
 	};
 	if (check()) dfs(0);
+	return R;
+}
+
+// --- recherche relevée (étape 18) -----------------------------------------------------
+// Même arbre que flashlight (mêmes trous, mêmes valeurs, donc mêmes feuilles), mais une
+// prescription n'arrive à l'oracle que si elle n'est tranchée ni par un certificat relevé
+// (« non », valable pour tous les ordres), ni par un ordre déjà trouvé (« oui »).
+
+struct LiftOpts {
+	bool cache = true;   //!< « oui » sans oracle : un ordre déjà trouvé réalise la prescription
+	bool lift = true;    //!< certificats relevés, bornes de d̂(p), ordre unique
+	bool guide = true;   //!< les motifs restants restreignent aussi le placement de l'oracle
+};
+
+struct LiftStats {
+	long candidates = 0;  //!< prescriptions que flashlight soumettrait à l'oracle (racine comprise)
+	long cut = 0;         //!< dont : coupées par un certificat relevé
+	long cached = 0;      //!< dont : réalisées par un ordre connu
+	long unique = 0;      //!< nœuds où il ne reste qu'un ordre
+	long oracleNo = 0;    //!< « non » de l'oracle : certificats manqués par le relevé
+};
+
+//! Plus petite complétion le long de s sur les trous Z, en O(n²) ; vide si (n) échoue.
+std::vector<Dist> leastOnHoles(const std::vector<int>& s, const Matrix& D, Dist m,
+		const std::vector<std::pair<int, int>>& Z) {
+	int n = s.size();
+	Matrix mx(n, std::vector<Dist>(n, m));
+	std::vector<int> pos(n);
+	for (int i = 0; i < n; ++i) pos[s[i]] = i;
+	for (int len = 1; len < n; ++len)
+		for (int i = 0; i + len < n; ++i) {
+			int j = i + len;
+			Dist in = len > 1 ? std::max(mx[i][j - 1], mx[i + 1][j]) : m;
+			Dist v = D[s[i]][s[j]];
+			if (v != MISSING && v < in) return {};
+			mx[i][j] = v != MISSING ? v : in;
+		}
+	std::vector<Dist> r;
+	for (auto [x, y] : Z) r.push_back(mx[std::min(pos[x], pos[y])][std::max(pos[x], pos[y])]);
+	return r;
+}
+
+Result flashlightLifted(const Matrix& D, Stats& st, LiftStats& ls, LiftOpts o = {}, long nodeLimit = -1) {
+	int n = D.size();
+	std::vector<std::pair<int, int>> Z;
+	std::set<Dist> Wset;
+	for (int i = 0; i < n; ++i)
+		for (int j = i + 1; j < n; ++j) {
+			if (D[i][j] == MISSING) Z.push_back({i, j});
+			else Wset.insert(D[i][j]);
+		}
+	std::vector<Dist> W(Wset.begin(), Wset.end());
+	Dist m = W[0], M = W.back();
+	Result R;
+	Pres pres;
+	std::vector<Dist> cur;                  // valeurs prescrites, dans l'ordre de Z
+	std::vector<std::vector<Dist>> known;   // d̂_σ des ordres trouvés
+	std::unique_ptr<lifted::Lift<Dist>> L;
+	if (o.lift && n >= 4) L = std::make_unique<lifted::Lift<Dist>>(D, MISSING);
+	auto agrees = [&](const std::vector<Dist>& h) { return std::equal(cur.begin(), cur.end(), h.begin()); };
+	auto realizable = [&]() {
+		if (o.cache)
+			for (auto it = known.rbegin(); it != known.rend(); ++it)
+				if (agrees(*it)) { ++ls.cached; return true; }
+		++R.calls; ++st.calls;
+		Stats loc;
+		std::vector<int> s;
+		bool r = realizableCorner(D, pres, m, loc, nodeLimit, L && o.guide ? &L->between() : nullptr, &s);
+		st.psRejected += loc.psRejected; st.nodes += loc.nodes;
+		if (nodeLimit >= 0 && loc.nodes > nodeLimit) R.aborted = true;
+		if (r && o.cache) known.push_back(leastOnHoles(s, D, m, Z));
+		ls.oracleNo += !r;
+		return r;
+	};
+	// Le nœud courant n'est pas réfuté par le relevé : explore son sous-arbre.
+	std::function<void()> visit = [&]() {
+		if (R.aborted) return;
+		if (L && L->decided()) { // un seul ordre possible : au plus une feuille, lue directement
+			++ls.unique;
+			auto h = leastOnHoles(L->order(), D, m, Z);
+			if (h.empty() || !agrees(h)) return;
+			Pres leaf;
+			for (size_t i = 0; i < Z.size(); ++i) leaf[Z[i]] = h[i];
+			R.leaves.push_back(leaf);
+			return;
+		}
+		if (!realizable()) return;
+		size_t k = cur.size();
+		if (k == Z.size()) { R.leaves.push_back(pres); return; }
+		auto [x, y] = Z[k];
+		auto [lo, hi] = L ? L->range(x, y, m, M) : std::pair<Dist, Dist>{m, M};
+		for (Dist v : W) {
+			++ls.candidates;
+			if (L && (v < lo || v > hi || (v != m && !L->witnessPossible(x, y, v)))) { ++ls.cut; continue; }
+			size_t mark = L ? L->mark() : 0;
+			pres[Z[k]] = v; cur.push_back(v);
+			if (!L || L->prescribe(x, y, v, m)) visit();
+			else ++ls.cut;
+			if (L) L->undo(mark, x, y);
+			pres.erase(Z[k]); cur.pop_back();
+		}
+	};
+	++ls.candidates;
+	if (L && L->contradiction()) ++ls.cut;
+	else visit();
 	return R;
 }
 
@@ -730,7 +860,173 @@ void countMode() {
 	}
 }
 
+// Paires connues échangées au hasard : instances en général non Robinson (« non » à la racine).
+Matrix perturb(Matrix D, int swaps, std::mt19937& rng) {
+	int n = D.size();
+	std::uniform_int_distribution<int> u(0, n - 1);
+	for (int t = 0, tries = 0; t < swaps && tries < 1000; ++tries) { // borné : valeurs toutes égales
+		int a = u(rng), b = u(rng), c = u(rng), d = u(rng);
+		if (a == b || c == d || D[a][b] == MISSING || D[c][d] == MISSING || D[a][b] == D[c][d]) continue;
+		std::swap(D[a][b], D[c][d]);
+		D[b][a] = D[a][b]; D[d][c] = D[c][d];
+		++t;
+	}
+	return D;
+}
+
+const char* famName(int f) {
+	const char* names[] = {"Robinson+2", "ultramétr.", "quelconque", "Robinson+1", "perturbée"};
+	return names[f];
+}
+
+Matrix instance(int fam, int n, int h, std::mt19937& rng) {
+	if (fam == 1) return punch(randomUltrametric(n, rng), h, rng);
+	if (fam == 3) return punch(randomRobinson(n, 1, rng), h, rng);
+	if (fam == 4) return perturb(punch(randomRobinson(n, 2, rng), h, rng), 1, rng);
+	if (fam == 0) return punch(randomRobinson(n, 2, rng), h, rng);
+	Matrix D(n, std::vector<Dist>(n, 0));
+	for (int i = 0; i < n; ++i)
+		for (int j = i + 1; j < n; ++j) D[i][j] = D[j][i] = std::uniform_int_distribution<int>(1, 4)(rng);
+	return punch(D, h, rng);
+}
+
+std::set<Matrix> leafSet(const Matrix& D, const Result& r) {
+	std::set<Matrix> S;
+	for (auto& p : r.leaves) S.insert(toMatrix(D, p));
+	return S;
+}
+
+// Reconnaissance seule (un ordre existe-t-il ?), jusqu'à des taux de trous où le relevé ne
+// tranche plus à la racine : appel racine de l'étape 8 contre relevé puis oracle guidé.
+void recognitionMode(int only = -1) {
+	using clk = std::chrono::steady_clock;
+	std::printf("\n== reconnaissance seule : appel racine de l'étape 8 (A) contre relevé à la racine puis oracle guidé (D) ==\n");
+	std::printf("(coupées / ordre unique : instances tranchées sans oracle ; indécis = %% de triplets non décidés après propagation ;\n");
+	std::printf(" abandon au-delà de 10^5 nœuds, temps d'abandon compris ; relevé = temps de la propagation racine)\n");
+	std::printf("famille       n trous  %%trous inst | oui/fin A  oui/fin D accord | coupées  unique  indécis | nœuds A    nœuds D | temps A (ms)   relevé        D |   A/D\n");
+	struct C { int fam, n, h, inst; };
+	std::vector<C> cs;
+	for (int fam : {0, 4})
+		for (int n : {20, 30})
+			for (int pct : {20, 40, 60, 70, 80, 90}) cs.push_back({fam, n, n * (n - 1) / 2 * pct / 100, 10});
+	const long LIMIT = 100'000;
+	for (auto c : cs) {
+		if (only >= 0 && c.fam != only) continue;
+		std::mt19937 rng(7000 * c.n + 10 * c.h + c.fam);
+		int yA = 0, fA = 0, yD = 0, fD = 0, agree = 0, both = 0, cut = 0, uniq = 0;
+		double tA = 0, tL = 0, tD = 0, nA = 0, nD = 0, und = 0;
+		for (int i = 0; i < c.inst; ++i) {
+			Matrix D = instance(c.fam, c.n, c.h, rng);
+			Dist m = minKnown(D);
+			Stats sa, sd;
+			auto t0 = clk::now();
+			bool a = realizableCorner(D, Pres{}, m, sa, LIMIT);
+			tA += std::chrono::duration<double>(clk::now() - t0).count();
+			bool endA = a || sa.nodes <= LIMIT - 1;
+			t0 = clk::now();
+			lifted::Lift<Dist> L(D, MISSING);
+			tL += std::chrono::duration<double>(clk::now() - t0).count();
+			bool d = false;
+			if (L.contradiction()) ++cut;
+			else if (L.decided()) { ++uniq; d = critN(L.order(), D); }
+			else d = realizableCorner(D, Pres{}, m, sd, LIMIT, &L.between());
+			tD += std::chrono::duration<double>(clk::now() - t0).count();
+			bool endD = d || sd.nodes <= LIMIT - 1;
+			und += L.contradiction() ? 0 : 600.0 * L.undecided() / (c.n * (c.n - 1) * (c.n - 2));
+			fA += endA; fD += endD; yA += a; yD += d; nA += sa.nodes; nD += sd.nodes;
+			if (endA && endD) { ++both; agree += a == d; }
+		}
+		double k = c.inst;
+		std::printf("%-12s %2d %5d %6d%% %4d | %4d/%-4d %4d/%-4d %3d/%-3d | %7d %7d %7.1f%% | %8.0f %9.0f | %11.2f %8.2f %8.2f | %6.1f\n",
+				famName(c.fam), c.n, c.h, (int)std::lround(200.0 * c.h / (c.n * (c.n - 1))), c.inst, yA, fA, yD, fD, agree, both,
+				cut, uniq, und / k, nA / k, nD / k, 1000 * tA / k, 1000 * tL / k, 1000 * tD / k, tA / tD);
+		std::fflush(stdout);
+	}
+}
+
+// Étape 18 : la recherche relevée contre la recherche de l'étape 8, mêmes instances.
+// only : -1 tout, 9 validation, 8 reconnaissance seule, sinon une famille (pour lancer les familles séparément ; sub : famille pour 8).
+void liftMode(int only, int sub) {
+	using clk = std::chrono::steady_clock;
+	std::mt19937 rng(18);
+	if (only == -1 || only == 9) {
+	std::printf("== validation : recherche relevée contre force brute (toutes les variantes) ==\n");
+	std::printf("famille       n | inst | d̂ identiques, sans doublon | coupées à tort\n");
+	std::vector<LiftOpts> all = {{true, true, true}, {true, true, false}, {false, true, true}, {true, false, false}};
+	for (int fam : {0, 3, 1, 2, 4})
+		for (int n = 4; n <= 7; ++n) {
+			int inst = 0, same = 0, wrong = 0;
+			for (int h = 1; h <= 6; ++h)
+				for (int t = 0; t < 20; ++t) {
+					if (h > n * (n - 1) / 2 - 3) continue;
+					Matrix D = instance(fam, n, h, rng);
+					auto truth = truthByBrute(D);
+					bool ok = true;
+					for (auto o : all) {
+						Stats s; LiftStats l;
+						Result r = flashlightLifted(D, s, l, o);
+						auto S = leafSet(D, r);
+						ok &= S == truth && r.leaves.size() == truth.size();
+						for (auto& x : truth) wrong += !S.count(x);
+					}
+					++inst; same += ok;
+				}
+			std::printf("%-12s %2d | %4d | %27d | %14d\n", famName(fam), n, inst, same, wrong);
+			std::fflush(stdout);
+		}
+
+	}
+	if (only == 9) return;
+	if (only == 8) { recognitionMode(sub); return; }
+	std::printf("\n== mêmes instances : A = étape 8, B = A + ordres trouvés, C = B + certificats relevés, D = C + placement guidé ==\n");
+	std::printf("(moyennes par instance ; prescr. = prescriptions examinées par C et D, coupées = %% réfutées par un certificat relevé ;\n");
+	std::printf(" manqués = « non » restés à l'oracle dans D ; fin = instances terminées par A/D, abandon au-delà de 2·10^7 nœuds par appel ;\n");
+	std::printf(" A/D = rapport des temps totaux ; accord = mêmes d̂ quand A et D terminent)\n");
+	std::printf("famille       n trous inst | fin A/D accord |  #d̂ | prescr. coupées manqués | appels A       B      C      D | nœuds A          D | temps A (ms)       B        C        D  max D |   A/D\n");
+	struct C { int fam, n, h, inst; };
+	std::vector<C> cs = {
+		{0, 20, 10, 10}, {0, 20, 40, 10}, {0, 20, 80, 10}, {0, 20, 114, 5}, {0, 30, 20, 10}, {0, 30, 90, 10}, {0, 40, 20, 5}, {0, 40, 80, 5}, {0, 60, 60, 3},
+		{3, 12, 16, 10}, {3, 20, 20, 10}, {3, 20, 40, 10}, {3, 30, 40, 5},
+		{4, 20, 10, 10}, {4, 20, 40, 10}, {4, 30, 40, 10}, {4, 40, 80, 5},
+		{2, 10, 15, 10}, {2, 12, 30, 10},
+		{1, 10, 8, 5}, {1, 12, 8, 5}, {1, 16, 4, 5}, {1, 16, 8, 5}, {1, 20, 8, 3}};
+	const long LIMIT = 20'000'000;
+	for (auto c : cs) {
+		if (only >= 0 && c.fam != only) continue;
+		rng.seed(1000 * c.n + 10 * c.h + c.fam); // instances indépendantes des autres lignes
+		double t[4] = {}, calls[4] = {}, nodes[4] = {}, nd = 0, cand = 0, cut = 0, miss = 0, mx = 0;
+		int done[4] = {}, both = 0, agree = 0;
+		for (int i = 0; i < c.inst; ++i) {
+			Matrix D = instance(c.fam, c.n, c.h, rng);
+			Result r[4];
+			for (int v = 0; v < 4; ++v) {
+				Stats s; LiftStats l;
+				auto t0 = clk::now();
+				if (v == 0) r[v] = flashlight(D, Oracle::Corner, s, LIMIT);
+				else r[v] = flashlightLifted(D, s, l, LiftOpts{true, v >= 2, v == 3}, LIMIT);
+				double dt = 1000 * std::chrono::duration<double>(clk::now() - t0).count();
+				t[v] += dt; calls[v] += s.calls; nodes[v] += s.nodes; done[v] += !r[v].aborted;
+				if (v == 3) { mx = std::max(mx, dt); cand += l.candidates; cut += l.cut; miss += l.oracleNo; nd += r[v].leaves.size(); }
+			}
+			if (!r[0].aborted && !r[3].aborted) {
+				++both;
+				bool same = true;
+				for (int v = 1; v < 4; ++v) same &= r[v].aborted || leafSet(D, r[v]) == leafSet(D, r[0]);
+				agree += same;
+			}
+		}
+		double k = c.inst;
+		std::printf("%-12s %2d %5d %4d | %3d/%-3d %3d/%-3d | %4.1f | %7.1f %6.1f%% %7.1f | %8.1f %7.1f %6.1f %6.1f | %9.0f %9.0f | %11.2f %9.2f %8.2f %8.2f %6.1f | %6.1f\n",
+				famName(c.fam), c.n, c.h, c.inst, done[0], done[3], agree, both, nd / k, cand / k, 100 * cut / std::max(cand, 1.0), miss / k,
+				calls[0] / k, calls[1] / k, calls[2] / k, calls[3] / k, nodes[0] / k, nodes[3] / k,
+				t[0] / k, t[1] / k, t[2] / k, t[3] / k, mx, t[0] / std::max(t[3], 1e-9));
+		std::fflush(stdout);
+	}
+	if (only == -1) recognitionMode();
+}
+
 int main(int argc, char** argv) {
+	if (argc > 1 && std::string(argv[1]) == "lift") { liftMode(argc > 2 ? std::atoi(argv[2]) : -1, argc > 3 ? std::atoi(argv[3]) : -1); return 0; }
 	if (argc > 1 && std::string(argv[1]) == "count") { countMode(); return 0; }
 	if (argc > 1 && std::string(argv[1]) == "compare") { compareMode(); return 0; }
 	bool onlyAblation = argc > 1 && std::string(argv[1]) == "ablation";
