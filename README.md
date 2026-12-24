@@ -161,3 +161,14 @@ Run `cd experiments && julia --project=. checkQ1.jl > checkQ1.out` (about 20 s).
 Certifying a prefix for a whole subtree with precedences between remaining elements. For R3, v cannot precede u when a known pair {σ_j, v} would be nested in {σ_i, u} with a larger value; for R4, the (W) and (S) patterns of two placed rows on two remaining columns (and of two remaining rows on the placed columns) give the precedences. A cycle cuts the prefix. The script checks that the searches find the same orders and compares the nodes with the current look-ahead (R3 up to n = 60, R4 up to n = 20).
 
 Run `cd experiments && julia --project=. checkB8.jl > checkB8.out` (about 15 s).
+
+### experiments/checkL1.jl
+
+The sign lifted to a phase (section `sec:lift` of `sign_diff.tex`): σ_N(z) = ζ_N^m on centred sectors, with σ_2 = sgn and σ_6 = the sheet of z over z^6 (Fermat sextic). The script checks:
+- the lifted counts are polynomials in (u, ū) through the characters of μ_N, and reduce to ‖l(x;k)‖² for N = 2 (lem:characters);
+- Crofton: the total variation of the argument V/π is the mean of the real counts over all projections (lem:crofton);
+- the chain 2|W| ≤ V/π ≤ τ_N ≤ ‖Du‖², the last inequality iff N ≤ 6, and the lifted pencil as a Q-subgradient (prop:liftchain, prop:liftpencil);
+- with the lifted map Re : C^n → R^n, max_y 2|W(x + iy)| = τ(x) − 2·[τ(x) = n] for x ∈ {±1}^n, n ≤ 10 (thm:winding);
+- on the Fermat sextic, the winding of the sheets is the monodromy around 0, 1, ∞, while the count of sheet changes depends on the branch cut.
+
+Run `cd experiments && julia --project=. checkL1.jl > checkL1.out` (about 2 min, standard library only).

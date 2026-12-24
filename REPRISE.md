@@ -2,6 +2,15 @@
 
 À lire en premier dans toute nouvelle session du projet signchange.
 
+## 2026-12-24 : relèvement du signe (section `sec:lift` de `sign_diff.tex`)
+
+Demandé depuis le projet Collatz (sextique de Fermat). Signe relevé σ_N = ζ_N^m (secteurs
+centrés) ; chaîne 2|W| ≤ V/π ≤ τ_N ≤ ‖Du‖² (dernière inégalité ssi N ≤ 6) ; pinceau relevé
+(`prop:liftpencil`) ; **`thm:winding`** : avec l'application relevée Re : C^n → R^n (p = 2n),
+q(x, d) = 2|W(x + d)| est un Q-sous-gradient de τ, et max_y 2|W(x + iy)| = τ(x) − 2·[τ(x) = n]
+(preuve complète, vérifiée n ≤ 10). Répond en partie à la question des conclusions (applications
+relevées p > n). Script `experiments/checkL1.jl`.
+
 ## Périmètre
 
 - Ce dépôt étudie le **comptage de changements de signe** sur des vecteurs et
