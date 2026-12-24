@@ -4,7 +4,23 @@
 
 ## Pour reprendre : bilan du 2026-12-24 (fin de session)
 
-**Point d'arrêt.** Dominique arrête le 2026-12-24. Tout est fusionné sur `main` (PR 19 et 20).
+**Point d'arrêt.** Dominique arrête le 2026-12-24, avec un passage envisagé au dépôt
+robinson. Tout le travail scientifique est fusionné sur `main` (PR 1 à 21).
+
+**Pour redémarrer.**
+1. Sur le PC : `cd ~/TeX/SignChange && git pull && git submodule update --init deps/robinson`.
+2. Lire ce bilan, puis choisir dans « Suites ouvertes » ci-dessous (la suite 1 est la
+   première recommandée). Le détail par étape est plus bas, dans « Résultats acquis ».
+
+**État des deux articles.**
+- `paper/pruning_threshold.tex` (18 pages, D. Fortin seul auteur) : complet jusqu'à l'étape 17.
+  Attend la relecture de Dominique avant d'être rendu public ; titre à valider. Les essais
+  checkL2 et checkL3 n'y figurent pas.
+- `paper/sign_diff.tex` (22 pages, D. Fortin et I. Tseveendorj) : contient `sec:lift`. Énoncés
+  numérotés par section depuis la PR 21 (option svmult `envcountsect` ; ne pas revenir à
+  `envcountchap`, qui donne 0.x faute de chapitre).
+
+**Origine de la session du 2026-12-24.**
 Cette session est née d'une fertilisation croisée avec le projet Collatz (dépôt
 collatz_geometry, sextique de Fermat x^6 + y^6 = 1) : le signe relevé sur la sextique a donné
 une section de `sign_diff.tex`, puis un essai sur les Robinson à trous.
@@ -34,7 +50,7 @@ une section de `sign_diff.tex`, puis un essai sur les Robinson à trous.
   dans les prescriptions irréalisables, qu'aucun ordre ne certifie. Le cache de témoins seul retire
   1/3 des appels sur les ultramétriques.
 
-**Suites ouvertes (par priorité)**
+**Suites ouvertes (par priorité ; cette liste fait foi)**
 1. **Certificat du côté « non » sur les prescriptions** : appliquer les motifs 2×2 / certificats de
    Farkas de `pruning_threshold.tex` (`sec:twobytwo`, `prop:precedence`) aux prescriptions
    partielles de la lampe de poche, pour couper les sous-arbres irréalisables sans oracle.
@@ -352,7 +368,10 @@ Choix de Dominique (2026-12-15) : pistes A (graphe de précédence sur R) et B
 - Suites possibles : disjonctions à trois éléments ({u,w} ⊆ R avant v) ; porter
   le test 2×2 dans l'oracle C++ (flashlight_ps) ; R3 difficile = ultramétriques.
 
-## Pistes de suite (non décidées)
+## Pistes de suite : historique
+
+Les suites à jour sont dans le bilan en tête de fichier ; cette liste garde la trace des
+pistes d'origine et de ce qu'elles sont devenues.
 
 1. ~~Rédiger la preuve~~ fait (étape 3) ; ~~l'insérer dans un article~~ fait
    (`paper/pruning_threshold.tex`) ; reste la relecture par Dominique.
@@ -360,12 +379,13 @@ Choix de Dominique (2026-12-15) : pistes A (graphe de précédence sur R) et B
    (`paper/sign_diff.tex`) : le conflit direct comme obstruction locale ;
    piste : dupliquer chaque entrée manquante par ligne (application relevée
    ℝᵖ → ℝⁿ, p > n, évoquée en conclusion de l'article) pour contourner
-   l'échec de la condition suffisante à n = 4. Pas commencé ; Dominique pense
-   la raccorder à l'élagage par seuils (esquissé en section 7 du draft).
+   l'échec de la condition suffisante à n = 4. Fait à l'étape 11 pour un ordre
+   donné (`prop:lifted`) ; côté `sign_diff.tex`, une autre application relevée
+   donne `thm:winding` (`sec:lift`). L'exemple n = 4 lui-même n'est pas refait.
 3. Recherche d'un ordre : faite jusqu'à l'étape 8 (second seuil formalisé,
    prop:prefix). Restes possibles : exploiter les S-nodes dans l'oracle C++ au-delà du simple filtre
    (contraintes de côté pendant le placement) ; ultramétriques n > 20.
-4. **Prochaine séance (décidée le 2026-12-14 par Dominique)** : chercher un
+4. **Traité à l'étape 17** (piste décidée le 2026-12-14 par Dominique) : chercher un
    Q-sous-différentiel qui *certifie un préfixe* (et donc tout le sous-arbre
    de recherche), pour améliorer l'élagage. Partir de la caractérisation d'un
    préfixe : ce que le préfixe décide déjà (coin, second seuil, prop:prefix
@@ -375,8 +395,9 @@ Choix de Dominique (2026-12-15) : pistes A (graphe de précédence sur R) et B
    (prop:lifted, certificat de Farkas de L_t(σ) dans l'espace relevé) ;
    chercher un certificat dual commun à toutes les complétions d'un préfixe,
    i.e. une infaisabilité de L_t(P·*) valable quel que soit l'ordre du reste.
-   Bilan à ce jour : étapes 3–15 fusionnées (PR 1–15), draft
-   `paper/pruning_threshold.tex` à 16 pages avec sec:r4 et rem:kalmanson.
+   Réponse obtenue : le certificat d'un préfixe est un motif 2×2
+   (`prop:precedence`, `sec:twobytwo`). Reste ouvert : le même certificat pour
+   les prescriptions partielles de la lampe de poche (suite 1 du bilan).
 
 ## Environnement d'exécution (session Claude)
 
@@ -393,6 +414,8 @@ Choix de Dominique (2026-12-15) : pistes A (graphe de précédence sur R) et B
   `experiments/cpp/flashlight_ps.cpp` ; les binaires vont dans `/build/`
   (ignoré par git).
 - `*.out` est dans `.gitignore` : ajouter les sorties avec `git add -f`.
+- LaTeX : TeX Live s'installe par `apt-get` (ajouter `lmodern`) ; compiler dans
+  `paper/` avec `pdflatex`, `bibtex`, puis deux fois `pdflatex`, et committer le PDF.
 - Workflow git : une branche et une PR par étape, fusionnée quand Dominique
   le demande ; puis `git pull` sur le PC.
 - Sur le PC : `cd experiments && julia --project=. checkB5.jl 2>&1 | tee checkB5.out`
