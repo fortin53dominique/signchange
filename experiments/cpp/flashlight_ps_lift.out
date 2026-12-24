@@ -1,25 +1,25 @@
 == validation : recherche relevée contre force brute (toutes les variantes) ==
 famille       n | inst | d̂ identiques, sans doublon | coupées à tort
-Robinson+2    4 |   60 |                          60 |              0
-Robinson+2    5 |  120 |                         120 |              0
-Robinson+2    6 |  120 |                         120 |              0
-Robinson+2    7 |  120 |                         120 |              0
-Robinson+1    4 |   60 |                          60 |              0
-Robinson+1    5 |  120 |                         120 |              0
-Robinson+1    6 |  120 |                         120 |              0
-Robinson+1    7 |  120 |                         120 |              0
-ultramétr.   4 |   60 |                          60 |              0
-ultramétr.   5 |  120 |                         120 |              0
-ultramétr.   6 |  120 |                         120 |              0
-ultramétr.   7 |  120 |                         120 |              0
-quelconque    4 |   60 |                          60 |              0
-quelconque    5 |  120 |                         120 |              0
-quelconque    6 |  120 |                         120 |              0
-quelconque    7 |  120 |                         120 |              0
-perturbée    4 |   60 |                          60 |              0
-perturbée    5 |  120 |                         120 |              0
-perturbée    6 |  120 |                         120 |              0
-perturbée    7 |  120 |                         120 |              0
+Robinson+2    4 |   80 |                          80 |              0
+Robinson+2    5 |  140 |                         140 |              0
+Robinson+2    6 |  140 |                         140 |              0
+Robinson+2    7 |  140 |                         140 |              0
+Robinson+1    4 |   80 |                          80 |              0
+Robinson+1    5 |  140 |                         140 |              0
+Robinson+1    6 |  140 |                         140 |              0
+Robinson+1    7 |  140 |                         140 |              0
+ultramétr.   4 |   80 |                          80 |              0
+ultramétr.   5 |  140 |                         140 |              0
+ultramétr.   6 |  140 |                         140 |              0
+ultramétr.   7 |  140 |                         140 |              0
+quelconque    4 |   80 |                          80 |              0
+quelconque    5 |  140 |                         140 |              0
+quelconque    6 |  140 |                         140 |              0
+quelconque    7 |  140 |                         140 |              0
+perturbée    4 |   80 |                          80 |              0
+perturbée    5 |  140 |                         140 |              0
+perturbée    6 |  140 |                         140 |              0
+perturbée    7 |  140 |                         140 |              0
 
 == mêmes instances : A = étape 8, B = A + ordres trouvés, C = B + certificats relevés, D = C + placement guidé ==
 (moyennes par instance ; prescr. = prescriptions examinées par C et D, coupées = % réfutées par un certificat relevé ;

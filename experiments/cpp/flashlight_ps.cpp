@@ -32,11 +32,13 @@
 //   ./build/flashlight_ps > experiments/cpp/flashlight_ps.out
 //   ./build/flashlight_ps count > experiments/cpp/flashlight_ps_count.out   (estimation de N, étape 9)
 //   ./build/flashlight_ps lift > experiments/cpp/flashlight_ps_lift.out   (motifs relevés, étape 18)
+//   ./build/flashlight_ps fiedler > experiments/cpp/flashlight_ps_fiedler.out   (Fiedler + relevé, étape 19)
 //   ./build/flashlight_ps compare > experiments/cpp/flashlight_ps_compare.out   (contre completion_union, étape 12)
 
 #include <pctree/PCTree.h>
 #include <pctree/PSTree.h>
 
+#include "fiedler_order.h"
 #include "lifted_patterns.h"
 
 #include <algorithm>
@@ -427,9 +429,11 @@ struct LiftStats {
 	long oracleNo = 0;    //!< « non » de l'oracle : certificats manqués par le relevé
 };
 
-//! Plus petite complétion le long de s sur les trous Z, en O(n²) ; vide si (n) échoue.
+//! Plus petite complétion le long de s sur les trous Z, en O(n²) ; ok = false si (n) échoue
+//! (un résultat vide veut seulement dire qu'il n'y a pas de trou).
 std::vector<Dist> leastOnHoles(const std::vector<int>& s, const Matrix& D, Dist m,
-		const std::vector<std::pair<int, int>>& Z) {
+		const std::vector<std::pair<int, int>>& Z, bool* ok = nullptr) {
+	if (ok) *ok = true;
 	int n = s.size();
 	Matrix mx(n, std::vector<Dist>(n, m));
 	std::vector<int> pos(n);
@@ -439,7 +443,7 @@ std::vector<Dist> leastOnHoles(const std::vector<int>& s, const Matrix& D, Dist 
 			int j = i + len;
 			Dist in = len > 1 ? std::max(mx[i][j - 1], mx[i + 1][j]) : m;
 			Dist v = D[s[i]][s[j]];
-			if (v != MISSING && v < in) return {};
+			if (v != MISSING && v < in) { if (ok) *ok = false; return {}; }
 			mx[i][j] = v != MISSING ? v : in;
 		}
 	std::vector<Dist> r;
@@ -484,8 +488,9 @@ Result flashlightLifted(const Matrix& D, Stats& st, LiftStats& ls, LiftOpts o = 
 		if (R.aborted) return;
 		if (L && L->decided()) { // un seul ordre possible : au plus une feuille, lue directement
 			++ls.unique;
-			auto h = leastOnHoles(L->order(), D, m, Z);
-			if (h.empty() || !agrees(h)) return;
+			bool ok;
+			auto h = leastOnHoles(L->order(), D, m, Z, &ok);
+			if (!ok || !agrees(h)) return;
 			Pres leaf;
 			for (size_t i = 0; i < Z.size(); ++i) leaf[Z[i]] = h[i];
 			R.leaves.push_back(leaf);
@@ -956,7 +961,7 @@ void liftMode(int only, int sub) {
 	for (int fam : {0, 3, 1, 2, 4})
 		for (int n = 4; n <= 7; ++n) {
 			int inst = 0, same = 0, wrong = 0;
-			for (int h = 1; h <= 6; ++h)
+			for (int h : {1, 2, 3, 4, 5, 6, 0})
 				for (int t = 0; t < 20; ++t) {
 					if (h > n * (n - 1) / 2 - 3) continue;
 					Matrix D = instance(fam, n, h, rng);
@@ -1025,7 +1030,245 @@ void liftMode(int only, int sub) {
 	if (only == -1) recognitionMode();
 }
 
+// --- étape 19 : Fiedler propose, le relevé réfute ----------------------------------------
+
+std::vector<std::pair<int, int>> holesOfMatrix(const Matrix& D) {
+	std::vector<std::pair<int, int>> Z;
+	for (int i = 0; i < (int)D.size(); ++i)
+		for (int j = i + 1; j < (int)D.size(); ++j)
+			if (D[i][j] == MISSING) Z.push_back({i, j});
+	return Z;
+}
+
+enum class Proposer { Fiedler, CertifiedSort };
+
+//! Toutes les d̂. Fiedler : ordre spectral réparé + n−2 certificats d'unicité. CertifiedSort : tri
+//! dont chaque comparaison est un certificat. Sinon (shortcut = false) recherche relevée complète.
+Result enumerateShortcut(const Matrix& D, Proposer p, bool& shortcut) {
+	std::vector<int> s;
+	Result R;
+	if (p == Proposer::Fiedler) {
+		s = fiedler::spectralOrder(D, MISSING);
+		shortcut = fiedler::repair(s, D, MISSING) == 0 && fiedler::uncertified(s, D, MISSING, true) == 0;
+	} else {
+		auto st = fiedler::certifiedSort(D, MISSING, s);
+		shortcut = st != fiedler::Sort::Undecided;
+		if (st == fiedler::Sort::None) return R;
+	}
+	if (!shortcut) { Stats st; LiftStats ls; return flashlightLifted(D, st, ls, {}, 20'000'000); }
+	auto Z = holesOfMatrix(D);
+	auto h = leastOnHoles(s, D, minKnown(D), Z);
+	Pres leaf;
+	for (size_t i = 0; i < Z.size(); ++i) leaf[Z[i]] = h[i];
+	R.leaves.push_back(leaf);
+	return R;
+}
+
+//! Part des inversions entre deux ordres, à renversement près.
+double kendall(const std::vector<int>& s, const std::vector<int>& t) {
+	int n = s.size(), inv = 0;
+	std::vector<int> pos(n);
+	for (int i = 0; i < n; ++i) pos[t[i]] = i;
+	for (int i = 0; i < n; ++i)
+		for (int j = i + 1; j < n; ++j) inv += pos[s[i]] > pos[s[j]];
+	int tot = n * (n - 1) / 2;
+	return (double)std::min(inv, tot - inv) / tot;
+}
+
+// part : -1 tout, 0 validation, 1 d'où vient la décision, 2 ordres de départ, 3 temps.
+void fiedlerMode(int part) {
+	using clk = std::chrono::steady_clock;
+	auto ms = [](clk::time_point a) { return 1000 * std::chrono::duration<double>(clk::now() - a).count(); };
+	auto holes = [](int n, int pct) { return (int)std::lround(n * (n - 1) / 2.0 * pct / 100); };
+	if (part == -1 || part == 0) {
+		std::printf("== validation : Fiedler + certificats d'unicité, et tri certifié, contre force brute ==\n");
+		std::printf("famille       n | inst | d̂ identiques | raccourci Fiedler  tri | dont plusieurs ordres vérifiant (n) (doit être 0)\n");
+		std::mt19937 rng(19);
+		for (int fam : {0, 3, 1, 2, 4})
+			for (int n = 4; n <= 7; ++n) {
+				int inst = 0, same = 0, sc = 0, sc2 = 0, multi = 0;
+				for (int h = 0; h <= 5; ++h)
+					for (int t = 0; t < 20; ++t) {
+						if (h > n * (n - 1) / 2 - 3) continue;
+						Matrix D = instance(fam, n, h, rng);
+						bool cut, cut2;
+						Result r = enumerateShortcut(D, Proposer::Fiedler, cut);
+						Result r2 = enumerateShortcut(D, Proposer::CertifiedSort, cut2);
+						auto truth = truthByBrute(D);
+						++inst; same += leafSet(D, r) == truth && leafSet(D, r2) == truth; sc += cut; sc2 += cut2;
+						if (cut || (cut2 && !r2.leaves.empty())) {
+							std::vector<int> s(n);
+							std::iota(s.begin(), s.end(), 0);
+							int c = 0;
+							do c += critN(s, D); while (std::next_permutation(s.begin(), s.end()));
+							multi += c != 2;
+						}
+					}
+				std::printf("%-12s %2d | %4d | %12d | %7d %4d | %d\n", famName(fam), n, inst, same, sc, sc2, multi);
+			}
+	}
+	struct C { int fam, n; };
+	std::vector<C> cs = {{0, 12}, {0, 20}, {0, 30}, {0, 40}, {3, 20}, {3, 30}, {1, 20}};
+	if (part == -1 || part == 1) {
+		const int inst = 10;
+		std::printf("\n== d'où vient la décision ? (%% moyens, %d instances) ==\n", inst);
+		std::printf("(triplets au milieu décidé : 0 = par ses 3 valeurs connues ; 1 = par un quadruplet au moins, sans propagation ; 2 = au point fixe ;\n");
+		std::printf(" témoins = quadruplets décidant à eux seuls un triplet consécutif de l'ordre, moyenne et minimum sur les n−2 triplets ;\n");
+		std::printf(" mauvaises valeurs d'un trou (≠ d̂) réfutées : 1Q = par un seul quadruplet, prop = relevé complet ; sur les instances à ordre unique)\n");
+		std::printf("famille       n %%trous | triplets 0      1      2 | ordre unique | n−2 certificats | témoins moy  min | mauvaises val.   1Q    prop\n");
+		for (auto c : cs)
+			for (int pct : {0, 2, 5, 10, 20, 40, 60}) {
+				std::mt19937 rng(100 * c.n + pct + 7 * c.fam);
+				double l0 = 0, l1 = 0, l2 = 0, wm = 0, wmin = 0, bad = 0, q1 = 0, pr = 0;
+				int uni = 0, cert = 0;
+				for (int t = 0; t < inst; ++t) {
+					Matrix D = instance(c.fam, c.n, holes(c.n, pct), rng);
+					int n = c.n, tot = 0, a0 = 0, a1 = 0;
+					for (int i = 0; i < n; ++i)
+						for (int j = i + 1; j < n; ++j)
+							for (int k = j + 1; k < n; ++k) {
+								++tot;
+								Dist x = D[i][j], y = D[i][k], z = D[j][k];
+								if (x != MISSING && y != MISSING && z != MISSING)
+									a0 += (x > std::max(y, z)) + (y > std::max(x, z)) + (z > std::max(x, y));
+								int m = 7;
+								for (int u = 0; u < n && __builtin_popcount(m) > 1; ++u)
+									if (u != i && u != j && u != k) m &= fiedler::middles(D, MISSING, i, j, k, u);
+								a1 += __builtin_popcount(m) == 1;
+							}
+					lifted::Lift<Dist> L(D, MISSING);
+					l0 += 100.0 * a0 / tot; l1 += 100.0 * a1 / tot; l2 += 100.0 - 100.0 * L.undecided() / tot;
+					if (!L.decided()) continue;
+					++uni;
+					auto s = L.order();
+					cert += fiedler::uncertified(s, D, MISSING, true) == 0;
+					double sum = 0; int mn = n;
+					for (int i = 0; i + 2 < n; ++i) {
+						int w = 0;
+						for (int z = 0; z < n; ++z)
+							if (z != s[i] && z != s[i + 1] && z != s[i + 2])
+								w += fiedler::middles(D, MISSING, s[i], s[i + 1], s[i + 2], z) == 2;
+						sum += w; mn = std::min(mn, w);
+					}
+					wm += sum / (n - 2); wmin += mn;
+					std::vector<std::pair<int, int>> Z;
+					std::set<Dist> W;
+					for (int i = 0; i < n; ++i)
+						for (int j = i + 1; j < n; ++j)
+							if (D[i][j] == MISSING) Z.push_back({i, j}); else W.insert(D[i][j]);
+					Dist m = *W.begin();
+					auto h = leastOnHoles(s, D, m, Z);
+					Matrix E = D;
+					for (size_t p = 0; p < Z.size(); ++p) {
+						auto [x, y] = Z[p];
+						for (Dist v : W) {
+							if (v == h[p]) continue;
+							++bad;
+							E[x][y] = E[y][x] = v;
+							bool one = false;
+							for (int u = 0; u < n && !one; ++u)
+								for (int w = u + 1; w < n && !one; ++w)
+									if (u != x && u != y && w != x && w != y) one = !lifted::allowedPatterns(E, MISSING, x, y, u, w);
+							E[x][y] = E[y][x] = MISSING;
+							q1 += one;
+							size_t mk = L.mark();
+							pr += !L.prescribe(x, y, v, m);
+							L.undo(mk, x, y);
+						}
+					}
+				}
+				double k = inst, u = std::max(uni, 1), b = std::max(bad, 1.0);
+				std::printf("%-12s %2d %5d%% | %8.1f %6.1f %6.1f | %9d/%-2d | %12d/%-2d | %11.1f %4.1f | %14.0f %5.1f%% %6.1f%%\n", famName(c.fam), c.n, pct,
+						l0 / k, l1 / k, l2 / k, uni, inst, cert, uni, wm / u, wmin / u, bad, 100 * q1 / b, 100 * pr / b);
+				std::fflush(stdout);
+			}
+	}
+	if (part == -1 || part == 2) {
+		const int inst = 50;
+		std::printf("\n== rôle propre de Fiedler : ordre proposé vérifiant (n), brut puis réparé (%% de %d instances) ==\n", inst);
+		std::printf("(ligne = tri par la ligne d'une extrémité de la plus grande paire connue, trous au milieu ; hasard = ordre aléatoire ;\n");
+		std::printf(" inversions = distance de Kendall du Fiedler brut à l'ordre unique, quand il l'est)\n");
+		std::printf("famille       n %%trous | Fiedler brut  réparé | ligne brut  réparé | hasard réparé | inversions Fiedler  ligne\n");
+		for (auto c : cs)
+			for (int pct : {0, 5, 10, 20, 40, 60}) {
+				std::mt19937 rng(200 * c.n + pct + 7 * c.fam);
+				int f = 0, fr = 0, l = 0, lr = 0, rr = 0, u = 0;
+				double kf = 0, kl = 0;
+				for (int t = 0; t < inst; ++t) {
+					Matrix D = instance(c.fam, c.n, holes(c.n, pct), rng);
+					auto a = fiedler::spectralOrder(D, MISSING);
+					int e = 0; Dist M = -1;
+					for (int i = 0; i < c.n; ++i)
+						for (int j = 0; j < c.n; ++j)
+							if (D[i][j] > M) { M = D[i][j]; e = i; }
+					std::vector<int> b(c.n), r;
+					std::iota(b.begin(), b.end(), 0);
+					r = b;
+					std::shuffle(r.begin(), r.end(), rng);
+					auto key = [&](int x) { return x == e ? -1.0 : D[e][x] == MISSING ? M / 2.0 : (double)D[e][x]; };
+					std::stable_sort(b.begin(), b.end(), [&](int x, int y) { return key(x) < key(y); });
+					lifted::Lift<Dist> L(D, MISSING);
+					if (L.decided()) { ++u; auto s = L.order(); kf += kendall(a, s); kl += kendall(b, s); }
+					f += !fiedler::defects(a, D, MISSING); fr += !fiedler::repair(a, D, MISSING);
+					l += !fiedler::defects(b, D, MISSING); lr += !fiedler::repair(b, D, MISSING);
+					rr += !fiedler::repair(r, D, MISSING);
+				}
+				double q = 100.0 / inst;
+				std::printf("%-12s %2d %5d%% | %12.0f %7.0f | %10.0f %7.0f | %13.0f | %17.2f%% %5.1f%%\n", famName(c.fam), c.n, pct,
+						f * q, fr * q, l * q, lr * q, rr * q, 100 * kf / std::max(u, 1), 100 * kl / std::max(u, 1));
+				std::fflush(stdout);
+			}
+	}
+	if (part == -1 || part == 3) {
+		std::printf("\n== temps (ms) ==\n");
+		std::printf("(reconnaissance : A = appel racine étape 8, L = relevé racine puis oracle ;\n");
+		std::printf(" énumération des d̂ : A = étape 8, D = étape 18, F = Fiedler + n−2 certificats, T = tri certifié sans Fiedler ;\n");
+		std::printf(" F et T passent la main à D s'ils ne concluent pas ; conclus = instances finies sans D ; moyennes par instance)\n");
+		std::printf("famille       n %%trous inst | reconn. A        L | énum. A        D        F        T | conclus F    T | accord\n");
+		std::vector<C> ct = {{0, 20}, {0, 30}, {0, 40}, {0, 60}, {3, 30}, {4, 30}, {1, 16}};
+		for (auto c : ct)
+			for (int pct : {2, 5, 10, 20, 30, 40}) {
+				const int inst = 20;
+				const bool runA = (c.n <= 20 && c.fam != 1) || (c.fam == 0 && c.n == 30 && pct <= 5);
+				if (c.fam == 1 && pct > 5) continue; // trop de d̂
+				std::mt19937 rng(300 * c.n + pct + 7 * c.fam);
+				double ra = 0, rl = 0, ea = 0, ed = 0, ef = 0, et = 0;
+				int cf = 0, ct2 = 0, ok = 0;
+				for (int t = 0; t < inst; ++t) {
+					Matrix D = instance(c.fam, c.n, holes(c.n, pct), rng);
+					Stats s1, s2, s3, s4; LiftStats l;
+					auto t0 = clk::now(); bool a = realizableCorner(D, Pres{}, minKnown(D), s1); ra += ms(t0);
+					t0 = clk::now();
+					bool b = false;
+					{
+						lifted::Lift<Dist> L(D, MISSING);
+						if (L.contradiction()) b = false;
+						else if (L.decided()) b = fiedler::defects(L.order(), D, MISSING) == 0;
+						else b = realizableCorner(D, Pres{}, minKnown(D), s4, -1, &L.between());
+					}
+					rl += ms(t0);
+					Result A;
+					if (runA) { t0 = clk::now(); A = flashlight(D, Oracle::Corner, s2, 20'000'000); ea += ms(t0); }
+					t0 = clk::now(); Result d = flashlightLifted(D, s3, l, {}, 20'000'000); ed += ms(t0);
+					bool c1, c2;
+					t0 = clk::now(); Result f = enumerateShortcut(D, Proposer::Fiedler, c1); ef += ms(t0);
+					t0 = clk::now(); Result g = enumerateShortcut(D, Proposer::CertifiedSort, c2); et += ms(t0);
+					cf += c1; ct2 += c2;
+					auto S = leafSet(D, d);
+					ok += a == b && b == !S.empty() && leafSet(D, f) == S && leafSet(D, g) == S && (!runA || leafSet(D, A) == S);
+				}
+				double k = inst;
+				char sa[32] = "       -";
+				if (runA) std::snprintf(sa, sizeof sa, "%8.2f", ea / k);
+				std::printf("%-12s %2d %5d%% %4d | %9.3f %8.3f | %s %8.3f %8.3f %8.3f | %7d %4d | %d/%d\n", famName(c.fam), c.n, pct, inst,
+						ra / k, rl / k, sa, ed / k, ef / k, et / k, cf, ct2, ok, inst);
+				std::fflush(stdout);
+			}
+	}
+}
+
 int main(int argc, char** argv) {
+	if (argc > 1 && std::string(argv[1]) == "fiedler") { fiedlerMode(argc > 2 ? std::atoi(argv[2]) : -1); return 0; }
 	if (argc > 1 && std::string(argv[1]) == "lift") { liftMode(argc > 2 ? std::atoi(argv[2]) : -1, argc > 3 ? std::atoi(argv[3]) : -1); return 0; }
 	if (argc > 1 && std::string(argv[1]) == "count") { countMode(); return 0; }
 	if (argc > 1 && std::string(argv[1]) == "compare") { compareMode(); return 0; }

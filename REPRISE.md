@@ -5,7 +5,7 @@
 ## Pour reprendre : bilan du 2026-12-24 (fin de session)
 
 **Point d'arrêt.** Dominique arrête le 2026-12-24, avec un passage envisagé au dépôt
-robinson. Tout le travail scientifique est fusionné sur `main` (PR 1 à 21).
+robinson. Tout le travail scientifique est fusionné sur `main` (PR 1 à 23).
 
 **Pour redémarrer.**
 1. Sur le PC : `cd ~/TeX/SignChange && git pull && git submodule update --init deps/robinson`.
@@ -54,8 +54,8 @@ une section de `sign_diff.tex`, puis un essai sur les Robinson à trous.
 1. ~~Certificat du côté « non » sur les prescriptions~~ : **fait à l'étape 18** (motifs relevés,
    `prop:patterns`, `experiments/cpp/lifted_patterns.h`). Reste le même certificat pour un
    **préfixe** : partir des milieux imposés par P et comparer à (P1)–(P3) et aux motifs 2×2.
-2. Reconnaissance : essayer l'ordre de Fiedler + réparation avant la propagation racine, plus lente que
-   l'appel d'oracle sous 40 % de trous (le cache de témoins est dans le C++ depuis l'étape 18).
+2. ~~Reconnaissance avec Fiedler~~ : fait à l'étape 19, le tri certifié fait mieux. Reste à mettre dans le
+   draft le lemme d'unicité et le tri certifié, et à chercher un tri pour R4 (étape 20).
 3. Ordre sur le cercle pour les structures circulaires (Kalmanson, dépôt robinson).
 4. Côté `sign_diff.tex` : Fréchet et Clarke de τ_N sur C^n (analogue de `lem:changecountfrechet`) ;
    version « secteurs de μ_6 » de `thm:winding` sur la sextique.
@@ -379,12 +379,44 @@ l'expérimentation de `pruning_threshold` pour accélérer la recherche d'ordres
   Obtenu par propagation, sans PL. C'est un minorant affine de V, pas un Q-sous-gradient au
   sens strict sauf si c est atteint. Le relevé par enroulement (`thm:winding`) ne sert pas ici :
   il est exact à ordre fixé, où tout est déjà polynomial.
-- Exact : 2100/2100 instances contre la force brute (n ≤ 7, 5 familles, 4 variantes).
+- Exact : 2500/2500 instances contre la force brute (n ≤ 7, 5 familles, 4 variantes).
 - Énumération des d̂, temps ÷ 47 à 2000 sur Robinson (n ≥ 12), souvent sans aucun appel
   d'oracle ; ultramétriques ÷ 17 à 1200 (n = 20, 8 trous : 38 s → 0,03 s).
 - Le cache d'ordres seul (variante B) ne gagne que ~10 % : le gain vient des certificats.
 - Reconnaissance seule : **plus lent** sous 40 % de trous, ÷ 20–27 à 70 %, ÷ 500 et plus à
   80 % ; à 90 % presque aucun triplet n'est décidé et la difficulté revient. n ≤ 64.
+
+## Étape 19 — pourquoi si vite avec peu de trous ? (`flashlight_ps fiedler`, `fiedler_order.h`)
+
+Question de Dominique (2026-12-24) : Fiedler condense-t-il l'information, comme Fourier ? Cadre
+pratique : peu de trous (sériation).
+
+- **Ce n'est pas Fiedler, c'est la rigidité.** Avec peu de trous, une Robinson n'a qu'un ordre, et
+  n−2 certificats locaux (« σ_{i+1} entre σ_i et σ_{i+2} ») le prouvent. À n = 30 et 10 % de trous,
+  chacun a en moyenne 20 quadruplets témoins sur 27 : retirer quelques entrées ne les détruit pas.
+  L'ancienne recherche payait b·|W| réfutations pour retrouver cette unicité.
+- Les contradictions sont locales : un seul quadruplet réfute 84 à 97 % des mauvaises valeurs
+  jusqu'à 20 % de trous, la propagation toutes.
+- Témoin négatif : sur les ultramétriques, aucun triplet n'est décidé, même **sans** trou.
+- Fiedler brut est exact sans trou (100 %), mais tombe à 0–14 % dès 5 % ; réparé, 82–96 % à 5 % et
+  0–36 % à 20 %.
+- **Tri certifié** (`certifiedSort`, sans Fiedler, O(n² log n)) : conclut sur presque toutes les Robinson
+  jusqu'à 20 % de trous. n = 30, 5 % : 567 ms (étape 8), 4,1 ms (étape 18), 0,03 ms (tri) ; plus rapide
+  aussi pour la reconnaissance. Il rend « seul ordre » ou « aucun », sinon passe la main au relevé.
+- Correction : `flashlightLifted` rendait 0 feuille au lieu d'une sur certaines matrices sans trou
+  (PR 23) ; sans effet sur les tableaux, qui ont tous des trous.
+- Pas encore dans le draft : lemme d'unicité (preuve en tête de `fiedler_order.h`) et tri certifié.
+
+## Étape 20 — au-delà de R3 : R4 (`experiments/cpp/r4_lift.cpp`)
+
+- À ordre fixé, R4 est un système x ≤ max(y,z) : la plus **grande** complétion se calcule par point
+  fixe (7200/7200 contre force brute). La borne de quatre éléments tombe avec les trous, mais
+  rarement : ≥ 99,7 % des ordres non complétables ont encore un certificat à 4 éléments (n = 7, ≤ 10 trous).
+- **Un quadruplet seul ne décide jamais un milieu en R4** : les ordres a,b,c,e et b,a,e,c y
+  vérifient la même condition. Il faut croiser plusieurs quadruplets ; le tri certifié
+  ne conclut donc presque jamais, mais la propagation décide tout jusqu'à 20 % de trous (n ≥ 20).
+- Même explication (rigidité), gain bien moindre : temps ÷ 3 à 7 contre l'étape 17, dont la recherche
+  n'avait déjà besoin que d'environ 3n nœuds. Exact : 1000/1000 instances.
 
 ## Pistes de suite : historique
 
