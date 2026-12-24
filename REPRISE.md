@@ -4,8 +4,10 @@
 
 ## Pour reprendre : bilan du 2026-12-24 (fin de session)
 
-**Point d'arrêt.** Dominique arrête le 2026-12-24, avec un passage envisagé au dépôt
-robinson. Tout le travail scientifique est fusionné sur `main` (PR 1 à 23).
+**Point d'arrêt.** Dominique arrête le 2026-12-24, après les étapes 18 à 20 (motifs relevés, tri
+certifié, R4). Tout le travail scientifique est fusionné sur `main` (PR 1 à 24).
+**À faire en premier : la relecture de la section 8.1** de `paper/pruning_threshold.pdf`
+(`sec:patterns` : `prop:patterns`, `lem:unique`, `prop:certsort`), fusionnée avant relecture.
 
 **Pour redémarrer.**
 1. Sur le PC : `cd ~/TeX/SignChange && git pull && git submodule update --init deps/robinson`.
@@ -13,7 +15,8 @@ robinson. Tout le travail scientifique est fusionné sur `main` (PR 1 à 23).
    première recommandée). Le détail par étape est plus bas, dans « Résultats acquis ».
 
 **État des deux articles.**
-- `paper/pruning_threshold.tex` (18 pages, D. Fortin seul auteur) : complet jusqu'à l'étape 17.
+- `paper/pruning_threshold.tex` (21 pages, D. Fortin seul auteur) : complet jusqu'à l'étape 19 ; l'essai R4
+  de l'étape 20 n'y figure pas.
   Attend la relecture de Dominique avant d'être rendu public ; titre à valider. Les essais
   checkL2 et checkL3 n'y figurent pas.
 - `paper/sign_diff.tex` (22 pages, D. Fortin et I. Tseveendorj) : contient `sec:lift`. Énoncés
@@ -54,8 +57,8 @@ une section de `sign_diff.tex`, puis un essai sur les Robinson à trous.
 1. ~~Certificat du côté « non » sur les prescriptions~~ : **fait à l'étape 18** (motifs relevés,
    `prop:patterns`, `experiments/cpp/lifted_patterns.h`). Reste le même certificat pour un
    **préfixe** : partir des milieux imposés par P et comparer à (P1)–(P3) et aux motifs 2×2.
-2. ~~Reconnaissance avec Fiedler~~ : fait à l'étape 19, le tri certifié fait mieux. Reste à mettre dans le
-   draft le lemme d'unicité et le tri certifié, et à chercher un tri pour R4 (étape 20).
+2. ~~Reconnaissance avec Fiedler~~ : fait à l'étape 19, le tri certifié fait mieux (dans le draft,
+   `prop:certsort`). Reste à chercher un tri pour R4 (étape 20).
 3. Ordre sur le cercle pour les structures circulaires (Kalmanson, dépôt robinson).
 4. Côté `sign_diff.tex` : Fréchet et Clarke de τ_N sur C^n (analogue de `lem:changecountfrechet`) ;
    version « secteurs de μ_6 » de `thm:winding` sur la sextique.
@@ -405,7 +408,7 @@ pratique : peu de trous (sériation).
   aussi pour la reconnaissance. Il rend « seul ordre » ou « aucun », sinon passe la main au relevé.
 - Correction : `flashlightLifted` rendait 0 feuille au lieu d'une sur certaines matrices sans trou
   (PR 23) ; sans effet sur les tableaux, qui ont tous des trous.
-- Pas encore dans le draft : lemme d'unicité (preuve en tête de `fiedler_order.h`) et tri certifié.
+- Dans le draft, section 8.1 : lemme d'unicité (`lem:unique`) et tri certifié (`prop:certsort`).
 
 ## Étape 20 — au-delà de R3 : R4 (`experiments/cpp/r4_lift.cpp`)
 

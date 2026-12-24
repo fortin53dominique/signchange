@@ -909,6 +909,103 @@ exceeds $10^5$ nodes on $15$ of the $20$ instances while the guided
 one ends on all of them with at most $60$ nodes on average. At $90\%$ the propagation
 decides almost no triple of these instances and the difficulty of the problem reappears.
 
+\paragraph{Few missing entries: rigidity and a certified sort.}
+In seriation the missing entries are few, and there the gain has a simple
+explanation: the order is unique, and its uniqueness has a short proof made
+of local certificates. For three elements $a,b,c$ and a fourth one $z$, the
+patterns of $\{a,b,c,z\}$ that are not forbidden for $D$ leave some possible
+middle elements among $a,b,c$. We say that ``$b$ is between $a$ and $c$'' is
+\emph{certified} if $b$ is the only one left in the intersection over $z$,
+without propagation. By \autoref{thm:resultB}, a certified statement holds in
+every completable order.
+
+\begin{lemma}[uniqueness]\label{lem:unique}
+Let $n\geq4$ and let $\sigma$ satisfy (n). If ``$\sigma_{i+1}$ is between
+$\sigma_i$ and $\sigma_{i+2}$'' is certified for $i=1,\dots,n-2$, then
+$\sigma$ is, up to reversal, the only completable order, and
+$\hat d_\sigma$ is the only least completion.
+\end{lemma}
+\begin{proof}
+Let $\rho$ be completable, reversed if necessary so that $\sigma_1$ precedes
+$\sigma_2$ in $\rho$. If $\sigma_i$ precedes $\sigma_{i+1}$ in $\rho$, then
+$\sigma_{i+1}$ precedes $\sigma_{i+2}$, since $\sigma_{i+1}$ is between
+$\sigma_i$ and $\sigma_{i+2}$. By induction $\rho=\sigma$. The least
+completions are the $\hat d_\rho$, $\rho$ completable, and an order and its
+reversal have the same one.
+\end{proof}
+
+The same certificates find the order. Choose a pivot $e$ and a reference
+element $r$. A certified statement that $e$ is, or is not, between $r$ and
+$x$ gives the side of $x$; on one side of $e$, ``$x$ is between $e$ and
+$y$'' says that $x$ is closer to $e$ than $y$. Each side is thus sorted by
+binary insertion, every comparison being an intersection over at most $n-3$
+quadruples.
+
+\begin{proposition}[certified sort]\label{prop:certsort}
+If every comparison is certified, the sort returns the only order, up to
+reversal, that can be completable; it is completable iff it satisfies (n),
+and then its least completion is the only one. This takes
+$O(n^2\log n)$ operations. If two certificates contradict each other, no order
+is completable.
+\end{proposition}
+\begin{proof}
+The certified statements hold in every completable order, so the sides of
+$e$ and the order of the elements on each side are the same in all of them, up
+to reversal, and contradictory certificates leave none. An order is
+completable iff it satisfies (n) by \autoref{thm:resultB}. There are
+$O(n\log n)$ comparisons on $O(n)$ quadruples each, and (n) and the least
+completion are computed in $O(n^2)$ by increasing length of the intervals.
+\end{proof}
+
+This does not contradict NP-completeness: the sort may fail to certify a
+comparison, and then hands over to the lifted search. It almost always
+concludes up to $20\%$ of missing pairs (\autoref{tab:certsort}), and is then also
+faster than the root call of the oracle for the recognition. It agrees with
+the brute force on $2200$ instances with $n\leq7$
+(\texttt{flashlight\_ps fiedler}).
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{rrrrrr}
+\toprule
+ & & & \multicolumn{3}{c}{time (ms)}\\
+$n$ & missing & sort concludes & root call & lifted search & certified sort\\
+\midrule
+30 & $5\%$ & 20/20 & 1.6 & 4.1 & 0.03\\
+30 & $10\%$ & 20/20 & 1.5 & 4.0 & 0.04\\
+30 & $20\%$ & 19/20 & 1.0 & 3.8 & 0.24\\
+30 & $30\%$ & 18/20 & 1.3 & 3.4 & 0.39\\
+30 & $40\%$ & 11/20 & 1.8 & 3.2 & 1.5\\
+40 & $5\%$ & 20/20 & 3.0 & 11.3 & 0.04\\
+40 & $10\%$ & 20/20 & 2.4 & 11.5 & 0.05\\
+40 & $20\%$ & 20/20 & 3.0 & 12.2 & 0.08\\
+40 & $30\%$ & 18/20 & 6.8 & 15.7 & 1.6\\
+40 & $40\%$ & 13/20 & 6.9 & 11.7 & 3.9\\
+60 & $5\%$ & 20/20 & 18.6 & 70.8 & 0.09\\
+60 & $10\%$ & 20/20 & 17.9 & 67.6 & 0.11\\
+60 & $20\%$ & 20/20 & 32.7 & 77.0 & 0.18\\
+60 & $30\%$ & 18/20 & 44.4 & 69.0 & 6.9\\
+60 & $40\%$ & 8/20 & 78.6 & 73.7 & 47.6\\
+\bottomrule
+\end{tabular}
+\caption{Robinson dissimilarities (steps $\leq2$): recognition by the root
+call of the oracle, and all the least completions by the lifted search and
+by the certified sort, completed by the lifted search when it does not conclude
+(means over 20 instances).}\label{tab:certsort}
+\end{table}
+
+The certificates resist missing entries because they are redundant: for
+$n=30$ and $10\%$ of missing pairs, each of the $n-2$ statements of
+\autoref{lem:unique} is certified by $20$ single quadruples on average, out of
+$27$. What matters is this rigidity, not only the number of missing entries: on
+ultrametrics with $n=20$ no middle element is decided, even without any
+missing entry. The spectral order of \cite{AtkinsBomanHendrickson1998}, given
+by the Fiedler vector, plays no part in it. It satisfies (n) on all our
+complete Robinson instances, but on at most $14\%$ of them with $5\%$ of missing
+pairs, and on $82\%$ to $96\%$ after a local repair by adjacent
+transpositions; the certified sort needs no such starting order.
+
 What remains open is the same certificate for a prefix, where the
 propagation would start from the middle elements imposed by $P$ and could be
 compared with (P1)--(P3) and the $2\times2$ patterns.
