@@ -51,11 +51,11 @@ une section de `sign_diff.tex`, puis un essai sur les Robinson à trous.
   1/3 des appels sur les ultramétriques.
 
 **Suites ouvertes (par priorité ; cette liste fait foi)**
-1. **Certificat du côté « non » sur les prescriptions** : appliquer les motifs 2×2 / certificats de
-   Farkas de `pruning_threshold.tex` (`sec:twobytwo`, `prop:precedence`) aux prescriptions
-   partielles de la lampe de poche, pour couper les sous-arbres irréalisables sans oracle.
-2. Intégrer le premier test « ordre de Fiedler + réparation » et le cache de témoins dans l'oracle
-   (checkB5 / C++ `flashlight_ps.cpp`).
+1. ~~Certificat du côté « non » sur les prescriptions~~ : **fait à l'étape 18** (motifs relevés,
+   `prop:patterns`, `experiments/cpp/lifted_patterns.h`). Reste le même certificat pour un
+   **préfixe** : partir des milieux imposés par P et comparer à (P1)–(P3) et aux motifs 2×2.
+2. Reconnaissance : essayer l'ordre de Fiedler + réparation avant la propagation racine, plus lente que
+   l'appel d'oracle sous 40 % de trous (le cache de témoins est dans le C++ depuis l'étape 18).
 3. Ordre sur le cercle pour les structures circulaires (Kalmanson, dépôt robinson).
 4. Côté `sign_diff.tex` : Fréchet et Clarke de τ_N sur C^n (analogue de `lem:changecountfrechet`) ;
    version « secteurs de μ_6 » de `thm:winding` sur la sextique.
@@ -367,6 +367,24 @@ Choix de Dominique (2026-12-15) : pistes A (graphe de précédence sur R) et B
   éléments restants). Draft : sous-section sec:twobytwo (après prop:prefixbound), puce d'introduction et phrase du résumé ; Dominique y voit l'algorithme le plus performant à ce jour pour R3 avec trous. R4 étant un affaiblissement de R3, son gain n'est pas surprenant.
 - Suites possibles : disjonctions à trois éléments ({u,w} ⊆ R avant v) ; porter
   le test 2×2 dans l'oracle C++ (flashlight_ps) ; R3 difficile = ultramétriques.
+
+## Étape 18 — relever l'ordre en motifs de quadruplets (`experiments/cpp/lifted_patterns.h`, `flashlight_ps lift`)
+
+Demande de Dominique (2026-12-24) : reporter le relevé et le Q-sous-différentiel dans
+l'expérimentation de `pruning_threshold` pour accélérer la recherche d'ordres compatibles.
+
+- Les certificats de prop:lifted portent sur au plus 4 éléments. On relève donc σ en ses motifs
+  sur les quadruplets ; le nombre de défauts V y est convexe, et un **seul** certificat dual
+  V ≥ c > 0 vaut pour tous les ordres (`prop:patterns`, section `sec:patterns` du draft).
+  Obtenu par propagation, sans PL. C'est un minorant affine de V, pas un Q-sous-gradient au
+  sens strict sauf si c est atteint. Le relevé par enroulement (`thm:winding`) ne sert pas ici :
+  il est exact à ordre fixé, où tout est déjà polynomial.
+- Exact : 2100/2100 instances contre la force brute (n ≤ 7, 5 familles, 4 variantes).
+- Énumération des d̂, temps ÷ 47 à 2000 sur Robinson (n ≥ 12), souvent sans aucun appel
+  d'oracle ; ultramétriques ÷ 17 à 1200 (n = 20, 8 trous : 38 s → 0,03 s).
+- Le cache d'ordres seul (variante B) ne gagne que ~10 % : le gain vient des certificats.
+- Reconnaissance seule : **plus lent** sous 40 % de trous, ÷ 20–27 à 70 %, ÷ 500 et plus à
+  80 % ; à 90 % presque aucun triplet n'est décidé et la difficulté revient. n ≤ 64.
 
 ## Pistes de suite : historique
 
