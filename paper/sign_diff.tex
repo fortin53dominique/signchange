@@ -262,6 +262,8 @@ the litterature in this stream.
 Finally, a \FT-subdifferential is given for the sign change counting function 
 in \hyautoref{sec:signchange} and an attempt to prove the sufficient
 condition above is made on the 4-dimensional first non trivial example.
+In \hyautoref{sec:lift} the sign is lifted to a phase, which gives
+a lifted map $\Rset^{2n}\to\Rset^n$ and a $\FT$-subgradient given by a winding number.
 
 
 
@@ -1123,6 +1125,181 @@ not optimal point thanks to the subdifferential flies away.
 %% -\rho^2(\cos\phi_1+\sin\phi_3\sin\phi_1\sin\phi_2)^2(\rho^2\sin\phi_2\sin\phi_3\sin(2\phi_1)-2)^2
 %% \end{align*}
 
+\section{Lifting the sign: phases, winding and a lifted map}\hylabel{sec:lift}
+The concluding remarks below ask for lifted maps $\transdir:\Rset^p\to\Rset^n$ with $p>n$.
+Lifting the sign to a phase gives one, with $p=2n$: the sign change count becomes,
+up to one exceptional case, the largest winding number of a complex lift of $x$
+(\hyautoref{thm:winding}). Throughout this section $\pi$ denotes the number and the
+lifted map is written $\transdir$ as before; all sequences are circular and
+$\mu_N=\{\zeta_N^m\}$, $\zeta_N=e^{2i\pi/N}$, is the group of $N$-th roots of unity.
+The statements were checked by exhaustive enumeration in
+\texttt{experiments/checkL1.jl}.
+
+\subsection{The lifted sign}
+\begin{definition}\hylabel{def:liftsign}
+For $z\in\mathbb{C}$ let $\sign_N(0)=0$ and, for $z\neq0$, $\sign_N(z)=\zeta_N^m$ where
+$m=\lceil N\arg z/2\pi-1/2\rceil \bmod N$, i.e.\ $\arg z\in(-\pi/N,\pi/N]+2\pi m/N$.
+It is extended componentwise to $\mathbb{C}^n$, with values in $(\mu_N\cup\{0\})^n$.
+\end{definition}
+For $N=2$ this is the sign of a real number and $\{-1,0,1\}=\mu_2\cup\{0\}$; for $N=4$ it is
+$i^m$. Each sector is centred, so for even $N$ the real axis lies inside two sectors and
+$\sign_N$ restricted to $\Rset$ is $\sign$, stable under small complex perturbations.
+Moreover $\sign_N(\zeta z)=\zeta\sign_N(z)$ for $\zeta\in\mu_N$ and
+$\sign_N(\bar z)=\overline{\sign_N(z)}$ off the sector boundaries. Equivariance is for $\mu_N$
+only: $\sign_4$ is not $\mu_6$-equivariant ($\sign_4(\zeta_6z)/\sign_4(z)$ takes both values
+$1$ and $i$).
+
+\begin{remark}[a sextic chart]\hylabel{rem:sextic}
+The sector boundaries of $\sign_6$ are the $z$ with $z^6<0$. Hence
+$\sign_6(z)=z/(z^6)^{1/6}$ with the principal root: $\sign_6(z)$ is the sheet of $z$ over
+$X=z^6$. On the Fermat sextic $x^6+y^6=1$, a cover of the $X$-line with group
+$\mu_6\times\mu_6$, the pair $(\sign_6(x),\sign_6(y))$ is equivariant, restricts to
+$(\sign x,\sign y)$ on the real oval, and vanishes exactly at the four ramification points
+$xy=0$: the zero of the ternary sign is the ramification of the cover. This is the reason to
+lift through $\mu_6$ rather than $\mu_4$.
+\end{remark}
+
+\subsection{Three lifted counts}
+For $u\in(\mu_N\cup\{0\})^n$ (or $u=\sign_N(z)$, $z\in\mathbb{C}^n$) define
+\begin{align*}
+\tfun_N(u)=&\card{\bigl\{i\lvert u_i\neq u_{i+1}\bigr\}},\\
+V(u)=&\sum_i \Delta_i,\quad \Delta_i=\begin{cases}
+0,&u_i=u_{i+1}=0,\\ \pi,&\text{exactly one of } u_i,u_{i+1} \text{ is } 0,\\
+\abs{\arg(\bar u_iu_{i+1})}\in[0,\pi],&\text{otherwise},\end{cases}\\
+W(u)=&\frac{1}{2\pi}\sum_i\arg(\bar u_iu_{i+1})\in\mathbb{Z}\quad\text{if no } u_i
+\text{ is } 0 \text{ and no } \bar u_iu_{i+1}=-1,
+\end{align*}
+with $\arg\in(-\pi,\pi]$. The first is $\tfun$ of \hyautoref{sec:signchange} with the alphabet
+$\mu_N\cup\{0\}$; the second is the total variation of the argument; the third is the winding
+number around $0$. On real vectors $\tfun_2=\tfun$ and $V/\pi=\tfun$, while $W$ is undefined:
+each sign change is a half turn with no orientation. Choosing the orientations is the choice
+of a branch, and only $W$ depends on it.
+
+\begin{lemma}\hylabel{lem:characters}
+Let $\kappa:\mu_N\to\Rset$ with $\kappa(1)=0$ and Fourier coefficients
+$\hat\kappa(s)=\frac1N\sum_{j}\kappa(\zeta_N^j)\zeta_N^{-js}$. Then for $a,b\in\mu_N\cup\{0\}$
+\begin{align*}
+c_\kappa(a,b)=\abs{a}^2\abs{b}^2\sum_{s=0}^{N-1}\hat\kappa(s)(\bar ab)^s
++\abs{a}^2(1-\abs{b}^2)+\abs{b}^2(1-\abs{a}^2)
+\end{align*}
+equals $0$ if $a=b$, $1$ if exactly one of $a,b$ is $0$ and $\kappa(\bar ab)$ otherwise.
+For $N=2$ and $\kappa(-1)=4k^2$, $\sum_ic_\kappa(x_i,x_{i+1})=\norm{l(x;k)}^2$ of
+\hyautoref{cor:changecomp}; $\kappa\equiv1$ on $\mu_N\setminus\{1\}$ gives $\tfun_N$.
+\end{lemma}
+\begin{proof}
+Fourier inversion gives $\sum_s\hat\kappa(s)\rho^s=\kappa(\rho)$ on $\mu_N$; the two other
+terms are the indicators of a jump between $0$ and $\mu_N$. For $N=2$ compare with the table
+in the proof of \hyautoref{lem:changecomp}.
+\end{proof}
+So the lifted counts are polynomials in $(u,\bar u)$, like $\norm{l(x;k)}^2$ in $\sign(x)$; the
+indicator of equal phases is the mean of the characters, $\delta(\rho=1)=\frac1N\sum_s\rho^s$.
+
+\begin{lemma}[Crofton]\hylabel{lem:crofton}
+For $z\in\mathbb{C}^n$ and $\theta$ uniform on $[0,\pi)$,
+$\displaystyle\frac{V(z)}{\pi}=\mathbb{E}_\theta\,\tfun\bigl(\sign\Re(e^{-i\theta}z)\bigr)$.
+\end{lemma}
+\begin{proof}
+The line $e^{i\theta}i\Rset$ separates two nonzero points at angular distance $\Delta$ with
+probability $\Delta/\pi$; a zero coordinate has sign $0$ for every $\theta$.
+\end{proof}
+The lifted $V$ is therefore the mean of the real counts over all projections, and it needs
+no branch.
+
+\begin{proposition}\hylabel{prop:liftchain}
+For $u\in(\mu_N\cup\{0\})^n$, with $W$ defined,
+\begin{align*}
+2\abs{W(u)}\leq\frac{V(u)}{\pi}\leq\tfun_N(u)\leq\norm{Du}^2=\sum_i\abs{u_{i+1}-u_i}^2,
+\end{align*}
+and the last inequality holds for every $u$ if and only if $N\leq6$.
+\end{proposition}
+\begin{proof}
+$2\pi\abs{W}=\abs{\sum_i\arg(\bar u_iu_{i+1})}\leq V$; each $\Delta_i\leq\pi$ and vanishes when
+$u_i=u_{i+1}$; and $\abs{a-b}^2\geq1$ for $a\neq b$ in $\mu_N\cup\{0\}$ iff
+$\abs{1-\zeta_N}^2=4\sin^2(\pi/N)\geq1$, i.e.\ $N\leq6$.
+\end{proof}
+On $\Rset$ ($N=2$) the middle terms coincide, $V/\pi=\tfun$, and $\norm{Dx}^2=\norm{l(x;1)}^2$:
+the chain is the pencil $\abs{k}\leq\Half\leq\abs{k}$ of \hyautoref{cor:changecomp}, which the
+lift separates. For $N=6$, $\abs{1-\zeta_6}=1$ and $\norm{Du}^2$ is the Eisenstein norm
+$\sum_i N_{\mathbb{Q}(\zeta_3)/\mathbb{Q}}(u_{i+1}-u_i)$: $N=6$ is the last case.
+
+\begin{remark}
+Through $\mu_6\simeq\mu_2\times\mu_3$, $m\mapsto(m\bmod2,m\bmod3)$, the indicator splits by
+inclusion--exclusion, $\tfun_6=\tfun_2+\tfun_3-\tfun_{2\wedge3}$, where $\tfun_{2\wedge3}$
+counts the transitions that change both components; $V$ and $W$ do not split. The relaxation
+$\tfun^\circ=\min\Half\norm{Dy}_1$ of the zeros (checkA) stays exact for $\mu_3$, whose
+points are equidistant, but not for $\mu_4$ or $\mu_6$ with the chord distance.
+\end{remark}
+
+\subsection{$\FT$-subgradients from the lift}
+\begin{proposition}[lifted pencil]\hylabel{prop:liftpencil}
+Let $N\leq6$, extend $\tfun_N,V,D$ to $\mathbb{C}^n$ through $\sign_N$, and let
+$\transdir=\identity$. Then $q(u,0)=0$ and $q(u,d)=V(u+d)/\pi-\norm{Du}^2$ for $d\neq0$
+define a $\FT$-subgradient: $q\in\decoupling\tfun_N(u)$.
+\end{proposition}
+\begin{proof}
+By \hyautoref{prop:liftchain},
+$\tfun_N(u+d)-\tfun_N(u)\geq V(u+d)/\pi-\norm{Du}^2=q(u,d)-q(u,0)$.
+\end{proof}
+This is \hyautoref{thm:changecountdiff} with Crofton in the role of $\abs{k_y}\leq\Half$ and
+the geometry of $\mu_N$ in the role of $\abs{k_x}\geq\Half$. As there, $q$ is valid but loose
+(equality for about $2\%$ of the pairs $(u,u+d)$, $N\in\{2,3,4,6\}$).
+
+The second construction uses a genuinely lifted map. Identify $\mathbb{C}^n$ with
+$\Rset^{2n}$ and let $\transdir=\Re:\mathbb{C}^n\to\Rset^n$.
+
+\begin{theorem}\hylabel{thm:winding}
+Let $x\in(\Rset\setminus\{0\})^n$.
+\begin{enumerate}
+\item For every $z\in\mathbb{C}^n$ with $\Re z=x$ and $W(z)$ defined,
+$\tfun(x)\geq2\abs{W(z)}$.
+\item $\displaystyle\max_{y\in\Rset^n}2\abs{W(x+iy)}=\tfun(x)-2\,[\tfun(x)=n]$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(1) Since every step $\arg(\bar z_iz_{i+1})$ lies in $(-\pi,\pi)$, the closed polygon $P$ with
+vertices $z_1,\dots,z_n$ avoids $0$ and has index $W=W(z)$ around $0$. A closed curve of index
+$W$ meets each of the half-lines $i\Rset_{>0}$ and $i\Rset_{<0}$ at least $\abs{W}$ times. Each
+meeting point lies on an edge $[z_i,z_{i+1}]$, which meets the line $i\Rset$ at most once since
+$\Re z_i\neq0$; at such an edge $\sign x_i\neq\sign x_{i+1}$. Hence $\tfun(x)\geq2\abs{W}$.
+
+(2) Only angles matter: $x_i+iy_i$ can have any argument in the open half-plane of sign
+$\sign x_i$. Let $R_1,\dots,R_t$ be the maximal runs of equal signs, $t=\tfun(x)$ (even), and
+unwrap the arguments $\varphi_i$. A step from $z_i$ to $z_{i+1}$ is the decrease
+$\varphi_i-\varphi_{i+1}$, which must lie in $(-\pi,\pi)$. Inside a run both points lie in the
+same open half-plane, so no step crosses $i\Rset$; each change of run is one crossing, which
+moves the half-plane by $\pm\pi$ (clockwise or counterclockwise). Hence
+$2\abs W=\abs{\#\text{clockwise}-\#\text{counterclockwise}}$, of the parity of $t$, and
+$2\abs W=t$ iff all crossings turn the same way, say clockwise: run $R_k$ then lies in the
+half-plane of centre $c_k=c_0-k\pi$, i.e.\ in $(c_k-\pi/2,c_k+\pi/2)\subset\Rset$.
+Inside a run of length $r\geq2$, place the points decreasingly from
+$c_k+\pi/2-\delta$ to $c_k-\pi/2+\delta$; place a run of length $1$ at $c_k+s_k$,
+$\abs{s_k}<\pi/2-\delta$. The step between two consecutive singleton runs is
+$\pi+s_k-s_{k+1}$, below $\pi$ iff $s_{k+1}>s_k$; the step from a long run to a singleton is
+$\pi/2+\delta-s_k<\pi$, and from a singleton to a long run $\pi/2+\delta+s_k<\pi$; between
+two long runs it is $2\delta$. If $t<n$, some run is long, every maximal block of singletons is
+bounded by long runs, and increasing offsets $s_k$ along each block give $2\abs W=t$. If $t=n$
+every run is a singleton, the offsets would have to increase all around the cycle, which is
+impossible, so $2\abs W\leq t-2$. Turning the last crossing counterclockwise (its step is
+$s_t-s_1-\pi$, admissible iff $s_t>s_1$) with $s_1<\dots<s_t$ gives $2\abs W=t-2$.
+\end{proof}
+\begin{corollary}\hylabel{cor:windingQ}
+For $\transdir=\Re$ and $x\in(\Rset\setminus\{0\})^n$, $q(x,0)=\tfun(x)$ and
+$q(x,d)=2\abs{W(x+d)}$ for $d\notin\Rset^n$ (with $x+\Re d$ without zero) define a
+$\FT$-subgradient of $\tfun$ at $x$. It is exact on the fibre: if $\tfun(x)<n$, then
+$\tfun(x)=\max_{d\in i\Rset^n}q(x,d)$.
+\end{corollary}
+\begin{proof}
+Apply \hyautoref{thm:winding}(1) to $x+d$, whose real part is $x+\Re d$:
+$\tfun(x+\Re d)\geq2\abs{W(x+d)}=\tfun(x)+q(x,d)-q(x,0)$. Exactness is (2).
+\end{proof}
+The sign change count is thus a topological quantity upstairs: the largest winding number
+of a complex lift. Zero entries, which are points of $i\Rset$, are handled by removing them,
+as for $\tfun^\circ$. On the sextic of \hyautoref{rem:sextic}, the same winding numbers are
+the monodromy of the cover: along a loop of the $X$-line around $0$, $1$ or $\infty$, the
+sheets $(\sign_6(x),\sign_6(y))$ wind by $(1,0)$, $(0,1)$ or $(1,1)$ sixths of a turn, and by
+$(0,0)$ along a loop that crosses a branch cut twice, whereas the count $\tfun_6$ of sheet
+changes depends on the cut.
+
 \section{Concluding remarks}
 In this article, we introduce the sign change counting function
 as a natural extension of the sign counting function
@@ -1136,6 +1313,9 @@ for lifted maps $\transdir:\Rset^p\to\Rset^n$ with $p>n$
 that afford checking for the inverse of some linear system
 in $p$ parameters related to lagrangian multipliers
 (after projection back into original space $\Rset^n$).
+Section~\hyref{sec:lift} gives a first such map, $\transdir=\Re:\mathbb{C}^n\to\Rset^n$ with
+$p=2n$, for which the winding number of the lift is a $\FT$-subgradient, exact on the fibre
+up to one case (\hyautoref{cor:windingQ}).
 We believe that the sign change counting function 
 is interesting in itself and has furthermore,
 a fundamental impact in fully splitted spectrum of matrices

@@ -1,0 +1,59 @@
+==========================================================================================
+§1  Signe relevé σ_N
+==========================================================================================
+(a) restriction à R = signe, N ∈ {2,4,6,12} : OK
+(b) équivariance μ_N : 0 écarts / 400000 ; conjugaison : 0 écarts
+(c) σ4(ζ6 z) − σ4(z) mod 4 : loi [0.336, 0.664, 0.0, 0.0] (aucun décalage constant : i^m non μ6-équivariant)
+(d) centré : μ4 ⊂ μ12 emboîté, μ6 ⊂ μ12 non ; plancher : μ4 ⊂ μ12 emboîté, μ6 ⊂ μ12 emboîté
+    (centré : seuls les rapports impairs s'emboîtent ; plancher : tout s'emboîte mais le
+     demi-axe réel positif est un bord, donc le signe réel n'est plus stable)
+(e) σ6(x) = feuillet de x au-dessus de X = x^6 (racine principale) : 0 écarts / 200000
+
+==========================================================================================
+§2  Comptages relevés sur (μ_N ∪ {0})^n
+==========================================================================================
+(a) N = 2 : T_κ = ‖l(x;k)‖² (k = 1/4, 1/2, 1) et t_2 = ‖l(x;1/2)‖², n ≤ 7 exhaustif : OK
+(b) T_κ polynomial en (u, ū) par les caractères de μ_N = définition, N ∈ {2,3,4,6} : OK
+(c) Crofton exact sur 30045 suites (N ∈ {2,3,4,6}, circulaires, zéros compris) : OK
+(d) min_θ t(Re e^{−iθ}z) ≥ 2|W(z)| : 0 échecs / 20000 ; égalité dans 70.6 % des cas
+(e) indicatrice : t6 = t2 + t3 − t(2 et 3) exhaustif n ≤ 6 : OK
+    Crofton : V6 ∉ {V2+V3, (V2+V3)/3} sur 91.6 % des suites ; enroulement : W(x²) ≠ 2W(x) sur 60.0 %
+(f) N = 2 : rapport TV des cordes / τ° ∈ [2.0000, 2.0000] (constant : relaxation exacte)
+(f) N = 3 : rapport TV des cordes / τ° ∈ [1.7321, 1.7321] (constant : relaxation exacte)
+(f) N = 4 : rapport TV des cordes / τ° ∈ [1.4142, 2.0000] (non constant)
+(f) N = 6 : rapport TV des cordes / τ° ∈ [1.0000, 2.0000] (non constant)
+    (plongement simplexe de μ_N : arêtes toutes égales, rapport constant pour tout N)
+
+==========================================================================================
+§3  Sous-gradients Q (déf. def:qdiff, Flores-Bazán–Tseveendorj)
+==========================================================================================
+    N = 2 : |1 − ζ_N|² = 4.0000 ≥ 1
+    N = 3 : |1 − ζ_N|² = 3.0000 ≥ 1
+    N = 4 : |1 − ζ_N|² = 2.0000 ≥ 1
+    N = 5 : |1 − ζ_N|² = 1.3820 ≥ 1
+    N = 6 : |1 − ζ_N|² = 1.0000 ≥ 1
+    N = 7 : |1 − ζ_N|² = 0.7530 < 1 : ‖Du‖² ne majore plus t_N
+    N = 8 : |1 − ζ_N|² = 0.5858 < 1 : ‖Du‖² ne majore plus t_N
+(a) V/π ≤ t_N ≤ ‖Du‖² exhaustif (N ∈ {2,3,4,6}) : OK ; inégalité FT t(u+d) ≥ t(u) + q(u,d) − q(u,0) : OK
+    paires (u, u+d) : 17242235, égalité dans 2.04 % (directions où q est exact)
+(b) sup_y 2|W(x+iy)| = t(x) − 2·[t(x) = n], x ∈ {±1}^n, n ≤ 10 (2044 suites) : OK
+    t(x + Re d) ≥ 2|W(x + d)| sur 50 000 tirages : 0 échec(s)
+
+==========================================================================================
+§4  Sur la sextique de Fermat F6 : x^6 + y^6 = 1
+==========================================================================================
+(a) ovale réel : signe relevé = (sgn x, sgn y) OK ; t_x = 4, t_y = 4 (zéros comptés), τ°_x = 2, τ°_y = 2,
+    paire (x, y) : τ° = 4 changements de quadrant
+(b) lacets X = c + r e^{2iπs} relevés sur F6 ; t = changements de feuillet, W = somme des pas (en sixièmes de tour)
+    autour de 0                     x : t = 1, W = +1 (continu +1.000)   y : t = 0, W = +0 (continu +0.000)
+    autour de 1                     x : t = 0, W = +0 (continu -0.000)   y : t = 1, W = +1 (continu +1.000)
+    autour de 0 et 1 (= ∞⁻¹)        x : t = 1, W = +1 (continu +1.000)   y : t = 1, W = +1 (continu +1.000)
+    trivial, coupe X<0 deux fois    x : t = 2, W = +0 (continu +0.000)   y : t = 0, W = +0 (continu -0.000)
+    trivial, coupe X>1 deux fois    x : t = 0, W = +0 (continu -0.000)   y : t = 2, W = +0 (continu +0.000)
+    trivial, loin des coupures      x : t = 0, W = +0 (continu -0.000)   y : t = 0, W = +0 (continu -0.000)
+(c) N13, 2000 orbites (|a|,|b| ≤ 1e15, arrêt à N ≤ 1e8, 0 sans arrêt), 368573 pas : le feuillet change à 0.9999 des pas (i.i.d. uniforme : 5/6)
+    loi de v : [0.6666, 0.2231, 0.0733, 0.0249] (Terras : 0.6667 0.2222 0.0741 0.0247)
+    incréments j mod 6 : [0.0001, 0.5723, 0.3802, 0.0425, 0.0045, 0.0005]
+    modèle rotation  : [0.0001, 0.5719, 0.3805, 0.0423, 0.0047, 0.0005], χ²(5) = 5.2
+    enroulement (pas principaux, sixièmes de tour) : 1.4505 par pas sur l'ensemble des orbites ; modèle 1.4499
+    équivariance μ6 (orbite de ζ6 x0 = feuillets +1) : OK ; avec i^m (σ4), t4 diffère entre x0 et ζ6 x0 sur 1218 orbites
