@@ -1,15 +1,48 @@
-# Mémo de reprise — projet signchange (état au 2026-12-14)
+# Mémo de reprise — projet signchange (état au 2026-12-24)
 
 À lire en premier dans toute nouvelle session du projet signchange.
 
-## 2026-12-24 : relèvement du signe (section `sec:lift` de `sign_diff.tex`)
+## Pour reprendre : bilan du 2026-12-24 (fin de session)
 
-Demandé depuis le projet Collatz (sextique de Fermat). Signe relevé σ_N = ζ_N^m (secteurs
-centrés) ; chaîne 2|W| ≤ V/π ≤ τ_N ≤ ‖Du‖² (dernière inégalité ssi N ≤ 6) ; pinceau relevé
-(`prop:liftpencil`) ; **`thm:winding`** : avec l'application relevée Re : C^n → R^n (p = 2n),
-q(x, d) = 2|W(x + d)| est un Q-sous-gradient de τ, et max_y 2|W(x + iy)| = τ(x) − 2·[τ(x) = n]
-(preuve complète, vérifiée n ≤ 10). Répond en partie à la question des conclusions (applications
-relevées p > n). Script `experiments/checkL1.jl`.
+**Point d'arrêt.** Dominique arrête le 2026-12-24. Tout est fusionné sur `main` (PR 19 et 20).
+Cette session est née d'une fertilisation croisée avec le projet Collatz (dépôt
+collatz_geometry, sextique de Fermat x^6 + y^6 = 1) : le signe relevé sur la sextique a donné
+une section de `sign_diff.tex`, puis un essai sur les Robinson à trous.
+
+**1. Relèvement du signe (`sec:lift` de `paper/sign_diff.tex`, `experiments/checkL1.jl`).**
+- Signe relevé σ_N = ζ_N^m (secteurs centrés), σ_2 = sgn ; sur la sextique, σ_6 = feuillet de z
+  au-dessus de z^6, et les zéros du signe sont les points de ramification (`rem:sextic`).
+- Comptages relevés polynomiaux par les caractères de μ_N (`lem:characters`, généralise
+  `lem:changecomp`) ; Crofton : V/π = moyenne des comptages réels sur les projections.
+- Chaîne 2|W| ≤ V/π ≤ τ_N ≤ ‖Du‖², la dernière ssi N ≤ 6 (`prop:liftchain`) ; pinceau relevé
+  comme Q-sous-gradient (`prop:liftpencil`).
+- **`thm:winding` / `cor:windingQ`** (preuve complète) : avec l'application relevée
+  Re : C^n → R^n (p = 2n), q(x, d) = 2|W(x + d)| est un Q-sous-gradient de τ, et
+  max_y 2|W(x + iy)| = τ(x) − 2·[τ(x) = n]. Le nombre de changements de signe est l'enroulement
+  maximal d'un relèvement complexe. Première réponse à la question des conclusions
+  (applications relevées p > n).
+
+**2. Robinson à trous : relever l'ordre (`checkL2.jl`, `checkL3.jl`).**
+- Le relèvement du signe agit à ordre fixé, où tout est déjà polynomial : il ne change pas la
+  complexité (NP-complet, pas de sous-exponentiel sous ETH).
+- Relever l'**ordre** (vecteur de Fiedler, puis réparation par transpositions adjacentes) certifie
+  « oui » par le critère (n) sur 88 à 100 % des Robinson à trous mélangés, n = 20–30, jusqu'à 2n
+  trous. Le cercle (vecteurs propres 2 et 3) est moins bon sur ces instances linéaires ; les
+  égalités (ultramétriques) dégradent tout.
+- Lampe de poche de checkB5 démarrée avec cet ordre : **reconnaissance** sans appel à l'oracle dès
+  que l'ordre vérifie (n), temps ÷25–30 ; **énumération complète** sans gain notable, car le coût est
+  dans les prescriptions irréalisables, qu'aucun ordre ne certifie. Le cache de témoins seul retire
+  1/3 des appels sur les ultramétriques.
+
+**Suites ouvertes (par priorité)**
+1. **Certificat du côté « non » sur les prescriptions** : appliquer les motifs 2×2 / certificats de
+   Farkas de `pruning_threshold.tex` (`sec:twobytwo`, `prop:precedence`) aux prescriptions
+   partielles de la lampe de poche, pour couper les sous-arbres irréalisables sans oracle.
+2. Intégrer le premier test « ordre de Fiedler + réparation » et le cache de témoins dans l'oracle
+   (checkB5 / C++ `flashlight_ps.cpp`).
+3. Ordre sur le cercle pour les structures circulaires (Kalmanson, dépôt robinson).
+4. Côté `sign_diff.tex` : Fréchet et Clarke de τ_N sur C^n (analogue de `lem:changecountfrechet`) ;
+   version « secteurs de μ_6 » de `thm:winding` sur la sextique.
 
 ## Périmètre
 
