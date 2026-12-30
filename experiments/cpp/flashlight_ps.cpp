@@ -1358,6 +1358,93 @@ void versusMode() {
 	}
 }
 
+//! Tous les ordres vérifiant (n), à renversement près : préfixes (n), guidés par les milieux
+//! que laisse la propagation à la racine. S'arrête à `cap` ordres (false).
+bool allOrders(const Matrix& D, size_t cap, std::vector<std::vector<int>>& out) {
+	const int n = D.size();
+	lifted::Lift<Dist> L(D, MISSING);
+	if (L.contradiction()) return true;
+	const auto& B = L.between();
+	std::vector<int> s;
+	std::vector<std::vector<Dist>> mx(n, std::vector<Dist>(n, -1)); // max connu sur [i, k]
+	const uint64_t all = n == 64 ? ~0ULL : (1ULL << n) - 1;
+	std::function<bool(uint64_t)> rec = [&](uint64_t used) {
+		const int k = s.size();
+		if (k == n) {
+			if (s[0] < s[n - 1]) out.push_back(s);
+			return out.size() < cap;
+		}
+		for (int x = 0; x < n; ++x) {
+			if (used >> x & 1) continue;
+			const uint64_t rest = all & ~used & ~(1ULL << x);
+			bool ok = true;
+			mx[k][k] = -1;
+			uint64_t after = 0; // placés strictement entre σ_i et x
+			for (int i = k - 1; i >= 0 && ok; --i) {
+				Dist in = std::max(mx[i][k - 1], mx[i + 1][k]), d = D[s[i]][x];
+				ok = !(d != MISSING && in > d) && !(after & ~B[s[i]][x]);
+				mx[i][k] = std::max(in, d);
+				for (uint64_t r = rest; r && ok; r &= r - 1) {
+					int y = __builtin_ctzll(r);
+					ok = (B[s[i]][y] >> x & 1) && !(D[s[i]][y] != MISSING && mx[i][k] > D[s[i]][y]);
+				}
+				after |= 1ULL << s[i];
+			}
+			if (!ok) continue;
+			s.push_back(x);
+			bool go = rec(used | 1ULL << x);
+			s.pop_back();
+			if (!go) return false;
+		}
+		return true;
+	};
+	return rec(0);
+}
+
+//! Plus petit PQ-arbre contenant tous les ordres (intervalles communs forts) ; count = nombre de
+//! ses frontières, renversements compris. Les ordres forment un seul PQ-arbre ssi
+//! count = 2 × (nombre d'ordres à renversement près).
+//! Écriture : [ … ] nœud Q (à renverser), { … } nœud P (enfants dans tous les ordres).
+std::string pqTree(const std::vector<std::vector<int>>& O, const std::vector<std::string>& name, double& count) {
+	const std::vector<int>& s = O[0];
+	const int n = s.size();
+	std::vector<std::vector<char>> com(n, std::vector<char>(n, 1));
+	std::vector<int> pos(n);
+	for (auto& o : O) {
+		for (int i = 0; i < n; ++i) pos[o[i]] = i;
+		for (int i = 0; i < n; ++i)
+			for (int j = i, lo = n, hi = -1; j < n; ++j) {
+				lo = std::min(lo, pos[s[j]]); hi = std::max(hi, pos[s[j]]);
+				if (hi - lo != j - i) com[i][j] = 0;
+			}
+	}
+	auto strong = [&](int i, int j) { // commun et ne chevauchant aucun autre intervalle commun
+		if (!com[i][j]) return false;
+		for (int a = 0; a < n; ++a)
+			for (int b = a; b < n; ++b)
+				if (com[a][b] && ((a < i && i <= b && b < j) || (i < a && a <= j && j < b))) return false;
+		return true;
+	};
+	count = 1;
+	std::function<std::string(int, int)> write = [&](int i, int j) -> std::string {
+		if (i == j) return name[s[i]];
+		std::vector<std::pair<int, int>> ch;
+		for (int a = i; a <= j;) {
+			int b = j;
+			while (!(strong(a, b) && !(a == i && b == j))) --b; // les singletons sont forts
+			ch.push_back({a, b});
+			a = b + 1;
+		}
+		bool linear = ch.size() >= 3 && com[ch[0].first][ch[1].second];
+		if (linear) count *= 2;
+		else for (size_t q = 2; q <= ch.size(); ++q) count *= q;
+		std::string t = linear ? "[" : "{";
+		for (auto& c : ch) t += " " + write(c.first, c.second);
+		return t + (linear ? " ]" : " }");
+	};
+	return write(0, n - 1);
+}
+
 //! Même comparaison sur une matrice lue dans un fichier : n lignes de n valeurs (espaces, virgules,
 //! points-virgules ou tabulations), trou = m, NA, NaN, ?, -, . ou *. Une étiquette peut précéder chaque
 //! ligne ; la notation Julia (nom=[ … ; … ], une ligne par rang) est acceptée. Seul l'ordre des valeurs compte : elles sont remplacées par leurs rangs. similarity :
@@ -1420,6 +1507,16 @@ int versusFile(const std::string& path, bool similarity) {
 		std::printf("ordre compatible :");
 		for (int x : m.order) std::printf(" %s", name[x].c_str());
 		std::printf("\ncomplétions minimales : %zu\n", m.leaves);
+		std::vector<std::vector<int>> O;
+		const size_t CAP = 200'000;
+		if (!allOrders(D, CAP, O)) std::printf("ordres compatibles : plus de %zu\n", CAP);
+		else {
+			double c;
+			std::string t = pqTree(O, name, c);
+			std::printf("ordres compatibles, à renversement près : %zu\nplus petit PQ-arbre qui les contient ([ ] nœud Q, { } nœud P) : %s\n", O.size(), t.c_str());
+			if (c == 2.0 * O.size()) std::printf("ces ordres sont exactement ceux de cet arbre\n");
+			else std::printf("cet arbre a %.0f ordres à renversement près : les ordres compatibles ne forment pas un seul PQ-arbre\n", c / 2);
+		}
 		int shown = 0;
 		for (auto& leaf : m.lifted.leaves) {
 			if (!h || ++shown > 5) break;
@@ -1434,6 +1531,34 @@ int versusFile(const std::string& path, bool similarity) {
 	std::printf("%-35s %12ld %12ld %12s\n", "appels d'oracle (énumération)", m.calls[0], m.calls[1], m.sorted ? "0" : "= relevé");
 	std::printf("%-35s %12ld %12ld %12s\n", "nœuds de recherche (énumération)", m.nodes[0], m.nodes[1], m.sorted ? "0" : "= relevé");
 	std::printf("tri certifié : %s ; accord des trois méthodes : %s\n", m.sorted ? "conclut seul" : "ne conclut pas, le relevé termine", m.agree ? "oui" : "NON");
+	if (n > 20) return 0;
+	// le coût dépend de la numérotation donnée (souvent déjà l'ordre cherché) : on la tire au hasard
+	const int T = 100;
+	std::mt19937 rng(2030);
+	std::vector<double> g, nd[2], ca[2];
+	bool agree = true;
+	for (int t = 0; t < T; ++t) {
+		std::vector<int> q(n);
+		std::iota(q.begin(), q.end(), 0);
+		std::shuffle(q.begin(), q.end(), rng);
+		Matrix E(D);
+		for (int i = 0; i < n; ++i)
+			for (int j = 0; j < n; ++j) E[i][j] = D[q[i]][q[j]];
+		Measure e = measure(E);
+		agree = agree && e.agree && e.leaves == m.leaves;
+		g.push_back(e.tEnum[0] / e.tEnum[1]);
+		for (int k = 0; k < 2; ++k) { nd[k].push_back(e.nodes[k]); ca[k].push_back(e.calls[k]); }
+	}
+	auto show = [&](const char* what, std::vector<double> v) {
+		std::sort(v.begin(), v.end());
+		std::printf("   %s : %.0f / %.0f / %.0f\n", what, v.front(), v[T / 2], v.back());
+	};
+	std::printf("%d renumérotations au hasard (min / médiane / max), accord : %s\n", T, agree ? "oui" : "NON");
+	show("gain, énumération", g);
+	show("appels d'oracle avant", ca[0]);
+	show("appels d'oracle relevé", ca[1]);
+	show("nœuds avant", nd[0]);
+	show("nœuds relevé", nd[1]);
 	return 0;
 }
 

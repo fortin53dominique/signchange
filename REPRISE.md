@@ -15,7 +15,7 @@ certifié, R4). Tout le travail scientifique est fusionné sur `main` (PR 1 à 2
    première recommandée). Le détail par étape est plus bas, dans « Résultats acquis ».
 
 **État des deux articles.**
-- `paper/pruning_threshold.tex` (21 pages, D. Fortin seul auteur) : complet jusqu'à l'étape 19 ; l'essai R4
+- `paper/pruning_threshold.tex` (23 pages, D. Fortin seul auteur) : complet jusqu'à l'étape 19, avec les exemples de l'étape 21 ; l'essai R4
   de l'étape 20 n'y figure pas.
   Attend la relecture de Dominique avant d'être rendu public ; titre à valider. Les essais
   checkL2 et checkL3 n'y figurent pas.
@@ -431,7 +431,16 @@ Demande de Dominique (2026-12-30). « Avant » = seuils de l'étape 8, « relev�
 - **s12** (n = 12, 23 trous sur 66) : énumération ≈ 83 ms contre 2,7 ms (÷ 30), appels d'oracle 1399
   contre 20 ; existence 0,030 ms contre 0,063 ms (relevé 2 fois plus lent) ; le tri ne conclut pas,
   car l'ordre n'est pas unique. Contrôle indépendant : 32 ordres à renversement près, 16 d̂. Ce sont
-  1 2 {3,4} {5,6} 7 {8,9} 10, chaque paire dans les deux sens, avec {11,12} après 10 ou avant 1.
+  1 2 {3,4} {5,6} 7 {8,9} 10, chaque paire dans les deux sens, avec {11,12} après 10 ou avant 1 :
+  exactement un seul PQ-arbre, `{ [ 1 2 {3 4} {5 6} 7 {8 9} 10 ] {11 12} }`.
+- **u19** (second exemple de Dominique, n = 19, 17 trous sur 171) : ≈ 22,5 ms contre 0,39 ms (÷ 58),
+  appels d'oracle 188 contre 0, nœuds 2990 contre 0. Un seul ordre (l'identité) ; le tri certifié conclut (0,006 ms).
+- **r19** (`missingrob.jl` de pc-tree, 12 paires différentes de u19, 14 trous) : ÷ 25, 155 appels contre 1 ;
+  2 ordres, 2 et 3 échangeables.
+- Le gain dépend de la numérotation. Sur 100 renumérotations (min / médiane / max) : s12 18 / 26 / 60,
+  u19 26 / 38 / 91, r19 7 / 14 / 35.
+- Ce qui compte pour la sériation (Dominique) : l'arbre de tous les ordres compatibles, pas l'existence d'un
+  ordre. Exemples, arbre de s12 et tableau sont dans la section 8.1 du papier. En général l'union n'est pas un seul arbre.
 
 ## Pistes de suite : historique
 

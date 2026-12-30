@@ -139,7 +139,7 @@ Why is the search so fast with few missing pairs? The mode compares two ways to 
 
 #### Before and after the lifting (mode `versus`)
 
-`flashlight_ps versus` compares, on the same incomplete instances, the search with thresholds, the lifted search and the certified sort, separately for the enumeration of the least completions and for the existence of an order. `flashlight_ps versus matrix.txt [sim]` does it on one matrix (`m`, `NA` or `?` for a missing entry, one line per row, Julia notation accepted; `sim` for similarities). Outputs in `cpp/flashlight_ps_versus.out` and, for the example `data/s12.txt`, `cpp/flashlight_ps_s12.out`.
+`flashlight_ps versus` compares, on the same incomplete instances, the search with thresholds, the lifted search and the certified sort, separately for the enumeration of the least completions and for the existence of an order. `flashlight_ps versus matrix.txt [sim]` does it on one matrix (`m`, `NA` or `?` for a missing entry, one line per row, Julia notation accepted; `sim` for similarities). It also prints the number of compatible orders, the smallest PQ-tree that contains them, whether they are exactly the orders of that tree, and (n ≤ 20) the spread of the gain over 100 random relabellings. Outputs in `cpp/flashlight_ps_versus.out` and, for the examples `data/s12.txt`, `data/u19.txt` and `data/r19.txt`, in `cpp/flashlight_ps_{s12,u19,r19}.out`.
 
 ### `cpp/r4_lift.cpp`: lifted patterns for the four-point condition
 
