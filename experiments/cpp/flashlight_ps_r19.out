@@ -1,0 +1,20 @@
+experiments/data/r19.txt : n = 19, 14 trous sur 171 paires (8 %), 11 valeurs distinctes
+ordre compatible : 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19
+complétions minimales : 1
+ordres compatibles, à renversement près : 2
+plus petit PQ-arbre qui les contient ([ ] nœud Q, { } nœud P) : [ 1 { 2 3 } 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 ]
+ces ordres sont exactement ceux de cet arbre
+   d(1,8)=6 d(2,14)=11 d(2,16)=11 d(2,17)=11 d(3,13)=11 d(3,14)=11 d(3,16)=11 d(3,18)=11 d(3,19)=11 d(4,7)=4 d(4,8)=4 d(4,14)=11 d(4,16)=11 d(4,18)=11
+
+                                          avant      relevé tri certifié
+énumération des complétions (ms)      16.2519       0.6492       0.6446
+existence d'un ordre (ms)                0.2088       0.5073       0.5157
+appels d'oracle (énumération)              155            1    = relevé
+nœuds de recherche (énumération)         1862           18    = relevé
+tri certifié : ne conclut pas, le relevé termine ; accord des trois méthodes : oui
+100 renumérotations au hasard (min / médiane / max), accord : oui
+   gain, énumération : 7 / 14 / 35
+   appels d'oracle avant : 155 / 155 / 155
+   appels d'oracle relevé : 1 / 1 / 1
+   nœuds avant : 672 / 1427 / 3062
+   nœuds relevé : 18 / 18 / 18

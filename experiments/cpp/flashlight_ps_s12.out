@@ -1,0 +1,24 @@
+experiments/data/s12.txt : n = 12, 23 trous sur 66 paires (35 %), 6 valeurs distinctes
+ordre compatible : 1 2 3 4 5 6 7 8 9 10 12 11
+complétions minimales : 16
+ordres compatibles, à renversement près : 32
+plus petit PQ-arbre qui les contient ([ ] nœud Q, { } nœud P) : { [ 1 2 { 3 4 } { 5 6 } 7 { 8 9 } 10 ] { 11 12 } }
+ces ordres sont exactement ceux de cet arbre
+   d(1,6)=4 d(1,8)=6 d(1,9)=6 d(1,10)=6 d(1,11)=1 d(1,12)=2 d(2,4)=1 d(2,5)=4 d(2,7)=4 d(2,10)=6 d(2,12)=6 d(4,11)=6 d(4,12)=6 d(5,7)=1 d(6,7)=2 d(6,10)=3 d(8,9)=1 d(8,11)=6 d(8,12)=6 d(9,11)=6 d(9,12)=6 d(10,11)=6 d(10,12)=6
+   d(1,6)=4 d(1,8)=6 d(1,9)=6 d(1,10)=6 d(1,11)=1 d(1,12)=2 d(2,4)=2 d(2,5)=4 d(2,7)=4 d(2,10)=6 d(2,12)=6 d(4,11)=6 d(4,12)=6 d(5,7)=1 d(6,7)=2 d(6,10)=3 d(8,9)=1 d(8,11)=6 d(8,12)=6 d(9,11)=6 d(9,12)=6 d(10,11)=6 d(10,12)=6
+   d(1,6)=4 d(1,8)=6 d(1,9)=6 d(1,10)=6 d(1,11)=2 d(1,12)=1 d(2,4)=1 d(2,5)=4 d(2,7)=4 d(2,10)=6 d(2,12)=4 d(4,11)=6 d(4,12)=4 d(5,7)=1 d(6,7)=2 d(6,10)=3 d(8,9)=1 d(8,11)=6 d(8,12)=6 d(9,11)=6 d(9,12)=6 d(10,11)=6 d(10,12)=6
+   d(1,6)=4 d(1,8)=6 d(1,9)=6 d(1,10)=6 d(1,11)=2 d(1,12)=1 d(2,4)=2 d(2,5)=4 d(2,7)=4 d(2,10)=6 d(2,12)=4 d(4,11)=6 d(4,12)=6 d(5,7)=1 d(6,7)=2 d(6,10)=3 d(8,9)=1 d(8,11)=6 d(8,12)=6 d(9,11)=6 d(9,12)=6 d(10,11)=6 d(10,12)=6
+   d(1,6)=4 d(1,8)=6 d(1,9)=6 d(1,10)=6 d(1,11)=6 d(1,12)=6 d(2,4)=1 d(2,5)=4 d(2,7)=4 d(2,10)=6 d(2,12)=6 d(4,11)=6 d(4,12)=6 d(5,7)=1 d(6,7)=2 d(6,10)=3 d(8,9)=1 d(8,11)=1 d(8,12)=2 d(9,11)=1 d(9,12)=2 d(10,11)=1 d(10,12)=2
+
+                                          avant      relevé tri certifié
+énumération des complétions (ms)      82.2462       2.7089       2.7242
+existence d'un ordre (ms)                0.0300       0.0582       0.0560
+appels d'oracle (énumération)             1399           20    = relevé
+nœuds de recherche (énumération)        68134          520    = relevé
+tri certifié : ne conclut pas, le relevé termine ; accord des trois méthodes : oui
+100 renumérotations au hasard (min / médiane / max), accord : oui
+   gain, énumération : 18 / 26 / 60
+   appels d'oracle avant : 763 / 1303 / 1663
+   appels d'oracle relevé : 17 / 18 / 20
+   nœuds avant : 25087 / 47199 / 79856
+   nœuds relevé : 218 / 350 / 668

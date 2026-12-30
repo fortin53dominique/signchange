@@ -10,6 +10,7 @@
 \usepackage{lmodern}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{booktabs}
+\usepackage{tikz}
 \usepackage[margin=2.7cm]{geometry}
 \usepackage{url}
 \usepackage[colorlinks,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
@@ -1005,6 +1006,112 @@ by the Fiedler vector, plays no part in it. It satisfies (n) on all our
 complete Robinson instances, but on at most $14\%$ of them with $5\%$ of missing
 pairs, and on $82\%$ to $96\%$ after a local repair by adjacent
 transpositions; the certified sort needs no such starting order.
+
+\paragraph{Examples: the tree of all compatible orders.}
+The dissimilarity \texttt{s12} on $12$ elements has $23$ missing pairs out
+of $66$ (dots):
+\begin{align*}
+\small
+\begin{array}{r|*{12}{@{\ \ }c}}
+ & 1&2&3&4&5&6&7&8&9&10&11&12\\\hline
+1 & 0 & 4 & 4 & 4 & 6 & \cdot & 6 & \cdot & \cdot & \cdot & \cdot & \cdot\\
+2 & 4 & 0 & 2 & \cdot & \cdot & 4 & \cdot & 6 & 6 & \cdot & 6 & \cdot\\
+3 & 4 & 2 & 0 & 1 & 4 & 4 & 4 & 5 & 5 & 6 & 6 & 6\\
+4 & 4 & \cdot & 1 & 0 & 4 & 4 & 4 & 5 & 5 & 6 & \cdot & \cdot\\
+5 & 6 & \cdot & 4 & 4 & 0 & 2 & \cdot & 3 & 3 & 3 & 6 & 6\\
+6 & \cdot & 4 & 4 & 4 & 2 & 0 & \cdot & 3 & 3 & \cdot & 6 & 6\\
+7 & 6 & \cdot & 4 & 4 & \cdot & \cdot & 0 & 2 & 2 & 2 & 6 & 6\\
+8 & \cdot & 6 & 5 & 5 & 3 & 3 & 2 & 0 & \cdot & 1 & \cdot & \cdot\\
+9 & \cdot & 6 & 5 & 5 & 3 & 3 & 2 & \cdot & 0 & 1 & \cdot & \cdot\\
+10 & \cdot & \cdot & 6 & 6 & 3 & \cdot & 2 & 1 & 1 & 0 & \cdot & \cdot\\
+11 & \cdot & 6 & 6 & \cdot & 6 & 6 & 6 & \cdot & \cdot & \cdot & 0 & 2\\
+12 & \cdot & \cdot & 6 & \cdot & 6 & 6 & 6 & \cdot & \cdot & \cdot & 2 & 0\\
+\end{array}
+\end{align*}
+What the statistician wants in seriation is not one compatible order but
+the tree of all of them. Here the search finds $16$ least completions
+$\hat d_\sigma$. The union of their PQ-trees (\autoref{prop:union}) has $32$
+orders up to reversal, and it is the frontier of the single PQ-tree of
+\autoref{fig:s12}: the elements $1$ to $10$ are ordered up to the exchanges
+$3\leftrightarrow4$, $5\leftrightarrow6$ and $8\leftrightarrow9$, whereas the
+missing entries leave the pair $\{11,12\}$ free to stand at either end. As a
+PC-tree, with one more leaf that marks the ends of the order, its root is a
+P-node of degree three. Such a union is not a single tree in general.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=9mm,y=10mm,font=\small,
+  P/.style={circle,draw,inner sep=2.2pt},leaf/.style={inner sep=2pt}]
+\node[P] (r) at (6.2,3) {};
+\draw (0,1.88) rectangle (9.4,2.12);
+\draw (r) -- (4.7,2.12);
+\foreach \x/\l in {0.4/1,1.4/2,6.0/7,9.0/10} \draw (\x,1.88) -- (\x,0.25) node[leaf,below] {$\l$};
+\foreach \x/\a/\b in {2.7/3/4,4.5/5/6,7.5/8/9} {
+  \node[P] (q) at (\x,1.1) {};
+  \draw (\x,1.88) -- (q);
+  \draw (q) -- (\x-0.45,0.25) node[leaf,below] {$\a$};
+  \draw (q) -- (\x+0.45,0.25) node[leaf,below] {$\b$};}
+\node[P] (e) at (11,1.1) {};
+\draw (r) -- (e);
+\draw (e) -- (10.55,0.25) node[leaf,below] {$11$};
+\draw (e) -- (11.45,0.25) node[leaf,below] {$12$};
+\end{tikzpicture}
+\caption{The PQ-tree of the $32$ compatible orders of \texttt{s12} (up to
+reversal). The children of a circle (P-node) are permuted freely, those of the
+rectangle (Q-node) are only reversed.}\label{fig:s12}
+\end{figure}
+
+The second example, \texttt{u19}, has $19$ elements and $17$ missing pairs
+out of $171$. It is rigid: one least completion and one order, so that the tree
+is a single Q-node. The propagation finds it without any search, and so does the
+certified sort (\autoref{prop:certsort}). In \texttt{r19}, a close variant of
+\texttt{u19} ($12$ pairs differ, $14$ are missing), the exchange
+$2\leftrightarrow3$ stays free and the tree has one P-node. An independent
+enumeration of the orders satisfying (n) gives the same orders and the same
+number of least completions for the three examples (files
+\texttt{experiments/data/}).
+
+\autoref{tab:versus} measures the pruning due to the lifting, from the search
+with thresholds of \autoref{sec:oracle} to the same search with lifted
+patterns. On \texttt{s12} the oracle calls go from $1399$ to $20$, for $16$
+least completions, and the search nodes from $68134$ to $520$; on \texttt{u19}
+they go from $188$ and $2990$ to none. The cost depends on the labelling of the
+elements: over $100$ random relabellings the gain in time lies between $18$ and
+$60$ (median $26$) for \texttt{s12}, $26$ and $91$ (median $38$) for
+\texttt{u19}, $7$ and $35$ (median $14$) for \texttt{r19}. Deciding only
+whether an order exists takes at most one oracle call, and is two to three times
+as long with the propagation on these examples, but it does not give the tree.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{lrrrrrrrrrr}
+\toprule
+ & & & & \multicolumn{2}{c}{oracle calls} & \multicolumn{2}{c}{search nodes} & \multicolumn{2}{c}{time (ms)} & \\
+instance & $n$ & $b$ & $N$ & before & lifted & before & lifted & before & lifted & gain\\
+\midrule
+\texttt{s12} & 12 & 23 & 16 & 1399 & 20 & 68134 & 520 & 82.2 & 2.7 & 30\\
+\texttt{u19} & 19 & 17 & 1 & 188 & 0 & 2990 & 0 & 22.6 & 0.39 & 58\\
+\texttt{r19} & 19 & 14 & 1 & 155 & 1 & 1862 & 18 & 16.3 & 0.65 & 25\\
+\midrule
+random & 10 & 5 & 1 & 64.1 & 0 & 171 & 0 & 1.2 & 0.018 & 64\\
+random & 10 & 14 & 1.2 & 190 & 0.20 & 1099 & 1.8 & 3.1 & 0.027 & 116\\
+random & 12 & 7 & 1 & 109 & 0 & 299 & 0 & 3.1 & 0.055 & 56\\
+random & 12 & 20 & 1 & 297 & 0.020 & 1835 & 0.20 & 7.9 & 0.059 & 134\\
+random & 20 & 19 & 1 & 542 & 0 & 1574 & 0 & 65.1 & 0.57 & 114\\
+random & 20 & 57 & 1 & 1591 & 0 & 17101 & 0 & 223 & 0.61 & 364\\
+random & 30 & 44 & 1 & 2043 & 0 & 9731 & 0 & 866 & 3.0 & 287\\
+random & 30 & 131 & 1 & 5870 & 0 & 94649 & 0 & 3206 & 3.2 & 998\\
+\bottomrule
+\end{tabular}
+\caption{Pruning power of the lifting: all the least completions with the
+thresholds alone (before) and with the lifted patterns
+($b$ missing pairs, $N$ least completions). The examples are taken in their given
+labelling. Below the line, random Robinson
+dissimilarities (steps $\leq2$) with $10\%$ and $30\%$ of missing pairs, means
+over 50 instances for $n\leq12$, 20 for $n=20$ and 5 for $n=30$
+(\texttt{flashlight\_ps versus}).}\label{tab:versus}
+\end{table}
 
 What remains open is the same certificate for a prefix, where the
 propagation would start from the middle elements imposed by $P$ and could be
