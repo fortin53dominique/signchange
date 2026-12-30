@@ -1042,7 +1042,7 @@ P-node of degree three. Such a union is not a single tree in general.
 \centering
 \begin{tikzpicture}[x=9mm,y=10mm,font=\small,
   P/.style={circle,draw,inner sep=2.2pt},leaf/.style={inner sep=2pt}]
-\node[P] (r) at (6.2,3) {};
+\node[P] (r) at (8,3) {};
 \draw (0,1.88) rectangle (9.4,2.12);
 \draw (r) -- (4.7,2.12);
 \foreach \x/\l in {0.4/1,1.4/2,6.0/7,9.0/10} \draw (\x,1.88) -- (\x,0.25) node[leaf,below] {$\l$};
@@ -1051,10 +1051,10 @@ P-node of degree three. Such a union is not a single tree in general.
   \draw (\x,1.88) -- (q);
   \draw (q) -- (\x-0.45,0.25) node[leaf,below] {$\a$};
   \draw (q) -- (\x+0.45,0.25) node[leaf,below] {$\b$};}
-\node[P] (e) at (11,1.1) {};
+\node[P] (e) at (11.3,2) {};
 \draw (r) -- (e);
-\draw (e) -- (10.55,0.25) node[leaf,below] {$11$};
-\draw (e) -- (11.45,0.25) node[leaf,below] {$12$};
+\draw (e) -- (10.85,0.25) node[leaf,below] {$11$};
+\draw (e) -- (11.75,0.25) node[leaf,below] {$12$};
 \end{tikzpicture}
 \caption{The PQ-tree of the $32$ compatible orders of \texttt{s12} (up to
 reversal). The children of a circle (P-node) are permuted freely, those of the
