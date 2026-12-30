@@ -5,7 +5,7 @@
 ## Pour reprendre : bilan du 2026-12-24 (fin de session)
 
 **Point d'arrêt.** Dominique arrête le 2026-12-24, après les étapes 18 à 20 (motifs relevés, tri
-certifié, R4). Tout le travail scientifique est fusionné sur `main` (PR 1 à 24).
+certifié, R4). Tout le travail scientifique est fusionné sur `main` (PR 1 à 24 ; étape 21 dans la PR suivante).
 **À faire en premier : la relecture de la section 8.1** de `paper/pruning_threshold.pdf`
 (`sec:patterns` : `prop:patterns`, `lem:unique`, `prop:certsort`), fusionnée avant relecture.
 
@@ -420,6 +420,18 @@ pratique : peu de trous (sériation).
   ne conclut donc presque jamais, mais la propagation décide tout jusqu'à 20 % de trous (n ≥ 20).
 - Même explication (rigidité), gain bien moindre : temps ÷ 3 à 7 contre l'étape 17, dont la recherche
   n'avait déjà besoin que d'environ 3n nœuds. Exact : 1000/1000 instances.
+
+## Étape 21 — tableau avant / relevé, exemple s12 (`flashlight_ps versus`, `experiments/data/s12.txt`)
+
+Demande de Dominique (2026-12-30). « Avant » = seuils de l'étape 8, « relevé » = étape 18.
+
+- **Énumération des d̂** : n = 10, Robinson, ÷ 24 à 117 (5 à 30 % de trous) ; n = 30, ÷ 130 à 1000.
+- **Existence d'un ordre** : à peu près à égalité pour n ≤ 12 et peu de trous, puis le relevé est plus
+  lent (n = 30 : 3 à 7 fois). Le tri certifié est devant jusqu'à 10 % de trous, et souvent à 20 %.
+- **s12** (n = 12, 23 trous sur 66) : énumération ≈ 83 ms contre 2,7 ms (÷ 30), appels d'oracle 1399
+  contre 20 ; existence 0,030 ms contre 0,063 ms (relevé 2 fois plus lent) ; le tri ne conclut pas,
+  car l'ordre n'est pas unique. Contrôle indépendant : 32 ordres à renversement près, 16 d̂. Ce sont
+  1 2 {3,4} {5,6} 7 {8,9} 10, chaque paire dans les deux sens, avec {11,12} après 10 ou avant 1.
 
 ## Pistes de suite : historique
 

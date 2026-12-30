@@ -33,6 +33,8 @@
 //   ./build/flashlight_ps count > experiments/cpp/flashlight_ps_count.out   (estimation de N, étape 9)
 //   ./build/flashlight_ps lift > experiments/cpp/flashlight_ps_lift.out   (motifs relevés, étape 18)
 //   ./build/flashlight_ps fiedler > experiments/cpp/flashlight_ps_fiedler.out   (Fiedler + relevé, étape 19)
+//   ./build/flashlight_ps versus > experiments/cpp/flashlight_ps_versus.out   (tableau avant / relevé, étape 21)
+//   ./build/flashlight_ps versus matrice.txt [sim]   (même comparaison sur une matrice ; m ou NA = trou)
 //   ./build/flashlight_ps compare > experiments/cpp/flashlight_ps_compare.out   (contre completion_union, étape 12)
 
 #include <pctree/PCTree.h>
@@ -45,12 +47,14 @@
 #include <chrono>
 #include <cmath>
 #include <cstdio>
+#include <fstream>
 #include <functional>
 #include <map>
 #include <memory>
 #include <numeric>
 #include <random>
 #include <set>
+#include <sstream>
 #include <string>
 #include <vector>
 
@@ -1267,7 +1271,178 @@ void fiedlerMode(int part) {
 	}
 }
 
+// --- étape 21 : tableau comparatif avant / relevé / tri certifié ---------------------------
+
+struct Measure {
+	double tEnum[3] = {}, tRec[3] = {}; // ms : 0 = étape 8, 1 = relevé (étape 18), 2 = tri certifié puis relevé
+	long calls[2] = {}, nodes[2] = {};
+	bool sorted = false, agree = true, exists = false;
+	size_t leaves = 0;
+	Result lifted;
+	std::vector<int> order;
+};
+
+//! Reconnaissance relevée : propagation à la racine, puis oracle guidé si elle ne tranche pas.
+bool recognizeLifted(const Matrix& D, std::vector<int>& s) {
+	lifted::Lift<Dist> L(D, MISSING);
+	if (L.contradiction()) return false;
+	if (L.decided()) { s = L.order(); return fiedler::defects(s, D, MISSING) == 0; }
+	Stats st;
+	return realizableCorner(D, Pres{}, minKnown(D), st, -1, &L.between(), &s);
+}
+
+//! Meilleur temps (ms) sur plusieurs répétitions, pour les durées de l'ordre de la microseconde.
+template<class F>
+double bestTime(F f) {
+	using clk = std::chrono::steady_clock;
+	double best = 1e300, total = 0;
+	for (int r = 0; r < 15 && (r == 0 || total < 20); ++r) {
+		auto t0 = clk::now();
+		f();
+		double t = 1000 * std::chrono::duration<double>(clk::now() - t0).count();
+		best = std::min(best, t); total += t;
+	}
+	return best;
+}
+
+Measure measure(const Matrix& D) {
+	Measure m;
+	const Dist lo = minKnown(D);
+	Result a, c;
+	Stats sa, sb;
+	m.tEnum[0] = bestTime([&] { sa = Stats{}; a = flashlight(D, Oracle::Corner, sa); });
+	m.tEnum[1] = bestTime([&] { sb = Stats{}; LiftStats l; m.lifted = flashlightLifted(D, sb, l); });
+	m.tEnum[2] = bestTime([&] { c = enumerateShortcut(D, Proposer::CertifiedSort, m.sorted); });
+	m.calls[0] = sa.calls; m.calls[1] = sb.calls; m.nodes[0] = sa.nodes; m.nodes[1] = sb.nodes;
+	bool r[3];
+	m.tRec[0] = bestTime([&] { Stats s; r[0] = realizableCorner(D, Pres{}, lo, s); });
+	m.tRec[1] = bestTime([&] { r[1] = recognizeLifted(D, m.order); });
+	m.tRec[2] = bestTime([&] {
+		std::vector<int> s;
+		auto t = fiedler::certifiedSort(D, MISSING, s);
+		r[2] = t == fiedler::Sort::Undecided ? recognizeLifted(D, s) : t == fiedler::Sort::Unique;
+	});
+	m.leaves = m.lifted.leaves.size();
+	m.exists = r[1];
+	auto S = leafSet(D, m.lifted);
+	m.agree = r[0] == r[1] && r[1] == r[2] && r[0] == !S.empty() && leafSet(D, a) == S && leafSet(D, c) == S;
+	return m;
+}
+
+void versusMode() {
+	std::printf("== pruning par signchange : avant (étape 8, seuils), relevé (étape 18), tri certifié puis relevé (étape 19) ==\n");
+	std::printf("(mêmes instances ; ms, meilleur de plusieurs répétitions puis moyenne sur les instances ; gain = avant / autre)\n");
+	std::printf("famille       n trous (%%) inst |  #d̂ | appels avant  relevé | nœuds avant  relevé | ÉNUM. avant    relevé       tri |  gain relevé   tri | RECONN. avant  relevé     tri | gain relevé  tri | tri conclut | accord\n");
+	struct C { int fam, n, pct, inst; };
+	std::vector<C> cs;
+	for (int n : {8, 10, 12, 15, 20, 30})
+		for (int pct : {5, 10, 20, 30}) cs.push_back({0, n, pct, n <= 12 ? 50 : n <= 20 ? 20 : 5});
+	for (int fam : {3, 4, 1})
+		for (int pct : {5, 10, 20, 30})
+			if (fam != 1 || pct <= 20) cs.push_back({fam, 10, pct, 50});
+	for (auto c : cs) {
+		std::mt19937 rng(21000 + 100 * c.n + c.pct + 7 * c.fam);
+		int h = std::max(1, (int)std::lround(c.n * (c.n - 1) / 2.0 * c.pct / 100));
+		double e[3] = {}, r[3] = {}, calls[2] = {}, nodes[2] = {}, nd = 0;
+		int so = 0, ok = 0;
+		for (int t = 0; t < c.inst; ++t) {
+			Measure m = measure(instance(c.fam, c.n, h, rng));
+			for (int v = 0; v < 3; ++v) { e[v] += m.tEnum[v] / c.inst; r[v] += m.tRec[v] / c.inst; }
+			for (int v = 0; v < 2; ++v) { calls[v] += (double)m.calls[v] / c.inst; nodes[v] += (double)m.nodes[v] / c.inst; }
+			nd += (double)m.leaves / c.inst; so += m.sorted; ok += m.agree;
+		}
+		std::printf("%-12s %2d %5d %3d%% %4d | %4.1f | %12.1f %7.2f | %11.0f %7.1f | %11.4f %9.4f %9.4f | %12.1f %5.0f | %13.4f %7.4f %7.4f | %11.2f %4.1f | %8d/%-2d | %d/%d\n",
+				famName(c.fam), c.n, h, c.pct, c.inst, nd, calls[0], calls[1], nodes[0], nodes[1], e[0], e[1], e[2], e[0] / e[1], e[0] / e[2],
+				r[0], r[1], r[2], r[0] / r[1], r[0] / r[2], so, c.inst, ok, c.inst);
+		std::fflush(stdout);
+	}
+}
+
+//! Même comparaison sur une matrice lue dans un fichier : n lignes de n valeurs (espaces, virgules,
+//! points-virgules ou tabulations), trou = m, NA, NaN, ?, -, . ou *. Une étiquette peut précéder chaque
+//! ligne ; la notation Julia (nom=[ … ; … ], une ligne par rang) est acceptée. Seul l'ordre des valeurs compte : elles sont remplacées par leurs rangs. similarity :
+//! grandes valeurs = proches.
+int versusFile(const std::string& path, bool similarity) {
+	std::ifstream in(path);
+	if (!in) { std::fprintf(stderr, "fichier illisible : %s\n", path.c_str()); return 1; }
+	std::vector<std::vector<std::string>> rows;
+	for (std::string line; std::getline(in, line);) {
+		if (auto b = line.find('['); b != std::string::npos) line.erase(0, b + 1); // notation Julia : nom=[
+		for (char& ch : line)
+			if (ch == ']' || ch == ',' || ch == ';' || ch == '\t' || ch == '\r') ch = ' ';
+		std::istringstream is(line);
+		std::vector<std::string> r;
+		for (std::string w; is >> w;) r.push_back(w);
+		if (!r.empty() && r[0][0] != '#') rows.push_back(r);
+	}
+	const int n = rows.size();
+	if (n < 4 || n > 64) { std::fprintf(stderr, "il faut entre 4 et 64 lignes (lues : %d)\n", n); return 1; }
+	std::vector<std::string> name(n);
+	std::vector<std::vector<double>> X(n, std::vector<double>(n, NAN));
+	for (int i = 0; i < n; ++i) {
+		int off = (int)rows[i].size() - n;
+		if (off != 0 && off != 1) { std::fprintf(stderr, "ligne %d : %zu champs au lieu de %d\n", i + 1, rows[i].size(), n); return 1; }
+		name[i] = off ? rows[i][0] : std::to_string(i + 1);
+		for (int j = 0; j < n; ++j) {
+			const std::string& w = rows[i][j + off];
+			if (i == j || w == "m" || w == "NA" || w == "NaN" || w == "nan" || w == "?" || w == "-" || w == "." || w == "*") continue;
+			char* end;
+			double v = std::strtod(w.c_str(), &end);
+			if (*end || !std::isfinite(v)) { std::fprintf(stderr, "ligne %d, colonne %d : « %s » n'est pas un nombre\n", i + 1, j + 1, w.c_str()); return 1; }
+			X[i][j] = similarity ? -v : v;
+		}
+	}
+	std::set<double> vals;
+	for (int i = 0; i < n; ++i)
+		for (int j = i + 1; j < n; ++j) {
+			if (std::isnan(X[i][j])) X[i][j] = X[j][i]; // valeur donnée d'un seul côté
+			else if (!std::isnan(X[j][i]) && X[i][j] != X[j][i]) {
+				std::fprintf(stderr, "matrice non symétrique en (%d,%d)\n", i + 1, j + 1);
+				return 1;
+			}
+			if (!std::isnan(X[i][j])) vals.insert(X[i][j]);
+		}
+	if (vals.empty()) { std::fprintf(stderr, "aucune valeur connue\n"); return 1; }
+	std::vector<double> rank(vals.begin(), vals.end());
+	Matrix D(n, std::vector<Dist>(n, 0));
+	int h = 0;
+	for (int i = 0; i < n; ++i)
+		for (int j = i + 1; j < n; ++j) {
+			bool miss = std::isnan(X[i][j]);
+			h += miss;
+			D[i][j] = D[j][i] = miss ? MISSING : 1 + (std::lower_bound(rank.begin(), rank.end(), X[i][j]) - rank.begin());
+		}
+	Measure m = measure(D);
+	std::printf("%s : n = %d, %d trous sur %d paires (%.0f %%), %zu valeurs distinctes\n", path.c_str(), n, h, n * (n - 1) / 2,
+			200.0 * h / (n * (n - 1)), vals.size());
+	if (!m.exists) std::printf("aucun ordre compatible : la matrice n'est complétable en Robinson pour aucun ordre\n");
+	else {
+		std::printf("ordre compatible :");
+		for (int x : m.order) std::printf(" %s", name[x].c_str());
+		std::printf("\ncomplétions minimales : %zu\n", m.leaves);
+		int shown = 0;
+		for (auto& leaf : m.lifted.leaves) {
+			if (!h || ++shown > 5) break;
+			std::printf("  ");
+			for (auto& [p, v] : leaf) std::printf(" d(%s,%s)=%g", name[p.first].c_str(), name[p.second].c_str(), similarity ? -rank[v - 1] : rank[v - 1]);
+			std::printf("\n");
+		}
+	}
+	std::printf("\n%-34s %12s %12s %12s\n", "", "avant", "relevé", "tri certifié");
+	std::printf("%-35s %12.4f %12.4f %12.4f\n", "énumération des complétions (ms)", m.tEnum[0], m.tEnum[1], m.tEnum[2]);
+	std::printf("%-34s %12.4f %12.4f %12.4f\n", "existence d'un ordre (ms)", m.tRec[0], m.tRec[1], m.tRec[2]);
+	std::printf("%-35s %12ld %12ld %12s\n", "appels d'oracle (énumération)", m.calls[0], m.calls[1], m.sorted ? "0" : "= relevé");
+	std::printf("%-35s %12ld %12ld %12s\n", "nœuds de recherche (énumération)", m.nodes[0], m.nodes[1], m.sorted ? "0" : "= relevé");
+	std::printf("tri certifié : %s ; accord des trois méthodes : %s\n", m.sorted ? "conclut seul" : "ne conclut pas, le relevé termine", m.agree ? "oui" : "NON");
+	return 0;
+}
+
 int main(int argc, char** argv) {
+	if (argc > 1 && std::string(argv[1]) == "versus") {
+		if (argc > 2) return versusFile(argv[2], argc > 3 && std::string(argv[3]) == "sim");
+		versusMode();
+		return 0;
+	}
 	if (argc > 1 && std::string(argv[1]) == "fiedler") { fiedlerMode(argc > 2 ? std::atoi(argv[2]) : -1); return 0; }
 	if (argc > 1 && std::string(argv[1]) == "lift") { liftMode(argc > 2 ? std::atoi(argv[2]) : -1, argc > 3 ? std::atoi(argv[3]) : -1); return 0; }
 	if (argc > 1 && std::string(argv[1]) == "count") { countMode(); return 0; }

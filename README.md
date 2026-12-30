@@ -137,6 +137,10 @@ The order is lifted to its patterns on quadruples (12 orders up to reversal). A 
 
 Why is the search so fast with few missing pairs? The mode compares two ways to finish without a search: the Fiedler order, repaired and proved unique by n − 2 local certificates, and a certified sort, which uses no spectral information (each comparison is an intersection of quadruple certificates, O(n² log n)). It also measures where the decisions come from, with ultrametrics as a negative control. The certified sort concludes on nearly all Robinson instances up to 20 % of missing pairs and most at 30 %; the raw Fiedler order is exact only without missing pairs. Parts: `fiedler 0` validation, `1` origin of the decisions, `2` starting orders, `3` times. Output in `cpp/flashlight_ps_fiedler.out`.
 
+#### Before and after the lifting (mode `versus`)
+
+`flashlight_ps versus` compares, on the same incomplete instances, the search with thresholds, the lifted search and the certified sort, separately for the enumeration of the least completions and for the existence of an order. `flashlight_ps versus matrix.txt [sim]` does it on one matrix (`m`, `NA` or `?` for a missing entry, one line per row, Julia notation accepted; `sim` for similarities). Outputs in `cpp/flashlight_ps_versus.out` and, for the example `data/s12.txt`, `cpp/flashlight_ps_s12.out`.
+
 ### `cpp/r4_lift.cpp`: lifted patterns for the four-point condition
 
 The same lifting for R4. For a fixed order the greatest completion is computed exactly by a fixed point. The program checks it against brute force, measures the size of the smallest certificate, compares the rigidity of R3 and R4, and times the search of all completable orders against the search of `checkB8.jl` (rewritten in C++). It is standalone: `g++ -O2 -std=c++17 experiments/cpp/r4_lift.cpp -o build/r4_lift`. Output in `cpp/r4_lift.out`.
