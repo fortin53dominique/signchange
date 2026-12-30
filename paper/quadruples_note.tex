@@ -1,0 +1,186 @@
+%% quadruples_note.tex -- step 22: why the lifted patterns prune so much (R3), and what is left for R4.
+%% Written to be inserted in Section 8.1 of pruning_threshold.tex once reread. Compile twice with pdflatex.
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[margin=2.7cm]{geometry}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem*{observed}{Observed, not proved}
+\usepackage[colorlinks,linkcolor=blue]{hyperref}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\title{Why quadruples are almost always enough}
+\author{Working note for Section 8.1 of \emph{pruning\_threshold}}
+\date{30 December 2026}
+\begin{document}
+\maketitle
+
+Notation of \emph{pruning\_threshold}: $D$ has missing pairs $Z$, $b=\abs Z$,
+known values $W$; $C(D)$ is the set of completable orders, up to reversal; $N$ is
+the number of least completions $\hat d_\sigma$; (n) is the nesting condition,
+which characterizes $C(D)$ (Theorem 3.5); the propagation is the one of
+Proposition 8.2. ``$z$ is excluded between $x$ and $y$'' means that no pattern left
+by the propagation puts $z$ between them. This is then true in every order of $C(D)$.
+In all statements $n\ge4$ and $C(D)\neq\emptyset$.
+
+\section{What the two searches pay}
+\begin{proposition}\label{count}
+Let $R_k$ be the number of distinct restrictions of the $\hat d_\sigma$ to the
+first $k$ missing pairs. The search with thresholds makes exactly
+$1+\abs W\sum_{k<b}R_k$ oracle calls. The lifted search makes at most $N+E$
+calls, where $E$ is the number of unrealizable prescriptions that it meets and
+that the propagation does not refute.
+\end{proposition}
+\begin{proof}
+The first search calls the oracle at the root and on the $\abs W$ children of
+every realizable prescription of depth $k<b$, and these are the $R_k$
+restrictions. In the lifted search a call answers no at most $E$ times. When it
+answers yes, it returns an order whose least completion agrees with the prescription;
+no least completion found earlier does, otherwise the call would have been
+skipped. So it is a new one, which happens at most $N$ times.
+\end{proof}
+For $N=1$ the first count is $1+b\abs W$: $1+17\cdot11=188$ for \texttt{u19} and
+$1+14\cdot11=155$ for \texttt{r19}, as measured. For \texttt{s12} the lifted search makes
+$20=16+4$ calls. The gain is therefore the replacement of
+$\abs W\sum_kR_k$ by $N$, as far as $E$ is small.
+
+\section{$R_3$: two sufficient conditions}
+\begin{proposition}[one order left]\label{rigid}
+If the propagation on $D$ leaves one middle element in every triple, then it
+refutes every unrealizable prescription: $E=0$.
+\end{proposition}
+\begin{proof}
+Only the middle elements of the $\sigma\in C(D)$ are left, hence only its patterns.
+Prescribing $v$ can only remove patterns. If $\sigma$ does not realize $v$, either (n) fails
+for $D_v$: an inverted nesting, on at most four elements, forbids the pattern of
+$\sigma$ on a quadruple, which has no pattern left; or some prescribed pair has no
+witness along $\sigma$, and none is possible since the elements between two others
+are known exactly.
+\end{proof}
+
+When several orders remain, call \emph{block} a set $S$ such that every $z\notin S$
+is excluded between any two elements of $S$. A block is an interval of every order of $C(D)$.
+
+\begin{theorem}[certified tree]\label{tree}
+The blocks are the intervals common to all the orders of a PQ-tree $T$, and
+$C(D)\subseteq F(T)$. Moreover $C(D)=F(T)$ if and only if $T$ induces no pattern
+forbidden by $D$ on any quadruple.
+\end{theorem}
+\begin{proof}
+Let $A,B$ be blocks that overlap, $w\in A\cap B$. If $x\in A\setminus B$, $y\in B\setminus A$ and
+$z\notin A\cup B$, then $z$ is excluded between $x,w$ and between $w,y$, hence, on
+the quadruple $\{x,w,y,z\}$, between $x$ and $y$: $A\cup B$ is a block. $A\cap B$ is
+clearly one. If $x,y\in A\setminus B$ and $z\in A\cap B$ is between them, take $u\in B\setminus A$:
+it is not between $x$ and $y$, so $x$ or $y$ is between $z$ and $u$, which are in the
+block $B$, a contradiction on $\{x,y,z,u\}$: $A\setminus B$ is a block. The blocks are intervals of
+any $\sigma\in C(D)$ and this family is closed under these operations, so it is the
+family of common intervals of a PQ-tree $T$ (Booth and Lueker), whose
+orders are all those that keep every block an interval. This gives $C(D)\subseteq F(T)$.
+Every pattern that $T$ induces on a quadruple extends to an order of $F(T)$. If none is
+forbidden, all these orders satisfy (n) and are completable; if one is, some order
+of $F(T)$ is not completable.
+\end{proof}
+Once one compatible order is known, $T$ and the test cost $O(n^4)$: the tree of all
+the orders is obtained \emph{without enumerating} the least completions. For
+\texttt{s12} it is the tree of the $32$ orders, certified.
+
+The next condition bears on the missing pairs themselves.
+\begin{theorem}[connected balls]\label{balls}
+Let $D$ be obtained by deleting entries of a complete Robinson dissimilarity
+$D_0$. For a ball $S$ of $D_0$ and $z\notin S$, let $G_z(S)$ be the graph on $S$ joining
+$y,y'$ when $z$ is excluded between them (by one quadruple of $D$, or by the
+propagation). If all the graphs $G_z(S)$ are connected, then
+$C(D)=C(D_0)$: the missing entries lose nothing, and \autoref{tree} certifies the tree.
+\end{theorem}
+\begin{proof}
+$C(D_0)\subseteq C(D)$ since $D_0$ completes $D$. Let $\rho\in C(D)$. Two adjacent elements of
+$G_z(S)$ are on the same side of $z$ in $\rho$, hence all of $S$ is, for every
+$z\notin S$: $S$ is an interval of $\rho$. An order in which all the balls of $D_0$
+are intervals is compatible with $D_0$. Finally adjacency is transitive for the propagation (quadruple
+$\{y,y',y'',z\}$), so the balls are blocks, $F(T)\subseteq C(D_0)$ and $C(D)=F(T)$.
+\end{proof}
+\begin{corollary}[no missing entry]
+If $D$ is complete and Robinson, quadruples always give the exact tree.
+\end{corollary}
+\begin{proof}
+For $S$ a ball of centre $x$ and $z\notin S$, $d(x,z)>d(x,y)$ for all $y\in S$, so $z$ is excluded
+between $x$ and $y$: $G_z(S)$ contains a star.
+\end{proof}
+This is the redundancy behind the gain. Without missing entries the graphs contain a star, and
+a connected graph is all that is needed. A few missing pairs remove edges, but every other element of
+the ball may provide another path.
+
+\begin{observed}
+(i) On random instances with $n\le20$, $E$ is at most $0.35\%$ of the
+unrealizable prescriptions met, ultrametrics included. (ii) All the prescriptions missed, on \texttt{s12} and on
+the random instances, are refuted by also trying the possible witnesses of one or two prescribed pairs: the loss observed comes
+from the choice between several witnesses, not from the quadruples. (iii) Among $6614$ instances with a compatible order
+($n=8$ and $12$), the orders form a single tree in $4630$, and \autoref{tree} certifies $4629$ of them. The remaining one shows that
+the propagation is not complete, as expected since the problem is NP-complete.
+\end{observed}
+
+\section{$R_4$}
+For $R_4$, a pattern $abce$ is allowed when its restriction to the four elements is
+completable: $\max(ab,ce)\le\max(ac,be)\le\max(ae,bc)$, and also, through a missing $ac$ or $be$, $\max(ab,ce)\le\max(ae,bc)$.
+\begin{proposition}[weaker quadruples]\label{two}
+Every quadruple has at least two patterns allowed by $R_4$, $abce$ and $baec$ for some
+labelling. So no quadruple refutes alone, and none decides a middle element alone.
+\end{proposition}
+\begin{proof}
+Complete the quadruple and sort the maxima of its three matchings. A pattern $abce$ asks for
+$(ab|ce)$, $(ac|be)$, $(ae|bc)$ in this order, and so does $baec$. The middle elements of $abce$ and
+$baec$ differ on each of the four triples.
+\end{proof}
+For $R_3$, a quadruple may leave one pattern, or none. Fewer contradictory
+configurations means weaker certificates: two quadruples must be crossed.
+
+\begin{proposition}[one order for $R_4$]\label{r4}
+Let $n\ge5$ and let $\sigma$ be $R_4$-completable. If, for $i=1,\dots,n-3$, only
+$\sigma_i\sigma_{i+1}\sigma_{i+2}\sigma_{i+3}$ and $\sigma_{i+1}\sigma_i\sigma_{i+3}\sigma_{i+2}$ are allowed on
+these four elements, then $\sigma$ is, up to reversal, the only $R_4$-completable order.
+\end{proposition}
+\begin{proof}
+Write $i$ for $\sigma_i$. For $2\le i\le n-3$, the quadruple starting at $i-1$ leaves
+$i+1$ or $i+2$ in the middle of $\{i,i+1,i+2\}$, the one starting at $i$ leaves $i+1$ or $i$:
+it is $i+1$. Then $3$ between $2$ and $4$ selects the pattern $1234$, so $2$ is between $1$ and $3$, and likewise at the other end.
+All consecutive triples are decided, and the order follows as in Lemma 8.3.
+\end{proof}
+\autoref{tree} also has an $R_4$ form: $C(D)\subseteq F(T)$, with equality if the patterns
+induced by $T$ are allowed for one complete $R_4$ completion of $D$. \autoref{balls} holds for any complete $R_4$ matrix $D_0$
+whose orders form a PQ-tree, with the blocks of this tree in place of the balls, for $C(D)=C(D_0)$.
+
+Proposition~\ref{rigid} \emph{fails} for $R_4$: a conflict can need five elements. In the order $1,\dots,5$, let
+$d_{14}$ and $d_{25}$ be missing and
+\[
+d_{12}=d_{13}=d_{15}=2,\quad d_{23}=1,\ d_{24}=3,\quad d_{34}=1,\ d_{35}=2,\ d_{45}=2 .
+\]
+$\{1,2,3,4\}$ gives $d_{14}\ge3$ and $\{1,3,4,5\}$ gives $d_{14}\le2$, but each quadruple is completable.
+Once one order is left, the greatest completion along it still decides every value in polynomial
+time, so no search is needed, but this is no longer a certificate on four elements.
+
+\begin{observed}
+Share of what the root propagation misses, $n=7$ ($21$ pairs), $150$ instances per entry, checked by brute force. \emph{Positions}:
+``$z$ between $x$ and $y$'' true in no completable order. \emph{Values}: a known value impossible in a missing pair.
+\begin{center}\small
+\begin{tabular}{llrrrrrr}
+\toprule
+ & missing pairs & 2 & 4 & 6 & 8 & 10 & 12\\
+\midrule
+$R_3$, Robinson & positions & 0.00\% & 0.00\% & 0.00\% & 0.00\% & 0.99\% & 0.98\%\\
+$R_3$, Robinson & values & 0.00\% & 0.00\% & 0.00\% & 0.00\% & 0.03\% & 0.00\%\\
+$R_4$, Robinson & positions & 0.00\% & 0.19\% & 0.94\% & 3.48\% & 15.44\% & 36.58\%\\
+$R_4$, Robinson & values & 0.00\% & 0.47\% & 0.97\% & 2.64\% & 8.40\% & 21.52\%\\
+$R_4$, $R_4$ only & positions & 0.00\% & 0.10\% & 0.85\% & 4.04\% & 13.98\% & 30.47\%\\
+$R_4$, $R_4$ only & values & 0.00\% & 0.14\% & 1.04\% & 2.41\% & 6.13\% & 12.00\%\\
+\bottomrule
+\end{tabular}
+\end{center}
+With $n\ge20$ and at most $20\%$ of missing pairs the propagation leaves one order in at least $96\%$ of the instances for $R_4$, and in all of them for $R_3$.
+The hypothesis of Proposition~\ref{r4} is seldom met (never beyond $10\%$ of missing pairs): most orders are certified by longer propagations, for which we have no
+condition bearing on the missing pairs alone.
+\end{observed}
+\end{document}

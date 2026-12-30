@@ -92,7 +92,8 @@ uint16_t allowedPatterns(const std::vector<std::vector<Dist>>& D, Dist missing, 
 //! Même chose pour la condition à quatre points R4 : a < b < c < e exige
 //! max(ab,ce) ≤ max(ac,be) ≤ max(ae,bc). Un motif n'est interdit que si une paire connue de
 //! gauche dépasse les DEUX paires connues de droite : sinon les trous du quadruplet se
-//! remplissent. Contrairement à (n), l'absence de motif interdit ne suffit pas à compléter.
+//! remplissent (la première paire se compare aussi à la dernière, par transitivité) : la règle est
+//! exacte sur quatre éléments. Contrairement à (n), l'absence de motif interdit ne suffit pas à compléter.
 template<class Dist>
 uint16_t allowedPatternsR4(const std::vector<std::vector<Dist>>& D, Dist missing, int e0, int e1, int e2, int e3) {
 	const Tables& tb = tables();
@@ -104,7 +105,8 @@ uint16_t allowedPatternsR4(const std::vector<std::vector<Dist>>& D, Dist missing
 	uint16_t r = 0;
 	for (int p = 0; p < 12; ++p) {
 		int a = e[tb.pat[p][0]], b = e[tb.pat[p][1]], c = e[tb.pat[p][2]], f = e[tb.pat[p][3]];
-		if (!(above(a, b, a, c, b, f) || above(c, f, a, c, b, f) || above(a, c, a, f, b, c) || above(b, f, a, f, b, c)))
+		if (!(above(a, b, a, c, b, f) || above(c, f, a, c, b, f) || above(a, c, a, f, b, c) || above(b, f, a, f, b, c) ||
+				above(a, b, a, f, b, c) || above(c, f, a, f, b, c))) // à travers un trou de ac, bf (étape 22)
 			r |= 1 << p;
 	}
 	return r;
@@ -166,6 +168,35 @@ public:
 	}
 
 	void undo(size_t mark, int x, int y) {
+		rewind(mark);
+		Dp_[x][y] = Dp_[y][x] = miss_;
+		wit_.pop_back();
+	}
+
+	//! Diagnostic (étape 22) : pour un trou prescrit v > m, l'une des paires connues de valeur v doit
+	//! être emboîtée ; true si, pour un même trou, chaque choix est réfuté (en `depth` choix au plus).
+	bool refutedByWitnesses(int depth) {
+		if (depth == 0) return false;
+		for (size_t i = 0; i < wit_.size(); ++i) {
+			auto w = wit_[i];
+			if (w.v == miss_) continue;
+			uint64_t in = B_[w.x][w.y] | 1ULL << w.x | 1ULL << w.y;
+			bool all = true;
+			for (auto& q : byValue_[w.v]) {
+				if (!(in >> q.first & 1) || !(in >> q.second & 1)) continue;
+				size_t mark = trail_.size();
+				bool ok = forceMiddle(w.x, q.first, w.y) && forceMiddle(w.x, q.second, w.y);
+				if (!ok) clearQueue();
+				ok = ok && propagate() && !refutedByWitnesses(depth - 1);
+				rewind(mark);
+				if (ok) { all = false; break; }
+			}
+			if (all) return true;
+		}
+		return false;
+	}
+
+	void rewind(size_t mark) {
 		while (trail_.size() > mark) {
 			auto& c = trail_.back();
 			if (c.quad) Q_[c.idx] = c.old;
@@ -176,8 +207,6 @@ public:
 			}
 			trail_.pop_back();
 		}
-		Dp_[x][y] = Dp_[y][x] = miss_;
-		wit_.pop_back();
 	}
 
 	//! Bornes de d̂(x,y) valables pour tous les ordres restants : lo = plus grande paire
