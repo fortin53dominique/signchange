@@ -43,6 +43,7 @@
 \newaliascnt{remark}{theorem}
 \newtheorem{remark}[remark]{Remark}
 \aliascntresetthe{remark}
+\providecommand*{\theoremautorefname}{Theorem}
 \providecommand*{\propositionautorefname}{Proposition}
 \providecommand*{\lemmaautorefname}{Lemma}
 \providecommand*{\corollaryautorefname}{Corollary}
@@ -142,7 +143,9 @@ enumeration strongly:
 \item the certificates of the lifted system of a fixed order involve at most
   four elements; lifting the order itself to its patterns on quadruples
   combines them into one linear certificate for all the orders, which
-  replaces most oracle calls (\autoref{sec:patterns}).
+  replaces most oracle calls; it leaves at most one call per least completion
+  and per wrong value missed, and it certifies the PQ-tree of all the orders under
+  conditions that can be checked (\autoref{sec:patterns}).
 \end{itemize}
 \paragraph{Static versus dynamic thresholds.}
 The sign change count was first used for visualization \cite{QapSign}:
@@ -1113,7 +1116,130 @@ over 50 instances for $n\leq12$, 20 for $n=20$ and 5 for $n=30$
 (\texttt{flashlight\_ps versus}).}\label{tab:versus}
 \end{table}
 
-What remains open is the same certificate for a prefix, where the
+\paragraph{Why quadruples are almost always enough.}
+The gain of the lifting can be explained, and proved under conditions that can be
+checked. We write $C(D)$ for the set of completable orders of $D$, up to reversal, and assume that
+it is not empty and $n\geq4$. We say that $z$ is \emph{excluded} between $x$ and $y$ if no
+pattern left by the propagation on $D$ puts $z$ between them; by the proof of
+\autoref{prop:patterns}, this then holds in every order of $C(D)$.
+
+\begin{proposition}[what the two searches pay]\label{prop:pay}
+Let $R_k$ be the number of distinct restrictions of the $\hat d_\sigma$ to the
+first $k$ missing pairs. The search of \autoref{sec:enumeration} makes exactly
+$1+\abs{W}\sum_{k<b}R_k$ oracle calls. The search with lifted patterns makes at
+most $N+E$ calls, where $E$ is the number of unrealizable prescriptions that it
+meets and that the propagation does not refute.
+\end{proposition}
+\begin{proof}
+The first search calls the oracle at the root and on the $\abs{W}$ children of
+every realizable prescription of depth $k<b$; these are the $R_k$ restrictions
+(\autoref{prop:flashlight}). In the lifted search, the oracle answers no at most $E$
+times. When it answers yes, it returns an order whose least completion agrees
+with the prescription, while no least completion found earlier does,
+otherwise the call would have been skipped. So this least completion is a new
+one, which happens at most $N$ times.
+\end{proof}
+
+For $N=1$ the first count is $1+b\abs{W}$, that is $1+17\cdot11=188$ for
+\texttt{u19} and $1+14\cdot11=155$ for \texttt{r19}. For \texttt{s12} the
+lifted search makes $20=16+4$ calls. The lifting thus replaces
+$\abs{W}\sum_kR_k$ by $N$, as far as $E$ is small.
+
+\begin{proposition}[one order left]\label{prop:rigid}
+If the propagation on $D$ leaves one middle element in every triple, it refutes
+every unrealizable prescription, i.e.\ $E=0$.
+\end{proposition}
+\begin{proof}
+By \autoref{prop:patterns}, $C(D)$ is reduced to one order $\sigma$, and only the
+patterns of $\sigma$ are left. Prescribing $v$ can only remove patterns. If
+$\sigma$ does not realize $v$, either (n) fails for $D_v$, and an inverted nesting, on at most
+four elements, forbids the pattern of $\sigma$ on a quadruple, which has no
+pattern left; or some prescribed pair has no witness along $\sigma$, and none is
+possible, since the elements between two others are known exactly.
+\end{proof}
+
+When several orders remain, call \emph{block} a set $S$ such that every
+$z\notin S$ is excluded between any two elements of $S$. A block is an interval
+of every order of $C(D)$.
+
+\begin{theorem}[certified tree]\label{thm:tree}
+The blocks are the common intervals of the orders of a PQ-tree $T$, and
+$C(D)\subseteq F(T)$, where $F(T)$ is the frontier of $T$. Moreover $C(D)=F(T)$ iff $T$
+induces no forbidden pattern on any quadruple.
+\end{theorem}
+\begin{proof}
+Let $A$ and $B$ be blocks that overlap and $w\in A\cap B$. If $x\in A\setminus B$,
+$y\in B\setminus A$ and $z\notin A\cup B$, then $z$ is excluded between $x$ and $w$
+and between $w$ and $y$, hence, on the quadruple $\{x,w,y,z\}$, between $x$ and
+$y$; so $A\cup B$ is a block. $A\cap B$ is clearly a block. Let now
+$x,y\in A\setminus B$ and $z\in A\cap B$, and take $u\in B\setminus A$. In a pattern of
+$\{x,y,z,u\}$ with $z$ between $x$ and $y$, $u$ is not between $x$ and $y$, so $x$ or $y$ is
+between $z$ and $u$, which are in $B$: the pattern has been removed, and
+$A\setminus B$ is a block. The blocks are intervals of any $\sigma\in C(D)$, and
+their family is closed under these operations. It is therefore the family of
+common intervals of a PQ-tree $T$, whose orders are all those that keep every
+block an interval \cite{BoothLueker1976}, which gives $C(D)\subseteq F(T)$. Every
+pattern that $T$ induces on a quadruple extends to an order of $F(T)$. If none is
+forbidden, all these orders satisfy (n), hence are completable by
+\autoref{thm:resultB}; if one is, some order of $F(T)$ is not completable.
+\end{proof}
+
+Once one compatible order is known, the tree $T$ and the test take $O(n^4)$
+operations. The tree of all the compatible orders is then obtained \emph{without
+enumerating} the least completions: the tree of \autoref{fig:s12} is certified in
+this way, about $25$ times faster than by the lifted enumeration
+(\texttt{flashlight\_ps tree}). The next condition bears on the missing pairs
+themselves.
+
+\begin{theorem}[connected balls]\label{thm:balls}
+Let $D$ be obtained by deleting entries of a complete Robinson dissimilarity
+$D_0$. For a ball $S$ of $D_0$ and $z\notin S$, let $G_z(S)$ be the graph on $S$ in
+which $y$ and $y'$ are adjacent when $z$ is excluded between them. If all the graphs
+$G_z(S)$ are connected, then $C(D)=C(D_0)$, and \autoref{thm:tree} certifies the
+tree.
+\end{theorem}
+\begin{proof}
+$C(D_0)\subseteq C(D)$ since $D_0$ is a completion of $D$. Let $\rho\in C(D)$. Two
+adjacent elements of $G_z(S)$ are on the same side of $z$ in $\rho$, hence all the
+elements of $S$ are, for every $z\notin S$, and $S$ is an interval of $\rho$. An order in which
+every ball of $D_0$ is an interval is compatible with $D_0$, so $C(D)=C(D_0)$.
+Finally, if $z$ is excluded between $y,y'$ and between $y',y''$, it is
+excluded between $y$ and $y''$ on the quadruple $\{y,y',y'',z\}$; so the balls are blocks,
+and $F(T)\subseteq C(D_0)=C(D)\subseteq F(T)$.
+\end{proof}
+
+\begin{corollary}\label{cor:complete}
+If $D$ is complete and Robinson, the quadruples give exactly its PQ-tree.
+\end{corollary}
+\begin{proof}
+Let $S$ be a ball of centre $x$ and $z\notin S$. For $y\in S$, $d(x,z)>d(x,y)$, so $z$ is excluded
+between $x$ and $y$: $G_z(S)$ contains a star of centre $x$.
+\end{proof}
+
+This is the redundancy behind the gain: without missing entries each graph contains a
+star, whereas connectedness is enough. Missing pairs remove edges, but other elements
+of the ball may provide another path. The propagation remains a
+relaxation, and the following is observed, not proved. On random instances with
+$n\leq20$, ultrametrics included, and on the three examples, $E$ is at most $0.35\%$ of the
+unrealizable prescriptions met. Those missed are all refuted by trying in addition the possible
+witnesses of one or two prescribed pairs, so that the loss comes from the choice between several
+witnesses. Among $6614$ instances with a completable order ($n=8$ and $12$), the orders form a
+single PQ-tree in $4630$, and \autoref{thm:tree} certifies $4629$ of them
+(\texttt{flashlight\_ps certify}). The trees agree with an independent brute force on
+$800$ instances with $n=7$.
+
+\begin{remark}[$R_4$, open]\label{rem:r4open}
+For the four-point condition of \autoref{sec:r4} the same lifting is weaker. A quadruple
+always keeps at least two patterns: sorting the three matchings of a completion by their maxima gives an allowed
+pattern $a,b,c,e$, and $b,a,e,c$ has the same matchings in the same order; these two have different middle elements in every triple. No quadruple then refutes or decides
+anything alone. Moreover \autoref{prop:rigid} fails, since a conflict
+along a given order may need five elements as soon as two entries are missing. A few
+missing entries are still well tolerated in our experiments (\texttt{r4\_lift}), through
+longer propagations. A sufficient condition on the missing pairs
+under which the quadruples decide $R_4$ is left open.
+\end{remark}
+
+Also open is the same certificate for a prefix, where the
 propagation would start from the middle elements imposed by $P$ and could be
 compared with (P1)--(P3) and the $2\times2$ patterns.
 

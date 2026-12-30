@@ -7,7 +7,7 @@
 **Point d'arrêt.** Dominique arrête le 2026-12-24, après les étapes 18 à 20 (motifs relevés, tri
 certifié, R4). Tout le travail scientifique est fusionné sur `main` (PR 1 à 24 ; étape 21 dans la PR suivante).
 **À faire en premier : la relecture de la section 8.1** de `paper/pruning_threshold.pdf`
-(`sec:patterns` : `prop:patterns`, `lem:unique`, `prop:certsort`), fusionnée avant relecture.
+(`sec:patterns` : `prop:patterns`, `lem:unique`, `prop:certsort`, puis `prop:pay` à `rem:r4open`, étape 22), fusionnée avant relecture.
 
 **Pour redémarrer.**
 1. Sur le PC : `cd ~/TeX/SignChange && git pull && git submodule update --init deps/robinson`.
@@ -15,7 +15,7 @@ certifié, R4). Tout le travail scientifique est fusionné sur `main` (PR 1 à 2
    première recommandée). Le détail par étape est plus bas, dans « Résultats acquis ».
 
 **État des deux articles.**
-- `paper/pruning_threshold.tex` (23 pages, D. Fortin seul auteur) : complet jusqu'à l'étape 19, avec les exemples de l'étape 21 ; l'essai R4
+- `paper/pruning_threshold.tex` (25 pages, D. Fortin seul auteur) : complet jusqu'à l'étape 19, avec les exemples de l'étape 21 et la partie R3 de l'étape 22 ; l'essai R4
   de l'étape 20 n'y figure pas.
   Attend la relecture de Dominique avant d'être rendu public ; titre à valider. Les essais
   checkL2 et checkL3 n'y figurent pas.
@@ -445,7 +445,8 @@ Demande de Dominique (2026-12-30). « Avant » = seuils de l'étape 8, « relev�
 ## Étape 22 — pourquoi les quadruplets suffisent presque toujours (`paper/quadruples_note.tex`)
 
 Étude acceptée par Dominique le 2026-12-30, qui l'a ensuite orientée vers R4. Énoncés et preuves dans la note (3 pages,
-en anglais, prête à insérer en 8.1 après relecture ; **pas encore dans le papier**).
+en anglais). À la demande de Dominique, la partie R3 est dans la section 8.1 du papier (`prop:pay`, `prop:rigid`, `thm:tree`,
+`thm:balls`, `cor:complete`) ; la condition suffisante pour R4 y est laissée ouverte (`rem:r4open`). La note garde le détail R4.
 
 - **Démontré, R3.** Appels avant = 1 + |W|·Σ R_k exactement (188 pour u19, 155 pour r19) ; appels relevés ≤ N + E, E =
   valeurs impossibles non réfutées. Un seul ordre laissé par la propagation ⇒ E = 0. Plusieurs ordres : les « blocs »
