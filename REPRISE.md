@@ -1,27 +1,62 @@
-# Mémo de reprise — projet signchange (état au 2026-12-24)
+# Mémo de reprise — projet signchange (état au 2026-12-30)
 
 À lire en premier dans toute nouvelle session du projet signchange.
 
-## Pour reprendre : bilan du 2026-12-24 (fin de session)
+## Pour reprendre : bilan du 2026-12-30 (fin de session)
 
-**Point d'arrêt.** Dominique arrête le 2026-12-24, après les étapes 18 à 20 (motifs relevés, tri
-certifié, R4). Tout le travail scientifique est fusionné sur `main` (PR 1 à 24 ; étape 21 dans la PR suivante).
-**À faire en premier : la relecture de la section 8.1** de `paper/pruning_threshold.pdf`
-(`sec:patterns` : `prop:patterns`, `lem:unique`, `prop:certsort`, puis `prop:pay` à `rem:r4open`, étape 22), fusionnée avant relecture.
+**Point d'arrêt.** Dominique arrête le 2026-12-30, après les étapes 21 et 22 (exemples s12, u19, r19 ;
+explication du gain de la version liftée). Tout le travail scientifique est fusionné sur `main` (PR 1 à 27).
+
+**À faire en premier : la relecture de la section 8.1** de `paper/pruning_threshold.pdf`, fusionnée avant
+relecture. Dans l'ordre :
+- étapes 18 et 19 : `prop:patterns` (8.2), `lem:unique` (8.3), `prop:certsort` (8.4) ;
+- étape 21 : exemples, figure 1 et tableau 8 ;
+- étape 22, pages 21 à 23 : `prop:pay` (8.5), `prop:rigid` (8.6), `thm:tree` (8.7), `thm:balls` (8.8),
+  `cor:complete` (8.9), `rem:r4open` (8.10). Point à vérifier de près : dans `thm:tree`, le passage de la
+  famille de blocs, fermée par union, intersection et différence, au PQ-arbre (cité de Booth et Lueker).
 
 **Pour redémarrer.**
 1. Sur le PC : `cd ~/TeX/SignChange && git pull && git submodule update --init deps/robinson`.
-2. Lire ce bilan, puis choisir dans « Suites ouvertes » ci-dessous (la suite 1 est la
-   première recommandée). Le détail par étape est plus bas, dans « Résultats acquis ».
+2. Lire ce bilan, puis choisir dans « Suites ouvertes ». Le détail est plus bas, par étape.
+3. Pour essayer une matrice (compilation : en-tête de `experiments/cpp/flashlight_ps.cpp`, sous-modules C++ : section « Environnement ») :
+   `./build/flashlight_ps tree matrice.txt` donne l'arbre de tous les ordres compatibles et dit s'il est
+   certifié ; `versus matrice.txt` compare les deux versions. Notation Julia acceptée, `m` = trou, n ≤ 64.
 
-**État des deux articles.**
-- `paper/pruning_threshold.tex` (25 pages, D. Fortin seul auteur) : complet jusqu'à l'étape 19, avec les exemples de l'étape 21 et la partie R3 de l'étape 22 ; l'essai R4
-  de l'étape 20 n'y figure pas.
-  Attend la relecture de Dominique avant d'être rendu public ; titre à valider. Les essais
-  checkL2 et checkL3 n'y figurent pas.
+**Où en est-on, en quatre phrases.**
+- La version originelle paie chaque valeur de chaque trou ; la liftée paie au plus un appel par complétion
+  minimale, plus un par valeur impossible que les quadruplets laissent passer (démontré, R3).
+- Pour la sériation, l'objet utile est l'arbre de tous les ordres compatibles (Dominique) ; il se certifie
+  par des blocs locaux sans énumération, et les trous ne font rien perdre si chaque boule reste reliée (démontré, R3).
+- Presque aucune valeur n'échappe aux quadruplets en R3 : au plus 0,35 % (observé, pas démontré).
+- En R4, les quadruplets sont plus faibles, et la condition suffisante reste ouverte.
+
+**État des articles.**
+- `paper/pruning_threshold.tex` (25 pages, D. Fortin seul auteur) : à jour jusqu'à l'étape 22, sauf R4 : l'essai
+  de l'étape 20 et le détail R4 de l'étape 22 n'y figurent pas, seulement la question ouverte. Attend la relecture de
+  Dominique avant d'être rendu public ; titre à valider. Les essais checkL2 et checkL3 n'y figurent pas.
+- `paper/quadruples_note.tex` (3 pages, note de travail) : mêmes preuves pour R3, plus le détail R4 (condition
+  suffisante d'unicité, conflit à cinq éléments, tableau des manques).
 - `paper/sign_diff.tex` (22 pages, D. Fortin et I. Tseveendorj) : contient `sec:lift`. Énoncés
   numérotés par section depuis la PR 21 (option svmult `envcountsect` ; ne pas revenir à
   `envcountchap`, qui donne 0.x faute de chapitre).
+
+**Suites ouvertes (par priorité ; cette liste fait foi)**
+1. **R4 : une condition suffisante qui porte sur les seuls trous** (`rem:r4open`), l'analogue de `thm:balls`.
+   Départ : un quadruplet R4 garde toujours deux motifs (a,b,c,e et b,a,e,c), il faut donc en croiser au moins deux.
+   La condition d'unicité de la note (quadruplets consécutifs stricts) est démontrée mais rarement remplie, alors que la
+   propagation conclut presque toujours pour n ≥ 20 et au plus 20 % de trous : chercher une condition sur
+   des chaînes de quadruplets. Mesures : `r4_lift`, parties 4 à 7.
+2. R3, supprimer les derniers manques : toutes les valeurs manquées observées sont réfutées en essayant aussi les
+   témoins possibles d'un ou deux trous prescrits. L'ajouter à la recherche, et voir si cela se démontre.
+3. R3, plusieurs arbres : quand les ordres ne forment pas un seul PQ-arbre, `thm:tree` ne certifie rien.
+   Brancher jusqu'à obtenir une petite liste d'arbres certifiés, plutôt qu'un arbre par complétion minimale.
+4. Le certificat de quadruplets pour un **préfixe** : partir des milieux imposés par P et comparer à
+   (P1)–(P3) et aux motifs 2×2 (fin de la section 8.1).
+5. Ordre sur le cercle pour les structures circulaires (Kalmanson, dépôt robinson).
+6. Côté `sign_diff.tex` : Fréchet et Clarke de τ_N sur C^n (analogue de `lem:changecountfrechet`) ;
+   version « secteurs de μ_6 » de `thm:winding` sur la sextique.
+
+## Session du 2026-12-24 : relèvement du signe et ordre de Fiedler
 
 **Origine de la session du 2026-12-24.**
 Cette session est née d'une fertilisation croisée avec le projet Collatz (dépôt
@@ -52,16 +87,6 @@ une section de `sign_diff.tex`, puis un essai sur les Robinson à trous.
   que l'ordre vérifie (n), temps ÷25–30 ; **énumération complète** sans gain notable, car le coût est
   dans les prescriptions irréalisables, qu'aucun ordre ne certifie. Le cache de témoins seul retire
   1/3 des appels sur les ultramétriques.
-
-**Suites ouvertes (par priorité ; cette liste fait foi)**
-1. ~~Certificat du côté « non » sur les prescriptions~~ : **fait à l'étape 18** (motifs relevés,
-   `prop:patterns`, `experiments/cpp/lifted_patterns.h`). Reste le même certificat pour un
-   **préfixe** : partir des milieux imposés par P et comparer à (P1)–(P3) et aux motifs 2×2.
-2. ~~Reconnaissance avec Fiedler~~ : fait à l'étape 19, le tri certifié fait mieux (dans le draft,
-   `prop:certsort`). Reste à chercher un tri pour R4 (étape 20).
-3. Ordre sur le cercle pour les structures circulaires (Kalmanson, dépôt robinson).
-4. Côté `sign_diff.tex` : Fréchet et Clarke de τ_N sur C^n (analogue de `lem:changecountfrechet`) ;
-   version « secteurs de μ_6 » de `thm:winding` sur la sextique.
 
 ## Périmètre
 
@@ -419,7 +444,7 @@ pratique : peu de trous (sériation).
   vérifient la même condition. Il faut croiser plusieurs quadruplets ; le tri certifié
   ne conclut donc presque jamais, mais la propagation décide tout jusqu'à 20 % de trous (n ≥ 20).
 - Même explication (rigidité), gain bien moindre : temps ÷ 3 à 7 contre l'étape 17, dont la recherche
-  n'avait déjà besoin que d'environ 3n nœuds. Exact : 1000/1000 instances.
+  n'avait déjà besoin que d'environ 3n nœuds. Exact : 1000/1000 instances. (Règle des quadruplets corrigée à l'étape 22.)
 
 ## Étape 21 — tableau avant / relevé, exemple s12 (`flashlight_ps versus`, `experiments/data/s12.txt`)
 
@@ -460,7 +485,7 @@ en anglais). À la demande de Dominique, la partie R3 est dans la section 8.1 du
 - **R4.** Un quadruplet y garde toujours au moins 2 motifs (démontré) : moins de configurations contradictoires, donc
   des certificats plus faibles. Condition suffisante d'unicité démontrée (quadruplets consécutifs stricts), rarement remplie. Un conflit à ordre
   fixé peut demander 5 éléments dès 2 trous (exemple dans la note). Manques n = 7 : < 1,1 % jusqu'à 6 trous
-  sur 21 paires, 12 à 37 % à 12 trous.
+  sur 21 paires ; à 12 trous, 12 à 22 % des valeurs et 30 à 38 % des positions.
 - **Correction** : `allowedPatternsR4` oubliait max(ab,ce) ≤ max(ae,bc) à travers un trou ; corrigé, les résultats restaient exacts
   mais l'élagage était plus faible. `r4_lift.out` refait.
 - `flashlight_ps_{s12,u19,r19}.out` ont été refaits sur une machine plus chargée que pour le tableau 8 du papier : comparer
@@ -496,7 +521,7 @@ pistes d'origine et de ce qu'elles sont devenues.
    i.e. une infaisabilité de L_t(P·*) valable quel que soit l'ordre du reste.
    Réponse obtenue : le certificat d'un préfixe est un motif 2×2
    (`prop:precedence`, `sec:twobytwo`). Reste ouvert : le même certificat pour
-   les prescriptions partielles de la lampe de poche (suite 1 du bilan).
+   les prescriptions partielles de la lampe de poche (suite 4 du bilan).
 
 ## Environnement d'exécution (session Claude)
 
