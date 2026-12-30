@@ -42,7 +42,7 @@ relecture. Dans l'ordre :
 
 **Suites ouvertes (par priorité ; cette liste fait foi)**
 1. **R4 : une condition suffisante qui porte sur les seuls trous** (`rem:r4open`), l'analogue de `thm:balls`.
-   Départ : un quadruplet R4 garde toujours deux motifs (a,b,c,e et b,a,e,c), il faut donc en croiser au moins deux.
+   Départ : un quadruplet R4 garde toujours au moins deux motifs (a,b,c,e et b,a,e,c), il faut donc en croiser au moins deux.
    La condition d'unicité de la note (quadruplets consécutifs stricts) est démontrée mais rarement remplie, alors que la
    propagation conclut presque toujours pour n ≥ 20 et au plus 20 % de trous : chercher une condition sur
    des chaînes de quadruplets. Mesures : `r4_lift`, parties 4 à 7.
