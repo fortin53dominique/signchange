@@ -7,7 +7,7 @@
 **Point d'arrêt.** Dominique arrête le 2026-12-24, après les étapes 18 à 20 (motifs relevés, tri
 certifié, R4). Tout le travail scientifique est fusionné sur `main` (PR 1 à 24 ; étape 21 dans la PR suivante).
 **À faire en premier : la relecture de la section 8.1** de `paper/pruning_threshold.pdf`
-(`sec:patterns` : `prop:patterns`, `lem:unique`, `prop:certsort`), fusionnée avant relecture.
+(`sec:patterns` : `prop:patterns`, `lem:unique`, `prop:certsort`, puis `prop:pay` à `rem:r4open`, étape 22), fusionnée avant relecture.
 
 **Pour redémarrer.**
 1. Sur le PC : `cd ~/TeX/SignChange && git pull && git submodule update --init deps/robinson`.
@@ -15,7 +15,7 @@ certifié, R4). Tout le travail scientifique est fusionné sur `main` (PR 1 à 2
    première recommandée). Le détail par étape est plus bas, dans « Résultats acquis ».
 
 **État des deux articles.**
-- `paper/pruning_threshold.tex` (23 pages, D. Fortin seul auteur) : complet jusqu'à l'étape 19, avec les exemples de l'étape 21 ; l'essai R4
+- `paper/pruning_threshold.tex` (25 pages, D. Fortin seul auteur) : complet jusqu'à l'étape 19, avec les exemples de l'étape 21 et la partie R3 de l'étape 22 ; l'essai R4
   de l'étape 20 n'y figure pas.
   Attend la relecture de Dominique avant d'être rendu public ; titre à valider. Les essais
   checkL2 et checkL3 n'y figurent pas.
@@ -441,6 +441,31 @@ Demande de Dominique (2026-12-30). « Avant » = seuils de l'étape 8, « relev�
   u19 26 / 38 / 91, r19 7 / 14 / 35.
 - Ce qui compte pour la sériation (Dominique) : l'arbre de tous les ordres compatibles, pas l'existence d'un
   ordre. Exemples, arbre de s12 et tableau sont dans la section 8.1 du papier. En général l'union n'est pas un seul arbre.
+
+## Étape 22 — pourquoi les quadruplets suffisent presque toujours (`paper/quadruples_note.tex`)
+
+Étude acceptée par Dominique le 2026-12-30, qui l'a ensuite orientée vers R4. Énoncés et preuves dans la note (3 pages,
+en anglais). À la demande de Dominique, la partie R3 est dans la section 8.1 du papier (`prop:pay`, `prop:rigid`, `thm:tree`,
+`thm:balls`, `cor:complete`) ; la condition suffisante pour R4 y est laissée ouverte (`rem:r4open`). La note garde le détail R4.
+
+- **Démontré, R3.** Appels avant = 1 + |W|·Σ R_k exactement (188 pour u19, 155 pour r19) ; appels relevés ≤ N + E, E =
+  valeurs impossibles non réfutées. Un seul ordre laissé par la propagation ⇒ E = 0. Plusieurs ordres : les « blocs »
+  (aucun élément extérieur possible entre deux éléments) forment un PQ-arbre qui contient tous les ordres, et qui
+  est exact ssi il n'induit aucun motif interdit. Condition sur les trous : boules de D0 reliées par des quadruplets ⇒
+  mêmes ordres que sans trou. Sans trou, toujours exact.
+- **Conséquence pratique** : l'arbre de tous les ordres s'obtient sans énumération (`flashlight_ps tree`). s12 certifié en
+  0,14 ms, contre 3,8 ms (relevé) et 111 ms (seuils) dans la même exécution.
+- **Observé, R3.** E ≤ 0,35 % des valeurs impossibles ; toutes les valeurs manquées viennent du choix entre plusieurs
+  témoins, pas des quadruplets. Un arbre unique est certifié 4629 fois sur 4630. Contrôle Python indépendant : 800/800.
+- **R4.** Un quadruplet y garde toujours au moins 2 motifs (démontré) : moins de configurations contradictoires, donc
+  des certificats plus faibles. Condition suffisante d'unicité démontrée (quadruplets consécutifs stricts), rarement remplie. Un conflit à ordre
+  fixé peut demander 5 éléments dès 2 trous (exemple dans la note). Manques n = 7 : < 1,1 % jusqu'à 6 trous
+  sur 21 paires, 12 à 37 % à 12 trous.
+- **Correction** : `allowedPatternsR4` oubliait max(ab,ce) ≤ max(ae,bc) à travers un trou ; corrigé, les résultats restaient exacts
+  mais l'élagage était plus faible. `r4_lift.out` refait.
+- `flashlight_ps_{s12,u19,r19}.out` ont été refaits sur une machine plus chargée que pour le tableau 8 du papier : comparer
+  les rapports, pas les millisecondes.
+- Ouvert : une condition R4 qui porte sur les seuls trous ; brancher sur les témoins pour supprimer E ; plusieurs arbres.
 
 ## Pistes de suite : historique
 

@@ -42,8 +42,10 @@
 
 #include "fiedler_order.h"
 #include "lifted_patterns.h"
+#include "tree_certificate.h"
 
 #include <algorithm>
+#include <array>
 #include <chrono>
 #include <cmath>
 #include <cstdio>
@@ -430,6 +432,8 @@ struct LiftStats {
 	long cut = 0;         //!< dont : coupées par un certificat relevé
 	long cached = 0;      //!< dont : réalisées par un ordre connu
 	long unique = 0;      //!< nœuds où il ne reste qu'un ordre
+	long orderNo = 0;     //!< « non » lus sur l'unique ordre restant
+	std::vector<std::vector<Dist>> missed; //!< ces prescriptions, dans l'ordre des trous
 	long oracleNo = 0;    //!< « non » de l'oracle : certificats manqués par le relevé
 };
 
@@ -484,7 +488,7 @@ Result flashlightLifted(const Matrix& D, Stats& st, LiftStats& ls, LiftOpts o = 
 		st.psRejected += loc.psRejected; st.nodes += loc.nodes;
 		if (nodeLimit >= 0 && loc.nodes > nodeLimit) R.aborted = true;
 		if (r && o.cache) known.push_back(leastOnHoles(s, D, m, Z));
-		ls.oracleNo += !r;
+		if (!r) { ++ls.oracleNo; ls.missed.push_back(cur); }
 		return r;
 	};
 	// Le nœud courant n'est pas réfuté par le relevé : explore son sous-arbre.
@@ -494,7 +498,7 @@ Result flashlightLifted(const Matrix& D, Stats& st, LiftStats& ls, LiftOpts o = 
 			++ls.unique;
 			bool ok;
 			auto h = leastOnHoles(L->order(), D, m, Z, &ok);
-			if (!ok || !agrees(h)) return;
+			if (!ok || !agrees(h)) { ++ls.orderNo; return; }
 			Pres leaf;
 			for (size_t i = 0; i < Z.size(); ++i) leaf[Z[i]] = h[i];
 			R.leaves.push_back(leaf);
@@ -1418,38 +1422,47 @@ std::string pqTree(const std::vector<std::vector<int>>& O, const std::vector<std
 				if (hi - lo != j - i) com[i][j] = 0;
 			}
 	}
-	auto strong = [&](int i, int j) { // commun et ne chevauchant aucun autre intervalle commun
-		if (!com[i][j]) return false;
-		for (int a = 0; a < n; ++a)
-			for (int b = a; b < n; ++b)
-				if (com[a][b] && ((a < i && i <= b && b < j) || (i < a && a <= j && j < b))) return false;
-		return true;
-	};
-	count = 1;
-	std::function<std::string(int, int)> write = [&](int i, int j) -> std::string {
-		if (i == j) return name[s[i]];
-		std::vector<std::pair<int, int>> ch;
-		for (int a = i; a <= j;) {
-			int b = j;
-			while (!(strong(a, b) && !(a == i && b == j))) --b; // les singletons sont forts
-			ch.push_back({a, b});
-			a = b + 1;
-		}
-		bool linear = ch.size() >= 3 && com[ch[0].first][ch[1].second];
-		if (linear) count *= 2;
-		else for (size_t q = 2; q <= ch.size(); ++q) count *= q;
-		std::string t = linear ? "[" : "{";
-		for (auto& c : ch) t += " " + write(c.first, c.second);
-		return t + (linear ? " ]" : " }");
-	};
-	return write(0, n - 1);
+	return treecert::write(s, com, name, count);
+}
+
+//! Arbre certifié de tous les ordres complétables : propagation, un ordre, blocs. false = aucun ordre.
+bool treeOf(const Matrix& D, treecert::Blocks& T) {
+	lifted::Lift<Dist> L(D, MISSING);
+	if (L.contradiction()) return false;
+	std::vector<int> s;
+	if (L.decided()) {
+		s = L.order();
+		if (fiedler::defects(s, D, MISSING)) return false;
+	} else {
+		Stats st;
+		if (!realizableCorner(D, Pres{}, minKnown(D), st, -1, &L.between(), &s)) return false;
+	}
+	T = treecert::build(D, MISSING, L.between(), s);
+	return true;
+}
+
+//! Les prescriptions manquées sont-elles réfutées en ne branchant que sur les témoins ?
+//! [d] = nombre réfuté avec d choix de témoin (1 ou 2), [0] = le reste.
+std::array<long, 3> explainMissed(const Matrix& D, const LiftStats& ls) {
+	std::array<long, 3> r{};
+	const Dist m = minKnown(D);
+	std::vector<std::pair<int, int>> Z;
+	for (size_t i = 0; i < D.size(); ++i)
+		for (size_t j = i + 1; j < D.size(); ++j)
+			if (D[i][j] == MISSING) Z.push_back({i, j});
+	for (auto& v : ls.missed) {
+		lifted::Lift<Dist> L(D, MISSING);
+		for (size_t i = 0; i < v.size(); ++i) L.prescribe(Z[i].first, Z[i].second, v[i], m);
+		++r[L.refutedByWitnesses(1) ? 1 : L.refutedByWitnesses(2) ? 2 : 0];
+	}
+	return r;
 }
 
 //! Même comparaison sur une matrice lue dans un fichier : n lignes de n valeurs (espaces, virgules,
 //! points-virgules ou tabulations), trou = m, NA, NaN, ?, -, . ou *. Une étiquette peut précéder chaque
 //! ligne ; la notation Julia (nom=[ … ; … ], une ligne par rang) est acceptée. Seul l'ordre des valeurs compte : elles sont remplacées par leurs rangs. similarity :
 //! grandes valeurs = proches.
-int versusFile(const std::string& path, bool similarity) {
+int versusFile(const std::string& path, bool similarity, bool treeOnly = false) {
 	std::ifstream in(path);
 	if (!in) { std::fprintf(stderr, "fichier illisible : %s\n", path.c_str()); return 1; }
 	std::vector<std::vector<std::string>> rows;
@@ -1499,6 +1512,15 @@ int versusFile(const std::string& path, bool similarity) {
 			h += miss;
 			D[i][j] = D[j][i] = miss ? MISSING : 1 + (std::lower_bound(rank.begin(), rank.end(), X[i][j]) - rank.begin());
 		}
+	if (treeOnly) {
+		treecert::Blocks T;
+		if (!treeOf(D, T)) { std::printf("aucun ordre compatible\n"); return 0; }
+		double c;
+		std::string t = treecert::write(T.s, T.com, name, c);
+		std::printf("arbre par blocs locaux : %s\n  %s\n", t.c_str(), T.certified() ? "certifié : ses ordres sont exactement les ordres compatibles"
+				: "non certifié : il contient les ordres compatibles, et d'autres");
+		return 0;
+	}
 	Measure m = measure(D);
 	std::printf("%s : n = %d, %d trous sur %d paires (%.0f %%), %zu valeurs distinctes\n", path.c_str(), n, h, n * (n - 1) / 2,
 			200.0 * h / (n * (n - 1)), vals.size());
@@ -1516,6 +1538,24 @@ int versusFile(const std::string& path, bool similarity) {
 			std::printf("ordres compatibles, à renversement près : %zu\nplus petit PQ-arbre qui les contient ([ ] nœud Q, { } nœud P) : %s\n", O.size(), t.c_str());
 			if (c == 2.0 * O.size()) std::printf("ces ordres sont exactement ceux de cet arbre\n");
 			else std::printf("cet arbre a %.0f ordres à renversement près : les ordres compatibles ne forment pas un seul PQ-arbre\n", c / 2);
+		}
+		treecert::Blocks T;
+		double c, tt = bestTime([&] { treeOf(D, T); });
+		std::string t = treecert::write(T.s, T.com, name, c);
+		std::printf("arbre par blocs locaux, sans énumération (%.4f ms) : %s\n  %s\n", tt, t.c_str(),
+				T.certified() ? "certifié : ses ordres sont exactement les ordres compatibles" : "non certifié : il contient les ordres compatibles, et d'autres");
+		Stats st; LiftStats ls;
+		flashlightLifted(D, st, ls);
+		std::printf("valeurs impossibles : %ld réfutées par motifs, %ld lues sur l'unique ordre restant, %ld laissées à l'oracle\n", ls.cut, ls.orderNo, ls.oracleNo);
+		if (auto e = explainMissed(D, ls); ls.oracleNo) std::printf("   dont réfutées en branchant sur un témoin : %ld, sur deux : %ld, sinon : %ld\n", e[1], e[2], e[0]);
+		std::vector<std::pair<int, int>> Z;
+		for (int i = 0; i < n; ++i)
+			for (int j = i + 1; j < n; ++j)
+				if (D[i][j] == MISSING) Z.push_back({i, j});
+		for (size_t q = 0; q < ls.missed.size() && q < 10; ++q) {
+			std::printf("   manquée :");
+			for (size_t i = 0; i < ls.missed[q].size(); ++i) std::printf(" d(%s,%s)=%g", name[Z[i].first].c_str(), name[Z[i].second].c_str(), similarity ? -rank[ls.missed[q][i] - 1] : rank[ls.missed[q][i] - 1]);
+			std::printf("\n");
 		}
 		int shown = 0;
 		for (auto& leaf : m.lifted.leaves) {
@@ -1562,7 +1602,190 @@ int versusFile(const std::string& path, bool similarity) {
 	return 0;
 }
 
+// --- étape 22 : pourquoi les quadruplets suffisent ------------------------------------
+
+//! Condition du théorème : D vient de la Robinson complète D0 par suppression d'entrées ; pour chaque
+//! boule S de D0 et chaque z hors de S, le graphe des couples {y,y'} de S dont UN quadruplet de D
+//! interdit z au milieu est connexe. Rend le nombre de (S, z) en défaut, et leur nombre total.
+std::pair<long, long> looseBalls(const Matrix& D, const Matrix& D0) {
+	const int n = D.size();
+	const auto& tb = lifted::tables();
+	// not_[z][y] : les y' tels que « z entre y et y' » est exclu par un seul quadruplet
+	std::vector<std::vector<uint64_t>> no(n, std::vector<uint64_t>(n, 0));
+	for (int l = 3; l < n; ++l)
+		for (int k = 2; k < l; ++k)
+			for (int j = 1; j < k; ++j)
+				for (int i = 0; i < j; ++i) {
+					int e[4] = {i, j, k, l}, p = tb.proj[lifted::allowedPatterns(D, MISSING, i, j, k, l)];
+					for (int o = 0; o < 4; ++o) {
+						int t[3], c = 0;
+						for (int q = 0; q < 4; ++q)
+							if (q != o) t[c++] = e[q];
+						for (int q = 0; q < 3; ++q)
+							if (!(p >> (3 * o + q) & 1)) {
+								int y = t[(q + 1) % 3], w = t[(q + 2) % 3];
+								no[t[q]][y] |= 1ULL << w; no[t[q]][w] |= 1ULL << y;
+							}
+					}
+				}
+	std::set<uint64_t> balls;
+	for (int x = 0; x < n; ++x)
+		for (int y = 0; y < n; ++y) {
+			uint64_t S = 1ULL << x;
+			for (int z = 0; z < n; ++z)
+				if (z != x && x != y && D0[x][z] <= D0[x][y]) S |= 1ULL << z;
+			if (__builtin_popcountll(S) > 1 && __builtin_popcountll(S) < n) balls.insert(S);
+		}
+	long bad = 0, all = 0;
+	for (uint64_t S : balls)
+		for (int z = 0; z < n; ++z) {
+			if (S >> z & 1) continue;
+			uint64_t seen = S & -S, todo = seen;
+			while (todo) {
+				int y = __builtin_ctzll(todo);
+				todo &= todo - 1;
+				uint64_t nw = no[z][y] & S & ~seen;
+				seen |= nw; todo |= nw;
+			}
+			++all; bad += seen != S;
+		}
+	return {bad, all};
+}
+
+void certifyMode(int part) {
+	std::vector<std::string> name(64);
+	for (int i = 0; i < 64; ++i) name[i] = std::to_string(i + 1);
+	if (part < 0 || part == 0) {
+		std::printf("== 0. d'où viennent les appels d'oracle ==\n");
+		std::printf("avant = 1 + |W|·Σ_{k<b} R_k (R_k : préfixes réalisables de longueur k) ; relevé ≤ #d̂ + valeurs impossibles non réfutées\n");
+		std::printf("famille       n trous inst |    #d̂ | appels avant  relevé | formule avant, borne relevé | impossibles   réfutées par motifs   lues sur l'ordre unique   laissées à l'oracle (%%) | celles-ci : 1 témoin, 2 témoins, reste\n");
+		struct C { int fam, n, h, inst; };
+		for (auto c : std::vector<C>{{0, 10, 5, 100}, {0, 10, 14, 100}, {0, 10, 23, 100}, {0, 10, 32, 60}, {3, 10, 14, 100}, {3, 10, 23, 60}, {1, 8, 6, 60}, {1, 10, 5, 60}, {1, 10, 9, 20}, {4, 10, 14, 100}, {0, 20, 40, 10}}) {
+			std::mt19937 rng(22000 + 100 * c.n + c.h + 7 * c.fam);
+			double N = 0, before = 0, after = 0, imp = 0, cut = 0, one = 0, orc = 0;
+			int f1 = 0, f2 = 0, done = 0;
+			std::array<long, 3> ex{};
+			for (int t = 0; t < c.inst; ++t) {
+				Matrix D = instance(c.fam, c.n, c.h, rng);
+				Stats a, b; LiftStats l;
+				Result r = flashlightLifted(D, b, l), q = flashlight(D, Oracle::Corner, a);
+				std::set<Dist> W;
+				std::vector<std::pair<int, int>> Z;
+				for (int i = 0; i < c.n; ++i)
+					for (int j = i + 1; j < c.n; ++j)
+						if (D[i][j] == MISSING) Z.push_back({i, j}); else W.insert(D[i][j]);
+				long R = 0;
+				for (size_t k = 0; k < Z.size(); ++k) {
+					std::set<std::vector<Dist>> P;
+					for (auto& p : r.leaves) {
+						std::vector<Dist> v;
+						for (size_t i = 0; i < k; ++i) v.push_back(p.at(Z[i]));
+						P.insert(v);
+					}
+					R += P.size();
+				}
+				++done;
+				f1 += a.calls == 1 + (long)W.size() * R;
+				f2 += b.calls - l.oracleNo <= (long)r.leaves.size() && b.calls <= (long)r.leaves.size() + l.oracleNo;
+				N += r.leaves.size(); before += a.calls; after += b.calls;
+				imp += l.cut + l.orderNo + l.oracleNo; cut += l.cut; one += l.orderNo; orc += l.oracleNo;
+				auto e = explainMissed(D, l);
+				for (int q = 0; q < 3; ++q) ex[q] += e[q];
+			}
+			std::printf("%-12s %2d %5d %4d | %6.1f | %12.1f %7.2f | %6d/%d %9d/%d | %11.0f %21.0f %25.0f %14.0f (%.3f) | %ld, %ld, %ld\n", famName(c.fam), c.n, c.h, done, N / done, before / done, after / done, f1, done, f2, done, imp, cut, one, orc, imp ? 100 * orc / imp : 0.0, ex[1], ex[2], ex[0]);
+			std::fflush(stdout);
+		}
+	}
+	if (part < 0 || part == 1) {
+		std::printf("== 1. arbre certifié contre tous les ordres ==\n");
+		std::printf("(complétables : au moins un ordre ; un arbre : les ordres forment un seul PQ-arbre ; faux = certificat contredit par l'énumération)\n");
+		std::printf("famille       n trous inst | complétables | un arbre | certifiés | un arbre non certifié | faux | ordres (médiane, max)\n");
+		struct C { int fam, n, h; };
+		std::vector<C> cs;
+		for (int fam : {0, 3, 4, 1, 2})
+			for (int h : {0, 3, 6, 9, 12, 15}) cs.push_back({fam, 8, h});
+		for (int h : {3, 7, 14, 20, 26}) cs.push_back({0, 12, h});
+		for (auto c : cs) {
+			std::mt19937 rng(23000 + 100 * c.n + c.h + 7 * c.fam);
+			int inst = c.n == 8 ? 300 : 100, ex = 0, one = 0, cert = 0, miss = 0, wrong = 0;
+			std::vector<double> size;
+			for (int t = 0; t < inst; ++t) {
+				Matrix D = instance(c.fam, c.n, c.h, rng);
+				std::vector<std::vector<int>> O;
+				if (!allOrders(D, 100'000, O)) continue;
+				treecert::Blocks T;
+				bool any = treeOf(D, T);
+				if (any == O.empty()) ++wrong;
+				if (O.empty() || !any) continue;
+				++ex; size.push_back(O.size());
+				double k, kt;
+				std::string w = pqTree(O, name, k);
+				treecert::write(T.s, T.com, name, kt);
+				bool single = k == 2.0 * O.size();
+				one += single; cert += T.certified(); miss += single && !T.certified();
+				wrong += T.certified() ? kt != 2.0 * O.size() : kt <= 2.0 * O.size();
+			}
+			std::sort(size.begin(), size.end());
+			std::printf("%-12s %2d %5d %4d | %12d | %8d | %9d | %21d | %4d | %.0f, %.0f\n", famName(c.fam), c.n, c.h, inst, ex, one, cert, miss, wrong,
+					size.empty() ? 0 : size[size.size() / 2], size.empty() ? 0 : size.back());
+			std::fflush(stdout);
+		}
+	}
+	if (part < 0 || part == 3) {
+		std::printf("== 3. temps (ms) : arbre certifié contre énumération relevée des #d̂ complétions ==\n");
+		std::printf("(moyennes ; plafond : énumérations arrêtées à 2 000 000 nœuds d'oracle, exclues de leurs moyennes)\n");
+		std::printf("famille       n trous inst | certifiés |     #d̂ | énumération      arbre | plafond\n");
+		struct C { int fam, n, h, inst; };
+		for (auto c : std::vector<C>{{0, 20, 38, 20}, {0, 20, 76, 20}, {0, 30, 87, 10}, {0, 40, 156, 5}, {3, 20, 57, 20}, {3, 30, 130, 10}, {1, 12, 8, 20}, {1, 16, 8, 20}, {1, 20, 8, 20}}) {
+			std::mt19937 rng(25000 + 100 * c.n + c.h + 7 * c.fam);
+			double N = 0, te = 0, ta = 0;
+			int cert = 0, cap = 0;
+			for (int t = 0; t < c.inst; ++t) {
+				Matrix D = instance(c.fam, c.n, c.h, rng);
+				treecert::Blocks T;
+				ta += bestTime([&] { treeOf(D, T); });
+				cert += T.certified();
+				Result r;
+				double e = bestTime([&] { Stats st; LiftStats l; r = flashlightLifted(D, st, l, {}, 2'000'000); });
+				if (r.aborted) ++cap; else { N += r.leaves.size(); te += e; }
+			}
+			int k = std::max(1, c.inst - cap);
+			std::printf("%-12s %2d %5d %4d | %9d | %7.1f | %11.3f %10.3f | %d\n", famName(c.fam), c.n, c.h, c.inst, cert, N / k, te / k, ta / c.inst, cap);
+			std::fflush(stdout);
+		}
+	}
+	if (part < 0 || part == 2) {
+		std::printf("== 2. condition suffisante : boules de D0 reliées par des quadruplets de D ==\n");
+		std::printf("(D = D0 moins des entrées ; reliées : toutes les boules le sont ; même arbre : arbre certifié et égal à celui de D0)\n");
+		std::printf("famille       n trous  (%%) inst | (boule, z) non reliés %% | reliées | même arbre | reliées sans même arbre (doit être 0)\n");
+		for (int fam : {0, 3, 1})
+			for (int n : {10, 20, 30})
+				for (int pct : {0, 5, 10, 20, 30, 40}) {
+					std::mt19937 rng(24000 + 100 * n + pct + 7 * fam);
+					int h = std::lround(n * (n - 1) / 200.0 * pct), inst = n == 30 ? 30 : 100, ok = 0, same = 0, wrong = 0;
+					double bad = 0, all = 0;
+					for (int t = 0; t < inst; ++t) {
+						Matrix D0 = instance(fam, n, 0, rng), D = D0;
+						std::vector<std::pair<int, int>> P;
+						for (int i = 0; i < n; ++i)
+							for (int j = i + 1; j < n; ++j) P.push_back({i, j});
+						std::shuffle(P.begin(), P.end(), rng);
+						for (int q = 0; q < h; ++q) D[P[q].first][P[q].second] = D[P[q].second][P[q].first] = MISSING;
+						auto [b, a] = looseBalls(D, D0);
+						bad += b; all += a;
+						treecert::Blocks T0, T;
+						bool e = treeOf(D0, T0) && T0.certified() && treeOf(D, T) && T.certified() && T.hull == T0.hull;
+						ok += b == 0; same += e; wrong += b == 0 && !e;
+					}
+					std::printf("%-12s %2d %5d %4d %4d | %22.3f | %7d | %10d | %d\n", famName(fam), n, h, pct, inst, 100 * bad / all, ok, same, wrong);
+					std::fflush(stdout);
+				}
+	}
+}
+
 int main(int argc, char** argv) {
+	if (argc > 1 && std::string(argv[1]) == "certify") { certifyMode(argc > 2 ? std::atoi(argv[2]) : -1); return 0; }
+	if (argc > 2 && std::string(argv[1]) == "tree") return versusFile(argv[2], argc > 3 && std::string(argv[3]) == "sim", true);
 	if (argc > 1 && std::string(argv[1]) == "versus") {
 		if (argc > 2) return versusFile(argv[2], argc > 3 && std::string(argv[3]) == "sim");
 		versusMode();

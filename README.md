@@ -141,9 +141,13 @@ Why is the search so fast with few missing pairs? The mode compares two ways to 
 
 `flashlight_ps versus` compares, on the same incomplete instances, the search with thresholds, the lifted search and the certified sort, separately for the enumeration of the least completions and for the existence of an order. `flashlight_ps versus matrix.txt [sim]` does it on one matrix (`m`, `NA` or `?` for a missing entry, one line per row, Julia notation accepted; `sim` for similarities). It also prints the number of compatible orders, the smallest PQ-tree that contains them, whether they are exactly the orders of that tree, and (n ≤ 20) the spread of the gain over 100 random relabellings. Outputs in `cpp/flashlight_ps_versus.out` and, for the examples `data/s12.txt`, `data/u19.txt` and `data/r19.txt`, in `cpp/flashlight_ps_{s12,u19,r19}.out`.
 
+#### Why quadruples are almost always enough (mode `certify`, `cpp/tree_certificate.h`)
+
+`flashlight_ps certify [0-3]` counts what each search pays (0), compares the tree certified by local blocks with the enumeration of all orders (1), tests the sufficient condition on the missing pairs (2) and gives times (3). Output in `cpp/flashlight_ps_certify.out`. `flashlight_ps tree matrix.txt [sim]` prints the PQ-tree of all compatible orders of a matrix, without enumeration, and says whether it is certified. Statements and proofs, for R3 and R4: `paper/quadruples_note.tex`.
+
 ### `cpp/r4_lift.cpp`: lifted patterns for the four-point condition
 
-The same lifting for R4. For a fixed order the greatest completion is computed exactly by a fixed point. The program checks it against brute force, measures the size of the smallest certificate, compares the rigidity of R3 and R4, and times the search of all completable orders against the search of `checkB8.jl` (rewritten in C++). It is standalone: `g++ -O2 -std=c++17 experiments/cpp/r4_lift.cpp -o build/r4_lift`. Output in `cpp/r4_lift.out`.
+The same lifting for R4. For a fixed order the greatest completion is computed exactly by a fixed point. The program checks it against brute force, measures the size of the smallest certificate, compares the rigidity of R3 and R4, and times the search of all completable orders against the search of `checkB8.jl` (rewritten in C++). Parts 4 to 7 (step 22) measure what escapes the quadruples for R3 and R4 on the same instances. It is standalone: `g++ -O2 -std=c++17 experiments/cpp/r4_lift.cpp -o build/r4_lift`. Output in `cpp/r4_lift.out`.
 
 ### experiments/checkB6.jl
 
